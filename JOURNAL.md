@@ -5,3 +5,4 @@ Une ligne par commit (date, phase, contenu).
 | Date | Phase | Commit |
 |---|---|---|
 | 01/12/2026 | 1 | Socle : Docker Compose (PostgreSQL + pgvector, API, interface), tables, client HTTP + cache, client LLM Groq + traces_llm, squelette React |
+| 01/12/2026 | 2 | Étape 0 (France) : recherche web, site, LLM + vérificateur, stdnum, résolution A–D, règles, contrôle d'entrée, orchestrateur, pause AMBIGU |

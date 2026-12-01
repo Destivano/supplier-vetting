@@ -484,6 +484,26 @@ docker-compose.yml, .env.example, README.md
 - elle a des **limites de débit** (requêtes et jetons par minute et par jour). Groq est donc traité comme une source du client HTTP : limite de débit, nouvelles tentatives sur 429. Le cache LLM et le filtre de l'étape 6 deviennent encore plus importants ;
 - le **coût réel** est de 0 €. Le rendu donnera quand même les jetons par évaluation, et le coût qu'on aurait avec l'offre payante.
 
+### Décisions prises pendant le code
+
+| Sujet | Décision |
+|---|---|
+| **Recherche web** | Tavily (clé dans `.env`). Le client est isolé dans `sources/recherche_web.py`. |
+| **Groq : limite gratuite** | 8 000 jetons par minute. Le texte envoyé au LLM est limité à 5 000 caractères (`LLM_MAX_CARACTERES`), et les pages d'accueil ne vont au LLM que si elles contiennent un identifiant possible. |
+| **Cache LLM** | La réponse brute de Groq est gardée dans `sources_cache` (source `groq`, clé = modèle + version du prompt + hash du texte, sans limite de durée). La table `faits` garde les faits vérifiés de chaque évaluation. Ainsi, une page sans aucun fait n'est pas relue non plus. |
+| **`actions_acheteur`** | Ajout seulement : un déclencheur SQL refuse tout UPDATE et tout DELETE. |
+| **Table `evaluations`** | Colonnes en plus : `plafond`, `progression` (état de chaque étape pour la frise), `pause`, `arret`, `synthese`, `projet`, `erreur`. |
+| **Plafond DÉCLARÉ** | Appliqué au même endroit pour toutes les étapes, par l'orchestrateur, quand il enregistre un résultat (la raison est ajoutée au résultat). |
+| **Étape 0 : un seul candidat C ou D** | AMBIGU aussi : l'acheteur confirme ou écarte ce candidat. Un candidat sans lien prouvé ne peut pas être IDENTIFIÉ. |
+| **Étape 0 : « Aucune de ces entreprises »** | Ce choix arrête l'évaluation (projet « Arrêté ») ; l'acheteur peut ensuite corriger la demande. |
+| **Étape 0 : candidats D** | Seulement les entreprises actives (s'il en existe), et au plus 8, triées par ressemblance du nom. |
+| **Étape 0 : niveau B** | Noms légaux identiques après normalisation ; un mot en plus est toléré (ex. sigle : « ETN – Électrotechnique de Normandie » = « ELECTROTECHNIQUE DE NORMANDIE »). |
+| **Étape 0 : site pertinent** | Un lien A ou B ne compte que si le domaine du site contient le nom demandé, ou si le nom du candidat ressemble au nom demandé. Erreur observée : un site d'offres d'emploi affichait son propre SIREN et était pris pour Rexel. Les sites d'emploi ont été ajoutés à la liste des annuaires. |
+| **Étape 0 : mentions légales** | Elles citent plusieurs entreprises (éditeur, hébergeur, agence web). Les faits sont regroupés par entreprise (un nom légal, puis son adresse) ; toutes sont comparées au registre. Le registre est aussi cherché avec le nom légal et le code postal lus sur le site, avec et sans sigle. |
+| **Étape 0 : texte lu** | Page de mentions légales : texte principal (trafilatura). Page d'accueil : texte complet, car le SIREN est souvent dans le pied de page. Les liens écrits dans le code JavaScript de la page sont aussi cherchés ; à défaut, `/mentions-legales/` est essayé. |
+| **Projet de décision et NON VÉRIFIABLE** | Une identité NON VÉRIFIABLE compte comme une réserve : le projet est au mieux « Favorable avec réserves ». |
+| **Redémarrage de l'API** | Les évaluations en cours (hors pauses) sont relancées au démarrage ; les étapes déjà finies ne sont pas refaites. |
+
 ### À revoir plus tard
 - Distinguer « VIES indisponible » (panne) de « non valide ».
 - Plusieurs sites avec le même SIREN ; site français sans mentions légales.

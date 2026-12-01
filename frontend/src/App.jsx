@@ -2,6 +2,7 @@ import { NavLink, Route, Routes } from "react-router-dom";
 import NouvelleEvaluation from "./pages/NouvelleEvaluation.jsx";
 import Historique from "./pages/Historique.jsx";
 import Evaluation from "./pages/Evaluation.jsx";
+import Contenu from "./pages/Contenu.jsx";
 
 export default function App() {
   return (
@@ -18,6 +19,7 @@ export default function App() {
           <Route path="/" element={<NouvelleEvaluation />} />
           <Route path="/historique" element={<Historique />} />
           <Route path="/evaluations/:id" element={<Evaluation />} />
+          <Route path="/contenu/:id" element={<Contenu />} />
         </Routes>
       </main>
     </div>
