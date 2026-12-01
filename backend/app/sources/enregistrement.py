@@ -10,11 +10,29 @@ d'API) ne sont jamais enregistrés.
 
 from __future__ import annotations
 
+import gzip
 import hashlib
 import json
 from pathlib import Path
 
 import httpx
+
+
+REDIRECTIONS = (301, 302, 303, 307, 308)
+
+
+def lire(chemin: Path) -> dict:
+    if chemin.suffix == ".gz":
+        return json.loads(gzip.decompress(chemin.read_bytes()).decode("utf-8"))
+    return json.loads(chemin.read_text(encoding="utf-8"))
+
+
+def ecrire(chemin: Path, donnees: dict) -> None:
+    texte = json.dumps(donnees, ensure_ascii=False, indent=0)
+    if chemin.suffix == ".gz":
+        chemin.write_bytes(gzip.compress(texte.encode("utf-8"), mtime=0))
+    else:
+        chemin.write_text(texte, encoding="utf-8")
 
 
 def cle(requete: httpx.Request) -> str:
@@ -26,21 +44,23 @@ class TransportEnregistreur(httpx.AsyncBaseTransport):
     def __init__(self, chemin: str | Path, ignorer: tuple[str, ...] = ()):
         self.chemin = Path(chemin)
         self.ignorer = ignorer
-        self.reponses: dict[str, dict] = (
-            json.loads(self.chemin.read_text(encoding="utf-8")) if self.chemin.exists() else {})
+        self.reponses: dict[str, dict] = lire(self.chemin) if self.chemin.exists() else {}
         self._interne = httpx.AsyncHTTPTransport(retries=0)
 
     async def handle_async_request(self, requete: httpx.Request) -> httpx.Response:
+        await requete.aread()
         rep = await self._interne.handle_async_request(requete)
         contenu = await rep.aread()
-        if not any(i in str(requete.url) for i in self.ignorer) and rep.status_code in (200, 404):
+        # Toutes les réponses sont gardées (la dernière par requête), erreurs comprises : le rejeu
+        # suit ainsi le même chemin (ex. 400 de Groq puis nouvel essai, refus d'une source).
+        if not any(i in str(requete.url) for i in self.ignorer):
             self.reponses[cle(requete)] = {
                 "statut": rep.status_code,
                 "type": rep.headers.get("content-type", ""),
+                "location": rep.headers.get("location"),
                 "texte": contenu.decode(rep.encoding or "utf-8", "replace"),
             }
-            self.chemin.write_text(json.dumps(self.reponses, ensure_ascii=False, indent=0),
-                                   encoding="utf-8")
+            ecrire(self.chemin, self.reponses)
         entetes = {k: v for k, v in rep.headers.items()
                    if k.lower() not in ("content-encoding", "content-length", "transfer-encoding")}
         return httpx.Response(rep.status_code, headers=entetes, content=contenu, request=requete)
@@ -51,12 +71,13 @@ class TransportRejoueur(httpx.AsyncBaseTransport):
                  supplementaires: dict[str, tuple[int, str]] | None = None):
         self.reponses = dict(reponses or {})
         if chemin:
-            self.reponses.update(json.loads(Path(chemin).read_text(encoding="utf-8")))
+            self.reponses.update(lire(Path(chemin)))
         # URL (préfixe) → (statut, texte) : pour remplacer une grosse réponse par un extrait.
         self.supplementaires = supplementaires or {}
         self.inconnues: list[str] = []
 
     async def handle_async_request(self, requete: httpx.Request) -> httpx.Response:
+        await requete.aread()
         url = str(requete.url)
         for prefixe, (statut, texte) in self.supplementaires.items():
             if url.startswith(prefixe):
@@ -65,5 +86,8 @@ class TransportRejoueur(httpx.AsyncBaseTransport):
         if r is None:
             self.inconnues.append(cle(requete))
             raise httpx.ConnectError("réponse non enregistrée", request=requete)
-        return httpx.Response(r["statut"], headers={"content-type": r["type"] or "text/plain"},
+        entetes = {"content-type": r["type"] or "text/plain"}
+        if r.get("location"):
+            entetes["location"] = r["location"]
+        return httpx.Response(r["statut"], headers=entetes,
                               content=r["texte"].encode("utf-8"), request=requete)

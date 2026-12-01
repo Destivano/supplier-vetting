@@ -75,7 +75,7 @@ async def evaluer(args) -> dict:
     transport = None
     if args.enregistrer:
         from app.sources.enregistrement import TransportEnregistreur
-        transport = TransportEnregistreur(args.enregistrer, ignorer=("webgate.ec.europa.eu",))
+        transport = TransportEnregistreur(args.enregistrer, ignorer=("webgate.ec.europa.eu", "data.economie.gouv.fr"))
     http = ClientHTTP(depot, transport=transport)
     llm = ClientLLM(http, depot)
     orch, _ = construire_orchestrateur(depot, http, llm)

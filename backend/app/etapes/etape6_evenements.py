@@ -96,6 +96,9 @@ async def etape6(ctx: ContexteEvaluation) -> ResultatEtape:
         gardes, rej, erreur = await extraire_et_verifier(ctx, consigne=CONSIGNE,
                                                          version_prompt=VERSION_PROMPT, page=page, etape=6)
         if erreur:
+            if "JSON invalide" in erreur:
+                ignores["lus_sans_faits"] = ignores.get("lus_sans_faits", 0) + 1
+                continue
             pannes.append(f"LLM ({erreur})")
             break
         rejetes += rej

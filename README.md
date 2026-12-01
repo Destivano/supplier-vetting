@@ -1,0 +1,119 @@
+# Évaluation de fournisseurs industriels
+
+Application web full-stack qui évalue un fournisseur industriel à partir de son **nom** et de son
+**pays**, avec des données publiques (registres, listes officielles, site du fournisseur, presse),
+une recherche web et un LLM. L'acheteur reçoit un **projet de décision expliqué** et décide lui-même.
+
+- **L'IA extrait, la règle décide** : le LLM ne fait que recopier des faits `{champ, valeur, citation, url}`,
+  contrôlés mot pour mot par un vérificateur. Tous les statuts et le projet de décision viennent de
+  règles codées et testées.
+- **Aucun refus automatique** : Favorable / Favorable avec réserves / À approfondir / Arrêté.
+- **Chaque conclusion garde sa preuve** : URL, date de récupération, citation exacte, règle, contenu enregistré.
+
+Documents : [DESIGN.md](DESIGN.md) (conception et décisions), [RAPPORT.md](RAPPORT.md) (résultats,
+tests, limites), [JOURNAL.md](JOURNAL.md) (une ligne par commit).
+
+## Lancer l'application
+
+Prérequis : Docker Desktop (avec Docker Compose), une connexion internet, et deux clés gratuites :
+- Groq (LLM `openai/gpt-oss-120b`) : <https://console.groq.com/keys>
+- Tavily (recherche web) : <https://app.tavily.com>
+
+```bash
+cp .env.example .env        # puis remplir GROQ_API_KEY et SEARCH_API_KEY
+docker compose up -d --build
+```
+
+Puis ouvrir **<http://localhost:8080>**.
+
+- Interface (React + Vite, servie par nginx) : <http://localhost:8080>
+- API (FastAPI) : <http://localhost:8000> — documentation interactive : <http://localhost:8000/docs>
+- PostgreSQL 16 + pgvector : dans le conteneur `db` (volume `donnees_pg`)
+
+Au **premier démarrage**, l'API calcule une seule fois les vecteurs des 9 454 libellés CPV
+(1 à 2 minutes, en tâche de fond) et télécharge la liste UE des sanctions. Les évaluations peuvent
+commencer tout de suite ; la recherche du produit (étape 4) attend que les vecteurs soient prêts.
+État : `GET http://localhost:8000/sante` (`cpv_pret: true`).
+
+## Arrêter
+
+```bash
+docker compose stop          # arrête, garde les données
+docker compose down          # supprime les conteneurs, garde les données (volume)
+docker compose down -v       # supprime aussi la base de données (historique, cache)
+```
+
+## Configurer
+
+Toute la configuration est dans `.env` (jamais commité ; modèle : [.env.example](.env.example)).
+
+| Variable | Rôle | Défaut |
+|---|---|---|
+| `GROQ_API_KEY` | clé du LLM (Groq, offre gratuite) | — (obligatoire pour les étapes avec LLM) |
+| `GROQ_MODELE` | modèle | `openai/gpt-oss-120b` |
+| `SEARCH_PROVIDER` / `SEARCH_API_KEY` | moteur de recherche web | `tavily` / — |
+| `LLM_MAX_CARACTERES` | taille maximale d'un texte envoyé au LLM | `5000` |
+| `DELAI_ETAPE_S` | délai maximal d'une étape 3 à 6 (au-delà : INFORMATION INSUFFISANTE) | `600` |
+| `CHARGER_CPV` | calculer les vecteurs CPV au démarrage (`false` : pas de recherche de produit) | `true` |
+
+Sans clé, l'application démarre quand même : les sources concernées sont signalées
+« indisponibles » et les étapes donnent INFORMATION INSUFFISANTE.
+
+Les durées de cache, les limites de débit et les seuils des règles sont dans le code
+(`backend/app/sources/client_http.py`, `backend/app/regles/`) ; ils sont décrits dans DESIGN.md.
+
+## Utiliser
+
+1. **Nouvelle évaluation** : nom + pays (« Inconnu » possible) ; facultatifs : site, type de produit, montant.
+2. **Suivi** : la frise des étapes 0 à 6 se met à jour toutes les 2 secondes.
+3. **Pauses** (3 cas seulement) : plusieurs entreprises possibles (choisir), procédure collective
+   (continuer ou non), correspondance avec la liste UE des sanctions (« même personne ? »).
+4. **Synthèse** : projet de décision, statut de chaque étape avec sa règle et ses preuves.
+   « J'ai examiné » sur chaque point à examiner, puis **Valider / Refuser / Modifier**.
+5. **Sources** : toutes les sources, dates, citations exactes et contenus enregistrés.
+6. **Corriger la demande** (ou « Proposer une correction » par l'assistant IA) : nouvelle évaluation
+   reliée à l'ancienne. **Historique** : toutes les évaluations, regroupées par correction.
+
+Durée typique d'une évaluation complète : 1 à 3 minutes (limitée surtout par la limite gratuite de
+Groq, 8 000 jetons par minute).
+
+## Développer et tester
+
+```bash
+python -m venv .venv
+.venv/Scripts/pip install -r backend/requirements.txt pytest pytest-asyncio   # Windows
+# source .venv/bin/activate && pip install -r backend/requirements.txt pytest pytest-asyncio
+python -m pytest -q          # tests unitaires + intégration (rejeu de réponses enregistrées, sans réseau)
+```
+
+Lancer une évaluation en ligne de commande, sans base de données (lit `.env`) :
+
+```bash
+python outils/evaluer.py "Etngroup" FR --produit "variateur de vitesse" --montant 200000 --details
+python outils/evaluer.py "Int Technics" PL --enregistrer tests/enregistrements/int_technics.json.gz
+```
+
+Interface en mode développement : `cd frontend && npm install && npm run dev` (l'API doit tourner sur le port 8000).
+
+## Organisation du code
+
+```
+backend/app/
+  main.py                 routes FastAPI
+  orchestrateur.py        machine d'états, pauses, reprise
+  controle_entree.py      ARRÊT / PAUSE / CONTINUER (fonction pure)
+  lanceur.py              étapes 3, 4 et 6 en parallèle, puis 5
+  etapes/                 étapes 0 à 6 (une fonction async par étape) + registres par pays
+  regles/                 règles des étapes (fonctions pures, testées)
+  sources/                client HTTP + cache, registres, BODACC, liste UE, VIES, RDAP, GLEIF, Tavily…
+  extraction/             texte (trafilatura), LLM (Groq), vérificateur de citation, normaliseur, CPV
+  synthese.py, projet_decision.py, assistant.py
+  schema.sql, db.py       tables PostgreSQL (et dépôt en mémoire pour les tests)
+frontend/                 React + Vite
+tests/                    pytest (règles, cache, orchestrateur, intégration par rejeu)
+outils/evaluer.py         évaluation en ligne de commande, enregistrement des réponses HTTP
+```
+
+## Licence
+
+AGPL-3.0 (voir [LICENSE](LICENSE)).

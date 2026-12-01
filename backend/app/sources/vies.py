@@ -47,7 +47,7 @@ async def verifier(http: ClientHTTP, pays: str, numero: str) -> tuple[bool, Repo
                                      URL.format(pays=pays, numero=numero), accepter_404=False,
                                      valider=_reponse_de_service)
         except ReponseInvalide:
-            await asyncio.sleep(2 * (essai + 1))
+            await asyncio.sleep(2 * (essai + 1) * http.attente_base_s)
             continue
         d = rep.json_contenu()
         return bool(d.get("isValid", d.get("valid"))), rep

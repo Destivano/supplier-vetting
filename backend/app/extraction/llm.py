@@ -90,6 +90,10 @@ class ClientLLM:
                 log.warning("LLM : JSON invalide (étape %s, %s)", etape, texte.url)
                 continue
             except SourceIndisponible as e:
+                if e.statut_http == 400:
+                    # Groq renvoie 400 quand le modèle ne produit pas un JSON valide en mode JSON.
+                    log.warning("LLM : HTTP 400, JSON non produit (étape %s, %s)", etape, texte.url)
+                    continue
                 raise LLMIndisponible(str(e)) from e
             donnees = rep.json_contenu()
             if not rep.depuis_cache:
@@ -98,7 +102,7 @@ class ClientLLM:
             contenu = json.loads(donnees["choices"][0]["message"]["content"])
             faits = _Reponse.model_validate(contenu).faits
             return [f.model_copy(update={"url": texte.url}) for f in faits]
-        return []
+        raise LLMIndisponible("JSON invalide deux fois : page lue sans faits")
 
     async def completer_json(self, *, consigne: str, message: str, version_prompt: str,
                              evaluation_id: int | None, etape: int | None) -> dict[str, Any]:

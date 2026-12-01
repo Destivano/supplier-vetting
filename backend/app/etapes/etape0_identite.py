@@ -43,7 +43,7 @@ MAX_D = 8
 async def analyser_site(ctx: ContexteEvaluation, url: str) -> dict:
     """Télécharge l'accueil et les mentions légales, puis LLM + vérificateur."""
     info = {"url": url_accueil(url), "domaine": domaine(url), "pages": [], "faits": [],
-            "rejetes": [], "sources": [], "nom_present": False, "erreur": None}
+            "rejetes": [], "sources": [], "nom_present": False, "erreur": None, "erreur_llm": None}
     accueil = await site_web.telecharger(ctx.http, info["url"])
     if accueil is None and url_accueil(url) != url:
         accueil = await site_web.telecharger(ctx.http, url)
@@ -89,7 +89,7 @@ async def analyser_site(ctx: ContexteEvaluation, url: str) -> dict:
         gardes, rejetes, erreur = await extraire_et_verifier(
             ctx, consigne=CONSIGNE, version_prompt=VERSION_PROMPT, page=reduite, etape=0)
         if erreur:
-            info["erreur"] = f"LLM indisponible : {erreur}"
+            info["erreur_llm"] = f"{page.url} lue sans faits (LLM : {erreur})"
         info["faits"].extend(gardes)
         info["rejetes"].extend(rejetes)
         info["pages"].append(page.url)
@@ -146,8 +146,8 @@ async def etape0(ctx: ContexteEvaluation) -> ResultatEtape:
         rejetes += info["rejetes"]
         sources += info["sources"]
         resumes_sites.append(_site_resume(info, fs))
-        if info["erreur"] and info["erreur"].startswith("LLM"):
-            manque.append(info["erreur"])
+        if info["erreur_llm"]:
+            manque.append(info["erreur_llm"])
     numeros_invalides = sorted({f"{i.schema_id} {i.numero} ({s.url})" for s in sites_faits
                                 for i in s.identifiants if not i.valide})
 

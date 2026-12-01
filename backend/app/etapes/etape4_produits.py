@@ -57,8 +57,8 @@ async def etape4(ctx: ContexteEvaluation) -> ResultatEtape:
                 gardes, rej, erreur = await extraire_et_verifier(
                     ctx, consigne=CONSIGNE, version_prompt=VERSION_PROMPT, page=page, etape=4)
                 if erreur:
-                    manque.append(f"LLM indisponible ({erreur})")
-                    break
+                    manque.append(f"page lue sans faits : {page.url} (LLM : {erreur})")
+                    continue
                 faits += gardes
                 rejetes += rej
                 nb_extraits += len(gardes) + len(rej)

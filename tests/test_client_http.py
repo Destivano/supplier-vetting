@@ -124,8 +124,18 @@ async def test_llm_json_invalide_un_seul_nouvel_essai():
     c, appels = client(depot, [(200, reponse_groq("pas du json"))])
     llm = ClientLLM(c, depot, modele="m", cle_api="k", url="https://groq.test")
     page = TextePage(url="u", hash="h", texte="t")
-    assert await llm.extraire(consigne="c", version_prompt="v", texte=page,
-                              evaluation_id=None, etape=4) == []
+    with pytest.raises(LLMIndisponible):
+        await llm.extraire(consigne="c", version_prompt="v", texte=page, evaluation_id=None, etape=4)
+    assert len(appels) == 2  # un seul nouvel essai
+
+
+async def test_llm_400_json_non_produit_un_seul_nouvel_essai():
+    depot = DepotMemoire()
+    c, appels = client(depot, [(400, '{"error": {"code": "json_validate_failed"}}')])
+    llm = ClientLLM(c, depot, modele="m", cle_api="k", url="https://groq.test")
+    with pytest.raises(LLMIndisponible):
+        await llm.extraire(consigne="c", version_prompt="v", evaluation_id=None, etape=0,
+                           texte=TextePage(url="u", hash="h", texte="t"))
     assert len(appels) == 2
 
 
