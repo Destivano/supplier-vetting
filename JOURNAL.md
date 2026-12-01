@@ -7,3 +7,4 @@ Une ligne par commit (date, phase, contenu).
 | 01/12/2026 | 1 | Socle : Docker Compose (PostgreSQL + pgvector, API, interface), tables, client HTTP + cache, client LLM Groq + traces_llm, squelette React |
 | 01/12/2026 | 2 | Étape 0 (France) : recherche web, site, LLM + vérificateur, stdnum, résolution A–D, règles, contrôle d'entrée, orchestrateur, pause AMBIGU |
 | 01/12/2026 | 3 | Étapes 1 et 2 : BODACC, liste consolidée UE (téléchargée une fois par jour), comparateur rapidfuzz, pause sanctions, tests à réponse connue |
+| 01/12/2026 | 4 | Parcours complet : écrans Suivi, Synthèse, Sources, Historique, contenu enregistré ; « J'ai examiné », décision Valider / Refuser / Modifier ; tests synthèse, projet et orchestrateur |

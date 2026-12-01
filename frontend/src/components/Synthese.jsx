@@ -1,0 +1,219 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { api } from "../api.js";
+import { ListeFaits, ListeSources, Raisons, Statut, TitreEtape, dateFr } from "./Resultat.jsx";
+
+// Bandeau : projet de décision + nombre de points à examiner.
+export function Bandeau({ ev }) {
+  const p = ev.projet;
+  if (!p) return null;
+  const cls = { "Favorable": "fav", "Favorable avec réserves": "res", "À approfondir": "app", "Arrêté": "arr" }[p.libelle];
+  return (
+    <div className={`bandeau b-${cls}`}>
+      <div className="bandeau-titre">
+        <span className="projet">Projet de décision : {p.libelle}</span>
+        <span>{p.points.length} point(s) à examiner · {ev.points_restants.length} restant(s)</span>
+      </div>
+      <ul>{p.phrases.map((x, i) => <li key={i}>{x}</li>)}</ul>
+      <p className="petit">Le projet est calculé par des règles fixes (version {p.version_regles}). Vous décidez.
+        <Link to={`/evaluations/${ev.id}/sources`}> Voir toutes les sources →</Link></p>
+    </div>
+  );
+}
+
+// Bouton « J'ai examiné » (+ commentaire facultatif) sur un point. Le statut ne change pas.
+function PointExamen({ ev, point, onFait }) {
+  const action = ev.actions.find((a) => a.type === "examen" && a.valeur && a.valeur.cle === point.cle);
+  const [commentaire, setCommentaire] = useState("");
+  const [ouvert, setOuvert] = useState(false);
+  if (action) {
+    return (
+      <div className="point examine">
+        <span className="statut s-a-examiner">{point.type}</span> {point.message}
+        <div className="petit">✓ Examiné par {action.acheteur_id} le {dateFr(action.cree_le)}
+          {action.commentaire && <> — « {action.commentaire} »</>}</div>
+      </div>
+    );
+  }
+  async function envoyer() {
+    await api.examen(ev.id, { cle: point.cle, commentaire: commentaire || null });
+    onFait();
+  }
+  return (
+    <div className="point">
+      <span className="statut s-a-examiner">{point.type}</span> {point.message}
+      {point.regle && <span className="petit"> (règle {point.regle})</span>}
+      {ev.projet && (ouvert ? (
+        <div>
+          <textarea placeholder="Commentaire (facultatif)" value={commentaire} onChange={(e) => setCommentaire(e.target.value)} />
+          <button onClick={envoyer}>J'ai examiné</button>
+        </div>
+      ) : (
+        <div><button className="secondaire" onClick={() => setOuvert(true)}>J'ai examiné…</button></div>
+      ))}
+    </div>
+  );
+}
+
+function Tableau({ lignes }) {
+  if (!lignes || lignes.length === 0) return null;
+  return (
+    <table className="tableau indicateurs">
+      <thead><tr><th>Indicateur</th><th>Valeur</th><th>Statut</th><th>Règle</th></tr></thead>
+      <tbody>
+        {lignes.map((l, i) => (
+          <tr key={i}>
+            <td>{l.nom}</td>
+            <td>{l.valeur}{l.source && <div className="petit">{l.source}</div>}</td>
+            <td>{l.statut && <Statut statut={l.statut} alertes={l.alerte ? [1] : []} />}</td>
+            <td className="petit">{l.regle}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function DetailsEtape({ r }) {
+  const d = r.details || {};
+  if (r.etape === 0 && d.entite) {
+    const e = d.entite;
+    return (
+      <dl className="entite">
+        <dt>Entité retenue</dt><dd>{e.nom_legal} {e.numero && <>({(e.schema_id || "").toUpperCase()} {e.numero})</>}</dd>
+        {e.adresse && <><dt>Adresse</dt><dd>{e.adresse}</dd></>}
+        <dt>Site retenu</dt><dd>{e.site ? <a href={e.site} target="_blank" rel="noreferrer">{e.site}</a> : "aucun"}</dd>
+        <dt>Niveau de preuve</dt><dd>{e.niveau_preuve || "aucun (pas de preuve officielle)"}</dd>
+        {e.lei && <><dt>LEI (GLEIF)</dt><dd>{e.lei}</dd></>}
+        {e.societe_mere && e.societe_mere.length > 0 && <><dt>Société mère</dt>
+          <dd>{e.societe_mere.map((m) => `${m.nom} (${m.pays}, ${m.relation})`).join(" ; ")}</dd></>}
+        {e.code_activite && <><dt>Code d'activité</dt><dd>{e.code_activite} {e.libelle_activite || ""}</dd></>}
+        {d.nb_faits_extraits > 0 && <><dt>Citations</dt>
+          <dd>{d.nb_faits_extraits} faits extraits par le LLM, {d.nb_citations_rejetees} rejetés par le vérificateur</dd></>}
+      </dl>
+    );
+  }
+  if (r.etape === 2) {
+    return (
+      <p className="petit">Liste UE du {d.date_liste} · {(d.noms_compares || []).length} nom(s) comparé(s) ·
+        {" "}{d.perimetre}</p>
+    );
+  }
+  return (
+    <>
+      <Tableau lignes={d.indicateurs} />
+      {d.evenements && d.evenements.length > 0 && (
+        <div className="bloc"><strong>Événements rattachés au fournisseur :</strong>
+          <ul>{d.evenements.map((x, i) => <li key={i}>{x.type} · {x.date || "date inconnue"} · {x.raison} · <a href={x.url} target="_blank" rel="noreferrer">source</a></li>)}</ul>
+        </div>
+      )}
+      {d.non_rattaches && d.non_rattaches.length > 0 && (
+        <details className="bloc"><summary>Articles non rattachés (homonymes possibles) : {d.non_rattaches.length}</summary>
+          <ul>{d.non_rattaches.map((x, i) => <li key={i}>{x.titre || x.url} · <a href={x.url} target="_blank" rel="noreferrer">source</a></li>)}</ul>
+        </details>
+      )}
+      {d.ecartes && d.ecartes.length > 0 && (
+        <details className="bloc"><summary>Articles écartés : {d.ecartes.length}</summary>
+          <ul>{d.ecartes.map((x, i) => <li key={i}>{x.raison} · <a href={x.url} target="_blank" rel="noreferrer">source</a></li>)}</ul>
+        </details>
+      )}
+    </>
+  );
+}
+
+export function CarteEtape({ ev, r, onFait }) {
+  const points = ((ev.projet && ev.projet.points) || []).filter((p) => p.etape === r.etape);
+  return (
+    <div className="carte">
+      <TitreEtape n={r.etape} />
+      <p><Statut statut={r.statut} alertes={r.alertes} /> <span className="petit">règle {r.regle}
+        {r.duree_ms != null && ` · ${(r.duree_ms / 1000).toFixed(1)} s`}</span></p>
+      {points.map((p) => <PointExamen key={p.cle} ev={ev} point={p} onFait={onFait} />)}
+      {!ev.projet && r.alertes.map((a) => <div key={a.code} className="point"><span className="statut s-a-examiner">À EXAMINER</span> {a.message}</div>)}
+      <Raisons r={r} />
+      <DetailsEtape r={r} />
+      <ListeFaits faits={r.faits} />
+      <ListeSources sources={r.sources} />
+    </div>
+  );
+}
+
+const PROJETS = ["Favorable", "Favorable avec réserves", "À approfondir", "Arrêté"];
+
+// Décision : Valider / Refuser / Modifier (commentaire facultatif). Tout va dans actions_acheteur.
+export function Decision({ ev, onFait }) {
+  const [mode, setMode] = useState(null);
+  const [commentaire, setCommentaire] = useState("");
+  const [autre, setAutre] = useState("");
+  const [condition, setCondition] = useState("");
+  const [erreur, setErreur] = useState(null);
+  const decisions = ev.actions.filter((a) => a.type === "decision");
+  const derniere = decisions[decisions.length - 1];
+
+  async function envoyer(decision) {
+    setErreur(null);
+    try {
+      await api.decision(ev.id, {
+        decision, commentaire: commentaire || null,
+        decision_modifiee: decision === "modifier" ? autre || null : null,
+        condition: decision === "modifier" ? condition || null : null,
+      });
+      setMode(null);
+      onFait();
+    } catch (e) { setErreur(e.message); }
+  }
+
+  if (!ev.projet) return null;
+  return (
+    <div className="carte decision">
+      <h3>Votre décision</h3>
+      {derniere && (
+        <p className="decision-prise">
+          Décision enregistrée le {dateFr(derniere.cree_le)} : <strong>{derniere.valeur.decision}</strong>
+          {derniere.valeur.decision_modifiee && <> → {derniere.valeur.decision_modifiee}</>}
+          {derniere.valeur.condition && <> · condition : {derniere.valeur.condition}</>}
+          {derniere.commentaire && <> · « {derniere.commentaire} »</>} (projet proposé : {derniere.valeur.projet_propose})
+        </p>
+      )}
+      {!ev.valider_possible && ev.projet.libelle !== "Arrêté" && (
+        <p className="petit">« Valider » reste grisé tant qu'un point n'est pas examiné ({ev.points_restants.length} restant(s)).</p>
+      )}
+      {ev.projet.libelle === "Arrêté" && <p className="petit">Projet « Arrêté » : pas de bouton « Valider ».</p>}
+      <div className="boutons">
+        {ev.projet.libelle !== "Arrêté" && (
+          <button disabled={!ev.valider_possible} onClick={() => envoyer("valider")}>Valider « {ev.projet.libelle} »</button>
+        )}
+        <button className="secondaire" onClick={() => envoyer("refuser")}>Refuser</button>
+        <button className="secondaire" onClick={() => setMode(mode === "modifier" ? null : "modifier")}>Modifier…</button>
+      </div>
+      {mode === "modifier" && (
+        <div className="formulaire-inline">
+          <label>Autre décision
+            <select value={autre} onChange={(e) => setAutre(e.target.value)}>
+              <option value="">(garder le projet)</option>
+              {PROJETS.filter((p) => p !== ev.projet.libelle).map((p) => <option key={p}>{p}</option>)}
+            </select>
+          </label>
+          <label>Condition
+            <input value={condition} onChange={(e) => setCondition(e.target.value)} placeholder="ex. commande limitée à 50 000 €" />
+          </label>
+          <button disabled={!autre && !condition} onClick={() => envoyer("modifier")}>Enregistrer la modification</button>
+        </div>
+      )}
+      <textarea placeholder="Commentaire (facultatif)" value={commentaire} onChange={(e) => setCommentaire(e.target.value)} />
+      {erreur && <p className="erreur">{erreur}</p>}
+    </div>
+  );
+}
+
+export function Mesures({ ev }) {
+  const m = ev.mesures;
+  if (!m || !ev.projet) return null;
+  return (
+    <p className="petit mesures">
+      Mesures : {m.appels_llm} appel(s) LLM · {m.jetons_entree} jetons en entrée · {m.jetons_sortie} en sortie ·
+      coût estimé {m.cout_estime_usd.toFixed(4)} $ (offre payante ; 0 € avec l'offre gratuite) ·
+      durée {m.duree_totale_s != null ? `${Math.round(m.duree_totale_s)} s` : "—"}
+    </p>
+  );
+}

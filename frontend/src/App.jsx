@@ -3,6 +3,7 @@ import NouvelleEvaluation from "./pages/NouvelleEvaluation.jsx";
 import Historique from "./pages/Historique.jsx";
 import Evaluation from "./pages/Evaluation.jsx";
 import Contenu from "./pages/Contenu.jsx";
+import Sources from "./pages/Sources.jsx";
 
 export default function App() {
   return (
@@ -20,6 +21,7 @@ export default function App() {
           <Route path="/historique" element={<Historique />} />
           <Route path="/evaluations/:id" element={<Evaluation />} />
           <Route path="/contenu/:id" element={<Contenu />} />
+          <Route path="/evaluations/:id/sources" element={<Sources />} />
         </Routes>
       </main>
     </div>
