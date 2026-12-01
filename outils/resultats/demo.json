@@ -1,0 +1,339 @@
+[
+  {
+    "source": "application (Docker), évaluation n° 3",
+    "demande": {
+      "nom": "Rexel",
+      "pays": "FR",
+      "site": null,
+      "montant": null,
+      "produit": null,
+      "parent_id": null,
+      "acheteur_id": "acheteur-demo"
+    },
+    "etat": "decidee",
+    "projet": "Favorable",
+    "entite": "fr:siren:309304616",
+    "statuts": {
+      "0": "AMBIGU",
+      "1": "VÉRIFIÉ",
+      "2": "VÉRIFIÉ"
+    },
+    "regles": {
+      "0": "R0.2",
+      "1": "R1.1",
+      "2": "R2.1"
+    },
+    "mesures": {
+      "appels_llm": 1,
+      "jetons_entree": 2470,
+      "jetons_sortie": 121,
+      "cout_estime_usd": 0.000443,
+      "duree_llm_ms": 457,
+      "duree_totale_s": 198.863049,
+      "duree_etapes_ms": {
+        "0": 1961,
+        "1": 327,
+        "2": 97
+      }
+    },
+    "note": "Rexel : AMBIGU (8 candidats D), l'acheteur choisit REXEL FRANCE ; étapes 0 à 2 seulement (phase 3)"
+  },
+  {
+    "source": "application (Docker), évaluation n° 5",
+    "demande": {
+      "nom": "ABB",
+      "pays": "FR",
+      "site": null,
+      "montant": 200000.0,
+      "produit": "variateur de vitesse 15 kW",
+      "parent_id": null,
+      "acheteur_id": "acheteur-demo"
+    },
+    "etat": "en_attente_decision",
+    "projet": "Favorable avec réserves",
+    "entite": "fr:siren:335146312",
+    "statuts": {
+      "0": "AMBIGU",
+      "1": "VÉRIFIÉ",
+      "2": "VÉRIFIÉ",
+      "3": "INFORMATION INSUFFISANTE",
+      "4": "INFORMATION INSUFFISANTE",
+      "5": "VÉRIFIÉ",
+      "6": "VÉRIFIÉ"
+    },
+    "regles": {
+      "0": "R0.2",
+      "1": "R1.1",
+      "2": "R2.1",
+      "3": "R3.6",
+      "4": "R4.8",
+      "5": "R5.0",
+      "6": "R6.0"
+    },
+    "mesures": {
+      "appels_llm": 10,
+      "jetons_entree": 10024,
+      "jetons_sortie": 2025,
+      "cout_estime_usd": 0.002719,
+      "duree_llm_ms": 25883,
+      "duree_totale_s": 99.624381,
+      "duree_etapes_ms": {
+        "0": 54075,
+        "1": 506,
+        "2": 222,
+        "3": 15381,
+        "4": 2758,
+        "5": 1,
+        "6": 31969
+      }
+    },
+    "note": "ABB : AMBIGU, ABB FRANCE choisie ; société mère ABB Ltd (GLEIF) ; produit non trouvé (erreur CPV)"
+  },
+  {
+    "source": "application (Docker), évaluation n° 6",
+    "demande": {
+      "nom": "Rexel France",
+      "pays": "FR",
+      "site": "rexel.fr",
+      "montant": null,
+      "produit": null,
+      "parent_id": 3,
+      "acheteur_id": "acheteur-demo"
+    },
+    "etat": "en_attente_decision",
+    "projet": "À approfondir",
+    "entite": "fr:siren:309304616",
+    "statuts": {
+      "0": "IDENTIFIÉ",
+      "1": "VÉRIFIÉ",
+      "2": "VÉRIFIÉ",
+      "3": "CONTRADICTOIRE",
+      "4": "VÉRIFIÉ",
+      "5": "VÉRIFIÉ",
+      "6": "VÉRIFIÉ"
+    },
+    "regles": {
+      "0": "R0.1",
+      "1": "R1.1",
+      "2": "R2.1",
+      "3": "R3.2",
+      "4": "R4.4",
+      "5": "R5.0",
+      "6": "R6.0"
+    },
+    "mesures": {
+      "appels_llm": 12,
+      "jetons_entree": 14355,
+      "jetons_sortie": 2656,
+      "cout_estime_usd": 0.003747,
+      "duree_llm_ms": 89227,
+      "duree_totale_s": 111.056998,
+      "duree_etapes_ms": {
+        "0": 4914,
+        "1": 1,
+        "2": 85,
+        "3": 12623,
+        "4": 7365,
+        "5": 1,
+        "6": 94926
+      }
+    },
+    "note": "Rexel France (demande corrigée de n° 3, site rexel.fr) : IDENTIFIÉ niveau A ; étape 3 CONTRADICTOIRE à tort (code CEDEX), corrigé ensuite"
+  },
+  {
+    "source": "outils/evaluer.py (réseau réel)",
+    "fournisseur": "Etngroup",
+    "pays": "FR",
+    "etat": "en_attente_decision",
+    "projet": "Favorable avec réserves",
+    "statuts": {
+      "0": "IDENTIFIÉ",
+      "1": "VÉRIFIÉ",
+      "2": "VÉRIFIÉ",
+      "3": "VÉRIFIÉ",
+      "4": "INFORMATION INSUFFISANTE",
+      "5": "VÉRIFIÉ",
+      "6": "VÉRIFIÉ"
+    },
+    "regles": {
+      "0": "R0.1",
+      "1": "R1.1",
+      "2": "R2.1",
+      "3": "R3.0",
+      "4": "R4.8",
+      "5": "R5.0",
+      "6": "R6.0"
+    },
+    "entite": "fr:siren:670500412",
+    "site": "https://www.etngroup.com/",
+    "duree_s": 101.4,
+    "duree_etapes_ms": {
+      "0": 8262,
+      "1": 477,
+      "2": 2514,
+      "3": 12587,
+      "4": 7125,
+      "5": 27,
+      "6": 90105
+    },
+    "appels_llm": 17,
+    "jetons_entree": 17547,
+    "jetons_sortie": 2675,
+    "cout_estime_usd": 0.00424,
+    "citations_rejetees": 3,
+    "faits_extraits": 38,
+    "phrases": [
+      "Projet de décision : Favorable avec réserves. Points à examiner : 0.",
+      "Étape 4 · Type et produits — INFORMATION INSUFFISANTE : voir « ce qui manque »."
+    ],
+    "note": "Etngroup : IDENTIFIÉ niveau B (mentions légales : nom légal + code postal) ; produit « variateur de vitesse » non trouvé (erreur CPV)"
+  },
+  {
+    "source": "outils/evaluer.py (réseau réel)",
+    "fournisseur": "Int Technics",
+    "pays": "PL",
+    "etat": "en_attente_decision",
+    "projet": "Favorable avec réserves",
+    "statuts": {
+      "0": "IDENTIFIÉ",
+      "1": "VÉRIFIÉ",
+      "2": "VÉRIFIÉ",
+      "3": "VÉRIFIÉ",
+      "4": "VÉRIFIÉ",
+      "5": "INFORMATION INSUFFISANTE",
+      "6": "VÉRIFIÉ"
+    },
+    "regles": {
+      "0": "R0.1",
+      "1": "R1.1",
+      "2": "R2.1",
+      "3": "R3.0",
+      "4": "R4.4",
+      "5": "R5.0",
+      "6": "R6.0"
+    },
+    "entite": "pl:krs:0000349516",
+    "site": "https://www.int-technics.pl/",
+    "duree_s": 87.1,
+    "duree_etapes_ms": {
+      "0": 11997,
+      "1": 0,
+      "2": 2135,
+      "3": 740,
+      "4": 1857,
+      "5": 0,
+      "6": 72991
+    },
+    "appels_llm": 16,
+    "jetons_entree": 18019,
+    "jetons_sortie": 3065,
+    "cout_estime_usd": 0.00454,
+    "citations_rejetees": 1,
+    "faits_extraits": 42,
+    "phrases": [
+      "Projet de décision : Favorable avec réserves. Points à examiner : 0.",
+      "Étape 5 · Solidité — INFORMATION INSUFFISANTE : voir « ce qui manque »."
+    ],
+    "note": "Int Technics : IDENTIFIÉ niveau A (KRS sur le site) ; finances : INFORMATION INSUFFISANTE (Pologne)"
+  },
+  {
+    "source": "outils/evaluer.py (réseau réel)",
+    "fournisseur": "Convertwell",
+    "pays": "FI",
+    "etat": "en_attente_decision",
+    "projet": "Favorable avec réserves",
+    "statuts": {
+      "0": "AMBIGU",
+      "1": "VÉRIFIÉ",
+      "2": "VÉRIFIÉ",
+      "3": "VÉRIFIÉ",
+      "4": "INFORMATION INSUFFISANTE",
+      "5": "VÉRIFIÉ + À EXAMINER",
+      "6": "VÉRIFIÉ"
+    },
+    "regles": {
+      "0": "R0.2",
+      "1": "R1.1",
+      "2": "R2.1",
+      "3": "R3.0",
+      "4": "R4.6",
+      "5": "R5.5",
+      "6": "R6.0"
+    },
+    "entite": "fi:ytunnus:2719467-7",
+    "site": "https://convertwell.fi/",
+    "duree_s": 103.2,
+    "duree_etapes_ms": {
+      "0": 32508,
+      "1": 0,
+      "2": 2088,
+      "3": 732,
+      "4": 65129,
+      "5": 0,
+      "6": 67546
+    },
+    "appels_llm": 14,
+    "jetons_entree": 15021,
+    "jetons_sortie": 1415,
+    "cout_estime_usd": 0.0031,
+    "citations_rejetees": 0,
+    "faits_extraits": 18,
+    "phrases": [
+      "Projet de décision : Favorable avec réserves. Points à examiner : 1.",
+      "Étape 5 · Solidité — À EXAMINER : montant de la commande : 200 000 € = 42 % du CA (476 710 €) (règle : plus de 20 %) (règle R5.5).",
+      "Étape 4 · Type et produits — INFORMATION INSUFFISANTE : voir « ce qui manque »."
+    ],
+    "note": "Convertwell : AMBIGU (pas de Y-tunnus sur le site) ; comptes iXBRL du PRH : montant = 42 % du CA → À EXAMINER"
+  },
+  {
+    "source": "application (Docker), évaluation n° 7",
+    "demande": {
+      "nom": "Moore Automation Limited",
+      "pays": "CN",
+      "site": null,
+      "montant": null,
+      "produit": null,
+      "parent_id": null,
+      "acheteur_id": "acheteur-demo"
+    },
+    "etat": "en_attente_decision",
+    "projet": "Favorable avec réserves",
+    "entite": "cn:nom:moore-automation",
+    "statuts": {
+      "0": "NON VÉRIFIABLE",
+      "1": "DÉCLARÉ",
+      "2": "DÉCLARÉ",
+      "3": "DÉCLARÉ",
+      "4": "INFORMATION INSUFFISANTE",
+      "5": "INFORMATION INSUFFISANTE",
+      "6": "INFORMATION INSUFFISANTE"
+    },
+    "regles": {
+      "0": "R0.3",
+      "1": "R1.6",
+      "2": "R2.1",
+      "3": "R3.0",
+      "4": "R-PANNE",
+      "5": "R5.0",
+      "6": "R6.6"
+    },
+    "mesures": {
+      "appels_llm": 3,
+      "jetons_entree": 2190,
+      "jetons_sortie": 379,
+      "cout_estime_usd": 0.000556,
+      "duree_llm_ms": 2185,
+      "duree_totale_s": 1053.560163,
+      "duree_etapes_ms": {
+        "0": 368241,
+        "1": 0,
+        "2": 31,
+        "3": 254,
+        "4": null,
+        "5": 0,
+        "6": 367845
+      }
+    },
+    "note": "Moore Automation : NON VÉRIFIABLE, plafond DÉCLARÉ ; Groq saturé (limite par jour) → étapes 4 à 6 INFORMATION INSUFFISANTE"
+  }
+]

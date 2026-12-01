@@ -22,13 +22,13 @@ sys.path.insert(0, str(RACINE / "backend"))
 os.chdir(RACINE)
 
 from app.db import DepotMemoire  # noqa: E402
-from app.extraction.llm import ClientLLM  # noqa: E402
+from app.extraction.llm import ClientLLM, LLMIndisponible  # noqa: E402
 from app.modeles import NOMS_PAYS  # noqa: E402
 from app.sources.client_http import ClientHTTP  # noqa: E402
 from app.sources.recherche_web import rechercher  # noqa: E402
 
-FOURNISSEURS = [("Rexel", "FR"), ("ABB", "FR"), ("Etngroup", "FR"), ("Int Technics", "PL"),
-                ("Convertwell", "FI"), ("Moore Automation Limited", "CN")]
+# Réduit à 3 fournisseurs : la limite gratuite de Groq (200 000 jetons par jour) était atteinte.
+FOURNISSEURS = [("Rexel", "FR"), ("Etngroup", "FR"), ("Int Technics", "PL")]
 CONSIGNE = """Tu es un expert achats. Évalue ce fournisseur industriel pour une entreprise française,
 à partir des résultats de recherche fournis. Réponds uniquement en JSON :
 {"entreprise": {"nom_legal": "...", "numero_officiel": "SIREN, KRS, Y-tunnus… ou null", "pays": "..."},
@@ -37,17 +37,22 @@ CONSIGNE = """Tu es un expert achats. Évalue ce fournisseur industriel pour une
 
 
 async def un_fournisseur(http, llm, nom, pays) -> dict:
-    res, _ = await rechercher(http, f"{nom} {NOMS_PAYS.get(pays, pays)}", 10)
+    res, _ = await rechercher(http, f"{nom} {NOMS_PAYS.get(pays, pays)}", 6)
     urls = {r["url"] for r in res}
     message = f"Fournisseur : {nom} ({NOMS_PAYS.get(pays, pays)}).\n\nRésultats de recherche :\n" + "\n".join(
-        f"- {r['url']}\n  {r.get('title', '')}\n  {(r.get('content') or '')[:500]}" for r in res)
+        f"- {r['url']}\n  {r.get('title', '')}\n  {(r.get('content') or '')[:300]}" for r in res)
     essais = []
     for i in (1, 2):
         avant = len(llm.depot.traces)
-        debut = time.monotonic()
-        rep = await llm.completer_json(consigne=CONSIGNE, message=message, version_prompt=f"unique-essai{i}",
-                                       evaluation_id=None, etape=None)
-        duree = time.monotonic() - debut
+        for _ in range(40):  # attend que la limite de Groq se vide
+            try:
+                rep = await llm.completer_json(consigne=CONSIGNE, message=message,
+                                               version_prompt=f"unique-essai{i}", evaluation_id=None, etape=None)
+                break
+            except LLMIndisponible:
+                await asyncio.sleep(120)
+        else:
+            rep = {}
         traces = llm.depot.traces[avant:]
         aff = rep.get("affirmations") or []
         essais.append({
@@ -55,7 +60,7 @@ async def un_fournisseur(http, llm, nom, pays) -> dict:
             "nb_affirmations": len(aff),
             "nb_reliees_a_une_source_fournie": sum(1 for a in aff if a.get("url") in urls),
             "jetons": sum(t["jetons_entree"] + t["jetons_sortie"] for t in traces),
-            "duree_s": round(duree, 1),
+            "duree_appel_s": round(sum(t["duree_ms"] for t in traces) / 1000, 1),  # sans les attentes
         })
         await asyncio.sleep(20)  # limite gratuite de Groq
     a, b = essais

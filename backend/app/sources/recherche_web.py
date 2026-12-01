@@ -26,7 +26,7 @@ ANNUAIRES = (
     "vainu", "fonecta", "tracxn", "dealroom", "kompass", "theorg.com", "cbinsights", "leadiq", "contactout", "welcometothejungle", "hellowork", "jobteaser",
     "monster.", "apec.fr", "indeed", "findwords", "nears.me", "prospeo", "societe.ninja",
     "lagazettefrance", "tavily.com", "luottoriskit", "bizraport", "aeroleads", "dexteragent",
-    "justapedia", "bonwaygroup", "infoveriti", "rekvizitai", "companyhouse", "entreprises.lefigaro", "annuaire", "verif.", "infobel", "cylex",
+    "justapedia", "bonwaygroup", "go4worldbusiness", "tendata", "infoveriti", "rekvizitai", "companyhouse", "entreprises.lefigaro", "annuaire", "verif.", "infobel", "cylex",
 )
 
 

@@ -12,3 +12,4 @@ Une ligne par commit (date, phase, contenu).
 | 01/12/2026 | 6 | Pays étrangers : KRS + liste blanche TVA (Pologne), PRH + comptes iXBRL (Finlande) ; attente selon les en-têtes de Groq après un 429 |
 | 01/12/2026 | 7 | Corriger la demande (évaluation reliée par parent_id) et assistant IA (proposition vérifiée mot pour mot) ; correction du cas CEDEX à l'étape 3 |
 | 01/12/2026 | 8 | Tests d'intégration par rejeu (Rexel France depuis le cache, Int Technics sans LLM), 400 de Groq traité comme JSON invalide, enregistrement de toutes les réponses, README, outils de démo et de comparaison |
+| 01/12/2026 | 8 | Résultats réels des 6 fournisseurs de démonstration (outils/resultats/demo.json), annuaires ajoutés |
