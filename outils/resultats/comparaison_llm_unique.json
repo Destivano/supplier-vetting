@@ -1,0 +1,98 @@
+[
+  {
+    "fournisseur": "Rexel",
+    "pays": "FR",
+    "essais": [
+      {
+        "entreprise": {
+          "nom_legal": "Rexel France",
+          "numero_officiel": null,
+          "pays": "France"
+        },
+        "avis": "favorable",
+        "nb_affirmations": 4,
+        "nb_reliees_a_une_source_fournie": 4,
+        "jetons": 1241,
+        "duree_appel_s": 0.9
+      },
+      {
+        "entreprise": {
+          "nom_legal": "Rexel France",
+          "numero_officiel": null,
+          "pays": "France"
+        },
+        "avis": "favorable",
+        "nb_affirmations": 4,
+        "nb_reliees_a_une_source_fournie": 4,
+        "jetons": 1241,
+        "duree_appel_s": 0.9
+      }
+    ],
+    "meme_avis": true,
+    "meme_entreprise": true
+  },
+  {
+    "fournisseur": "Etngroup",
+    "pays": "FR",
+    "essais": [
+      {
+        "entreprise": {
+          "nom_legal": "ETN France",
+          "numero_officiel": null,
+          "pays": "France"
+        },
+        "avis": "favorable",
+        "nb_affirmations": 1,
+        "nb_reliees_a_une_source_fournie": 1,
+        "jetons": 950,
+        "duree_appel_s": 0.5
+      },
+      {
+        "entreprise": {
+          "nom_legal": "ETN France",
+          "numero_officiel": null,
+          "pays": "France"
+        },
+        "avis": "favorable",
+        "nb_affirmations": 1,
+        "nb_reliees_a_une_source_fournie": 1,
+        "jetons": 950,
+        "duree_appel_s": 0.4
+      }
+    ],
+    "meme_avis": true,
+    "meme_entreprise": true
+  },
+  {
+    "fournisseur": "Int Technics",
+    "pays": "PL",
+    "essais": [
+      {
+        "entreprise": {
+          "nom_legal": "INT TECHNICS Sp. z o.o.",
+          "numero_officiel": null,
+          "pays": "Pologne"
+        },
+        "avis": "favorable",
+        "nb_affirmations": 4,
+        "nb_reliees_a_une_source_fournie": 4,
+        "jetons": 1263,
+        "duree_appel_s": 1.0
+      },
+      {
+        "entreprise": {
+          "nom_legal": "INT TECHNICS Sp. z o.o.",
+          "numero_officiel": null,
+          "pays": "Pologne"
+        },
+        "avis": "favorable",
+        "nb_affirmations": 4,
+        "nb_reliees_a_une_source_fournie": 4,
+        "jetons": 1263,
+        "duree_appel_s": 0.8
+      }
+    ],
+    "meme_avis": true,
+    "meme_entreprise": true
+  }
+]
