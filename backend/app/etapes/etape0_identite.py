@@ -154,11 +154,12 @@ async def etape0(ctx: ContexteEvaluation) -> ResultatEtape:
     # 3. Registre du pays.
     code_registre = registre_pour(d.pays, sites_faits)
     candidats: list[Candidat] = []
+    tiers_registre: set[str] = set()
     registre_accessible = code_registre is not None
     if code_registre:
         registre = REGISTRES[code_registre]
         try:
-            trouves, srcs, notes = await registre.candidats(ctx, d.nom, sites_faits)
+            trouves, srcs, notes, tiers_registre = await registre.candidats(ctx, d.nom, sites_faits)
             candidats = trouves
             sources += srcs
             manque += notes
@@ -171,7 +172,7 @@ async def etape0(ctx: ContexteEvaluation) -> ResultatEtape:
 
     # 4. Résolution d'entité : niveau de preuve A–D.
     textes_tiers = [f"{r.get('url', '')} {r.get('title', '')} {r.get('content', '')}" for r in annuaires]
-    tiers = numeros_tiers(textes_tiers, candidats[0].schema_id) if candidats else set()
+    tiers = (numeros_tiers(textes_tiers, candidats[0].schema_id) if candidats else set()) | tiers_registre
     gardes: list[Candidat] = []
     for c in candidats:
         niveau, raisons, site_lien = niveau_candidat(c, sites_faits, tiers, d.nom)

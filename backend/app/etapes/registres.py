@@ -11,7 +11,10 @@ import re
 
 from ..modeles import Candidat, EntiteRetenue, SourceUtilisee
 from ..regles.etape0 import FaitsSite
-from ..sources import recherche_entreprises as rne
+from ..regles.etape0 import numeros_tiers
+from ..sources import krs, prh, recherche_entreprises as rne
+from ..sources.client_http import SourceIndisponible
+from ..sources.recherche_web import rechercher
 
 
 class RegistreFR:
@@ -53,7 +56,7 @@ class RegistreFR:
                     connus.add(i.numero)
                     if r:
                         cands.append(rne.candidat(r, rep2))
-        return cands, sources, []
+        return cands, sources, [], set()
 
     async def entite(self, ctx, candidat: Candidat, site: str | None, domaine: str | None):
         r, rep = await rne.chercher_siren(ctx.http, candidat.numero)
@@ -79,7 +82,81 @@ def variantes_nom(nom: str) -> list[str]:
     return res
 
 
-REGISTRES: dict[str, object] = {"FR": RegistreFR()}
+class RegistrePL:
+    """KRS : l'API officielle ne cherche que par numéro. Les numéros viennent du site (KRS, NIP,
+    REGON → liste blanche) ou de sources tierces (recherche « nom KRS » : niveau C au mieux)."""
+    nom = "KRS (registre polonais)"
+    schema_id = "krs"
+
+    async def candidats(self, ctx, nom: str, sites_faits: list[FaitsSite]):
+        sources, notes, numeros = [], ["le KRS ne permet pas la recherche par nom (API officielle par numéro seulement)"], []
+        for s in sites_faits:
+            for i in s.identifiants:
+                if not i.valide:
+                    continue
+                if i.schema_id == "krs":
+                    numeros.append(i.numero)
+                elif i.schema_id in ("nip", "regon"):
+                    try:
+                        n, rep = await krs.krs_depuis(ctx.http, i.schema_id, i.numero, ctx.aujourdhui)
+                        sources.append(rep.source_utilisee(f"liste blanche TVA ({i.schema_id.upper()} {i.numero})"))
+                        if n:
+                            numeros.append(n)
+                    except SourceIndisponible as e:
+                        sources.append(source_erreur("liste blanche TVA", krs.URL_WL, e.raison))
+        tiers: set[str] = set()
+        try:
+            res, rep = await rechercher(ctx.http, f"{nom} KRS", 10)
+            sources.append(rep.source_utilisee(f"recherche web « {nom} KRS »"))
+            tiers = numeros_tiers([f"{r.get('url', '')} {r.get('title', '')} {r.get('content', '')}" for r in res], "krs")
+        except SourceIndisponible as e:
+            notes.append(f"recherche des numéros KRS indisponible ({e.raison})")
+        cands = []
+        for n in list(dict.fromkeys(numeros + sorted(tiers)))[:5]:
+            o, rep = await krs.odpis(ctx.http, n)
+            sources.append(rep.source_utilisee(f"KRS {n}"))
+            if o:
+                cands.append(krs.candidat(o, rep))
+        return cands, sources, notes, tiers
+
+    async def entite(self, ctx, candidat: Candidat, site: str | None, domaine: str | None):
+        o, rep = await krs.odpis(ctx.http, candidat.numero)
+        return krs.entite(o, rep, niveau=candidat.niveau, site=site, domaine=domaine), [rep.source_utilisee(f"KRS {candidat.numero}")]
+
+
+class RegistreFI:
+    nom = "PRH (registre finlandais)"
+    schema_id = "ytunnus"
+
+    async def candidats(self, ctx, nom: str, sites_faits: list[FaitsSite]):
+        res, rep = await prh.chercher_nom(ctx.http, nom)
+        sources = [rep.source_utilisee(f"PRH (recherche « {nom} »)")]
+        cands = [prh.candidat(c, rep) for c in res if c.get("businessId")]
+        connus = {c.numero for c in cands}
+        for s in sites_faits:
+            for i in s.identifiants:
+                if i.schema_id == "ytunnus" and i.valide and i.numero not in connus:
+                    c, rep2 = await prh.chercher_ytunnus(ctx.http, i.numero)
+                    sources.append(rep2.source_utilisee(f"PRH (Y-tunnus {i.numero})"))
+                    connus.add(i.numero)
+                    if c:
+                        cands.append(prh.candidat(c, rep2))
+        return cands, sources, [], set()
+
+    async def entite(self, ctx, candidat: Candidat, site: str | None, domaine: str | None):
+        c, rep = await prh.chercher_ytunnus(ctx.http, candidat.numero)
+        sources = [rep.source_utilisee(f"PRH (Y-tunnus {candidat.numero})")]
+        e = prh.entite(c, rep, niveau=candidat.niveau, site=site, domaine=domaine)
+        finances, srcs = await prh.comptes(ctx.http, candidat.numero)
+        e.registre["finances"] = finances
+        e.registre["source_finances"] = "PRH : comptes annuels iXBRL (données ouvertes)"
+        e.registre["sources_finances"] = srcs
+        if not finances:
+            e.registre["finances_inaccessibles"] = "aucun compte iXBRL déposé au PRH"
+        return e, sources
+
+
+REGISTRES: dict[str, object] = {"FR": RegistreFR(), "PL": RegistrePL(), "FI": RegistreFI()}
 
 
 def registre_pour(pays: str, sites_faits: list[FaitsSite]) -> str | None:

@@ -136,3 +136,12 @@ async def test_llm_sans_cle():
     with pytest.raises(LLMIndisponible):
         await llm.extraire(consigne="c", version_prompt="v", evaluation_id=None, etape=0,
                            texte=TextePage(url="u", hash="h", texte="t"))
+
+
+def test_attente_apres_429_groq():
+    c = ClientHTTP(DepotMemoire(), attente_base_s=1, attente_max_s=60)
+    rep = httpx.Response(429, headers={"x-ratelimit-reset-tokens": "1m2.5s"})
+    assert c._attente(rep, 0) == 63.5
+    assert c._attente(httpx.Response(429, headers={"retry-after": "7"}), 0) == 7
+    assert c._attente(httpx.Response(429), 0) == 8  # au moins 8 s sans en-tête
+    assert c._attente(httpx.Response(503), 2) == 4

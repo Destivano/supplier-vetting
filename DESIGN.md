@@ -514,6 +514,10 @@ docker-compose.yml, .env.example, README.md
 | **Étape 5** | ISO 9001 est affichée (DÉCLARÉ) sans changer le statut de l'étape. La tranche d'effectif est celle de l'INSEE. La règle « résultat négatif 2 ans » s'applique seulement sans montant, comme prévu. |
 | **Étape 6 : textes des articles** | Le texte des articles est fourni par le moteur de recherche (contenu brut Tavily) au lieu de retélécharger chaque page. Hors France, les 4 requêtes sont en anglais avec le pays. |
 | **Étape 6 : Safety Gate** | Pas d'API publique utilisable : Safety Gate est interrogé par le moteur de recherche, limité au domaine `ec.europa.eu`. |
+| **Pologne (KRS)** | L'API officielle du KRS ne cherche que par numéro. Les numéros viennent du site (KRS ; NIP ou REGON convertis par la liste blanche TVA du ministère des Finances) ou d'une recherche web « nom KRS » (source tierce : niveau C au plus). Les noms des dirigeants sont masqués dans le KRS : seuls l'entreprise et la société mère sont comparées à la liste UE. La TVA (VIES) est vérifiée avec le NIP. |
+| **Finlande (PRH)** | Recherche par nom dans l'API YTJ. Comptes : API ouverte `opendata-xbrl-api/v3` (`/financials` puis `/financial`). Le chiffre d'affaires et le résultat sont lus dans les membres `fi_MC:x673` et `fi_MC:x740` de la taxonomie finlandaise (repérés sur Convertwell : le résultat est le même au compte de résultat et au bilan). |
+| **Hors France : adresse du site** | Un code postal du site différent du siège n'est pas une contradiction : les autres établissements ne sont pas consultables (signal non vérifié). |
+| **Groq : 429** | Avant un nouvel essai, on attend le temps indiqué par Groq (`retry-after` ou `x-ratelimit-reset-tokens`), au moins 8 s. |
 | **Libellés NAF** | Fichier officiel de l'INSEE (NAF rév. 2), versionné dans `app/donnees`. |
 
 ### À revoir plus tard

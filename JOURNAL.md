@@ -9,3 +9,4 @@ Une ligne par commit (date, phase, contenu).
 | 01/12/2026 | 3 | Étapes 1 et 2 : BODACC, liste consolidée UE (téléchargée une fois par jour), comparateur rapidfuzz, pause sanctions, tests à réponse connue |
 | 01/12/2026 | 4 | Parcours complet : écrans Suivi, Synthèse, Sources, Historique, contenu enregistré ; « J'ai examiné », décision Valider / Refuser / Modifier ; tests synthèse, projet et orchestrateur |
 | 01/12/2026 | 5 | Étapes 3, 4, 6 et 5 : RDAP, VIES, pages du site, LLM (type, produits, chiffres), recherche CPV (embeddings + pgvector), RappelConso, Safety Gate, presse ; lanceur parallèle |
+| 01/12/2026 | 6 | Pays étrangers : KRS + liste blanche TVA (Pologne), PRH + comptes iXBRL (Finlande) ; attente selon les en-têtes de Groq après un 429 |

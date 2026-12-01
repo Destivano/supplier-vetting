@@ -1,0 +1,421 @@
+{
+  "odpis": {
+    "rodzaj": "Aktualny",
+    "naglowekA": {
+      "rejestr": "RejP",
+      "numerKRS": "0000349516",
+      "dataCzasOdpisu": "28.11.2026 18:40:37",
+      "stanZDnia": "30.06.2026",
+      "dataRejestracjiWKRS": "26.02.2010",
+      "numerOstatniegoWpisu": 46,
+      "dataOstatniegoWpisu": "30.06.2026",
+      "sygnaturaAktSprawyDotyczacejOstatniegoWpisu": "RDF/849600/26/592",
+      "oznaczenieSaduDokonujacegoOstatniegoWpisu": "SYSTEM",
+      "stanPozycji": 1
+    },
+    "dane": {
+      "dzial1": {
+        "danePodmiotu": {
+          "formaPrawna": "SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ",
+          "identyfikatory": {
+            "regon": "12111361500000",
+            "nip": "9930606747"
+          },
+          "nazwa": "INT TECHNICS SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ",
+          "daneOWczesniejszejRejestracji": {},
+          "czyProwadziDzialalnoscZInnymiPodmiotami": false,
+          "czyPosiadaStatusOPP": false
+        },
+        "siedzibaIAdres": {
+          "siedziba": {
+            "kraj": "POLSKA",
+            "wojewodztwo": "MAŁOPOLSKIE",
+            "powiat": "TARNÓW",
+            "gmina": "TARNÓW",
+            "miejscowosc": "TARNÓW"
+          },
+          "adres": {
+            "ulica": "UL. JANA KOCHANOWSKIEGO",
+            "nrDomu": "39B",
+            "miejscowosc": "TARNÓW",
+            "kodPocztowy": "33-100",
+            "poczta": "TARNÓW",
+            "kraj": "POLSKA"
+          },
+          "adresDoDoreczenElektronicznychWpisanyDoBAE": "AE:PL-89819-15300-BGREJ-24"
+        },
+        "umowaStatut": {
+          "informacjaOZawarciuZmianieUmowyStatutu": [
+            {
+              "zawarcieZmianaUmowyStatutu": "16.12.2009 R., NOTARIUSZ ANDRZEJ HAŁASA, KANCELARIA NOTARIALNA W TARNOWIE, REP. A NR 9185/2009"
+            },
+            {
+              "zawarcieZmianaUmowyStatutu": "28.05.2015 R., REP. A NR 3065/2015, ANDRZEJ HAŁASA, KANCELARIA NOTARIALNA W TARNOWIE\nZMIENIONO: § 10 UST.3,4,5, § 14 UST. 1,2,3,4 LIT. A,B,C,D,E,F,G UST.5,6,7 LIT. A,B,C,D,E UST.8, \nDODANO: § 19 UST.4 LIT.D, UST.5 LIT.C"
+            },
+            {
+              "zawarcieZmianaUmowyStatutu": "18.12.2024 R. NOTARIUSZ JUDYTA ĆWIĄKALSKA, KANCELARIA NOTARIALNA W TARNOWIE, REP. A NR 20143/2024:\n- ZMIENIONO § 7 UST. I ZDANIE PIERWSZE, § 10, § 11 UST. 2, § 14 UMOWY\n- UCHYLONO § 13 UST. 2 ZDANIE DRUGIE, § 19 UST. 5 LIT C) UMOWY\n17.06.2025 R. NOTARIUSZ JUDYTA ĆWIĄKALSKA, KANCELARIA NOTARIALNA W TARNOWIE, REP. A NR 10478/2025 - PRZYJĘCIE NOWEGO BRZMIENIA UMOWY SPÓŁKI"
+            }
+          ]
+        },
+        "pozostaleInformacje": {
+          "czasNaJakiUtworzonyZostalPodmiot": "NIEOZNACZONY",
+          "informacjaOLiczbieUdzialow": "WIĘKSZĄ LICZBĘ UDZIAŁÓW"
+        },
+        "wspolnicySpzoo": [
+          {
+            "nazwisko": {
+              "nazwiskoICzlon": "O*******"
+            },
+            "imiona": {
+              "imie": "P*********",
+              "imieDrugie": "A*****"
+            },
+            "identyfikator": {
+              "pesel": "7**********"
+            },
+            "posiadaneUdzialy": "20 UDZIAŁÓW O ŁĄCZNEJ WYSOKOŚCI 10.000,00 ZŁ",
+            "czyPosiadaCaloscUdzialow": false
+          },
+          {
+            "nazwisko": {
+              "nazwiskoICzlon": "P*****"
+            },
+            "imiona": {
+              "imie": "K********",
+              "imieDrugie": "E********"
+            },
+            "identyfikator": {
+              "pesel": "7**********"
+            },
+            "posiadaneUdzialy": "20 UDZIAŁÓW O ŁĄCZNEJ WYSOKOŚCI 10.000,00 ZŁ",
+            "czyPosiadaCaloscUdzialow": false
+          },
+          {
+            "nazwa": "FUNDACJA RODZINNA OLSZÓWKA",
+            "identyfikator": {
+              "regon": "54029505200000"
+            },
+            "krs": {
+              "krs": "0000000000"
+            },
+            "posiadaneUdzialy": "30 UDZIAŁÓW O ŁĄCZNEJ WARTOŚCI 15.000,00 ZŁ",
+            "czyPosiadaCaloscUdzialow": false
+          },
+          {
+            "nazwa": "FUNDACJA RODZINNA PORĘBA",
+            "identyfikator": {
+              "regon": "54029503000000"
+            },
+            "krs": {
+              "krs": "0000000000"
+            },
+            "posiadaneUdzialy": "3O UDZIAŁÓW O ŁĄCZNEJ WARTOŚCI 15.000,00 ZŁ",
+            "czyPosiadaCaloscUdzialow": false
+          }
+        ],
+        "kapital": {
+          "wysokoscKapitaluZakladowego": {
+            "wartosc": "50000,00",
+            "waluta": "PLN"
+          },
+          "wniesioneAporty": {}
+        }
+      },
+      "dzial2": {
+        "reprezentacja": {
+          "nazwaOrganu": "ZARZĄD",
+          "sposobReprezentacji": "ZARZĄD PROWADZI SPRAWY SPÓŁKI I REPREZENTUJE SPÓŁKĘ. ZARZĄD SKŁADA OŚWIADCZENIA WOLI W IMIENIU SPÓŁKI. KAŻDY CZŁONEK ZARZĄDU JEST UPOWAŻNIONY DO TEGO SAMODZIELNIE.",
+          "sklad": [
+            {
+              "nazwisko": {
+                "nazwiskoICzlon": "O*******"
+              },
+              "imiona": {
+                "imie": "P*********",
+                "imieDrugie": "A*****"
+              },
+              "identyfikator": {
+                "pesel": "7**********"
+              },
+              "funkcjaWOrganie": "PREZES ZARZĄDU",
+              "czyZawieszona": false
+            },
+            {
+              "nazwisko": {
+                "nazwiskoICzlon": "P*****"
+              },
+              "imiona": {
+                "imie": "K********",
+                "imieDrugie": "E********"
+              },
+              "identyfikator": {
+                "pesel": "7**********"
+              },
+              "funkcjaWOrganie": "WICEPREZES ZARZĄDU",
+              "czyZawieszona": false
+            }
+          ]
+        }
+      },
+      "dzial3": {
+        "przedmiotDzialalnosci": {
+          "przedmiotPrzewazajacejDzialalnosci": [
+            {
+              "opis": "SPRZEDAŻ HURTOWA POZOSTAŁYCH MASZYN I URZĄDZEŃ",
+              "kodDzial": "46",
+              "kodKlasa": "69",
+              "kodPodklasa": "Z"
+            }
+          ],
+          "przedmiotPozostalejDzialalnosci": [
+            {
+              "opis": "NAPRAWA I KONSERWACJA URZĄDZEŃ ELEKTRONICZNYCH I OPTYCZNYCH",
+              "kodDzial": "33",
+              "kodKlasa": "13",
+              "kodPodklasa": "Z"
+            },
+            {
+              "opis": "NAPRAWA I KONSERWACJA URZĄDZEŃ ELEKTRYCZNYCH",
+              "kodDzial": "33",
+              "kodKlasa": "14",
+              "kodPodklasa": "Z"
+            },
+            {
+              "opis": "INSTALOWANIE MASZYN PRZEMYSŁOWYCH, SPRZĘTU I WYPOSAŻENIA",
+              "kodDzial": "33",
+              "kodKlasa": "20",
+              "kodPodklasa": "Z"
+            },
+            {
+              "opis": "SPRZEDAŻ HURTOWA KOMPUTERÓW, URZĄDZEŃ PERYFERYJNYCH I OPROGRAMOWANIA",
+              "kodDzial": "46",
+              "kodKlasa": "51",
+              "kodPodklasa": "Z"
+            },
+            {
+              "opis": "POZOSTAŁA DZIAŁALNOŚĆ USŁUGOWA W ZAKRESIE TECHNOLOGII INFORMATYCZNYCH I KOMPUTEROWYCH",
+              "kodDzial": "62",
+              "kodKlasa": "09",
+              "kodPodklasa": "Z"
+            },
+            {
+              "opis": "SPRZEDAŻ HURTOWA SPRZĘTU ELEKTRONICZNEGO I TELEKOMUNIKACYJNEGO ORAZ CZĘŚCI DO NIEGO",
+              "kodDzial": "46",
+              "kodKlasa": "52",
+              "kodPodklasa": "Z"
+            },
+            {
+              "opis": "DZIAŁALNOŚĆ ZWIĄZANA Z OPROGRAMOWANIEM",
+              "kodDzial": "62",
+              "kodKlasa": "01",
+              "kodPodklasa": "Z"
+            },
+            {
+              "opis": "DZIAŁALNOŚĆ ZWIĄZANA Z DORADZTWEM W ZAKRESIE INFORMATYKI",
+              "kodDzial": "62",
+              "kodKlasa": "02",
+              "kodPodklasa": "Z"
+            },
+            {
+              "opis": "DZIAŁALNOŚĆ W ZAKRESIE INŻYNIERII I ZWIĄZANE Z NIĄ DORADZTWO TECHNICZNE",
+              "kodDzial": "71",
+              "kodKlasa": "12",
+              "kodPodklasa": "Z"
+            }
+          ]
+        },
+        "wzmiankiOZlozonychDokumentach": {
+          "wzmiankaOZlozeniuRocznegoSprawozdaniaFinansowego": [
+            {
+              "dataZlozenia": "18.08.2011",
+              "zaOkresOdDo": "19.01.2010-31.12.2010"
+            },
+            {
+              "dataZlozenia": "21.08.2012",
+              "zaOkresOdDo": "01.01.2011-31.12.2011"
+            },
+            {
+              "dataZlozenia": "30.07.2013",
+              "zaOkresOdDo": "01.01.2012 - 31.12.2012 R."
+            },
+            {
+              "dataZlozenia": "30.06.2014",
+              "zaOkresOdDo": "OD 01.01.2013 DO 31.12.2013"
+            },
+            {
+              "dataZlozenia": "09.07.2015",
+              "zaOkresOdDo": "OD 01.01.2014 DO 31.12.2014"
+            },
+            {
+              "dataZlozenia": "02.06.2016",
+              "zaOkresOdDo": "OD 01.01.2015 DO 31.12.2015"
+            },
+            {
+              "dataZlozenia": "14.06.2017",
+              "zaOkresOdDo": "OD 01.01.2016 DO 31.12.2016"
+            },
+            {
+              "dataZlozenia": "11.06.2018",
+              "zaOkresOdDo": "OD 01.01.2017 DO 31.12.2017"
+            },
+            {
+              "dataZlozenia": "21.05.2019",
+              "zaOkresOdDo": "OD 01.01.2018 DO 31.12.2018"
+            },
+            {
+              "dataZlozenia": "07.09.2020",
+              "zaOkresOdDo": "OD 01.01.2019 DO 31.12.2019"
+            },
+            {
+              "dataZlozenia": "08.10.2021",
+              "zaOkresOdDo": "OD 01.01.2020 DO 31.12.2020"
+            },
+            {
+              "dataZlozenia": "12.08.2022",
+              "zaOkresOdDo": "OD 01.01.2021 DO 31.12.2021"
+            },
+            {
+              "dataZlozenia": "05.07.2023",
+              "zaOkresOdDo": "OD 01.01.2022 DO 31.12.2022"
+            },
+            {
+              "dataZlozenia": "02.07.2024",
+              "zaOkresOdDo": "OD 01.01.2023 DO 31.12.2023"
+            },
+            {
+              "dataZlozenia": "08.07.2025",
+              "zaOkresOdDo": "OD 01.01.2024 DO 31.12.2024"
+            },
+            {
+              "dataZlozenia": "30.06.2026",
+              "zaOkresOdDo": "OD 01.01.2025 DO 31.12.2025"
+            }
+          ],
+          "wzmiankaOZlozeniuOpiniiBieglegoRewidentaSprawozdaniaZBadania": [
+            {
+              "zaOkresOdDo": "OD 01.01.2020 DO 31.12.2020"
+            },
+            {
+              "zaOkresOdDo": "OD 01.01.2021 DO 31.12.2021"
+            },
+            {
+              "zaOkresOdDo": "OD 01.01.2022 DO 31.12.2022"
+            },
+            {
+              "zaOkresOdDo": "OD 01.01.2023 DO 31.12.2023"
+            },
+            {
+              "zaOkresOdDo": "OD 01.01.2024 DO 31.12.2024"
+            },
+            {
+              "zaOkresOdDo": "OD 01.01.2025 DO 31.12.2025"
+            }
+          ],
+          "wzmiankaOZlozeniuUchwalyPostanowieniaOZatwierdzeniuRocznegoSprawozdaniaFinansowego": [
+            {
+              "zaOkresOdDo": "19.01.2010-31.12.2010"
+            },
+            {
+              "zaOkresOdDo": "01.01.2011-31.12.2011"
+            },
+            {
+              "zaOkresOdDo": "01.01.2012 - 31.12.2012 R."
+            },
+            {
+              "zaOkresOdDo": "OD 01.01.2013 DO 31.12.2013"
+            },
+            {
+              "zaOkresOdDo": "OD 01.01.2014 DO 31.12.2014"
+            },
+            {
+              "zaOkresOdDo": "OD 01.01.2015 DO 31.12.2015"
+            },
+            {
+              "zaOkresOdDo": "OD 01.01.2016 DO 31.12.2016"
+            },
+            {
+              "zaOkresOdDo": "OD 01.01.2017 DO 31.12.2017"
+            },
+            {
+              "zaOkresOdDo": "OD 01.01.2018 DO 31.12.2018"
+            },
+            {
+              "zaOkresOdDo": "OD 01.01.2019 DO 31.12.2019"
+            },
+            {
+              "zaOkresOdDo": "OD 01.01.2020 DO 31.12.2020"
+            },
+            {
+              "zaOkresOdDo": "OD 01.01.2021 DO 31.12.2021"
+            },
+            {
+              "zaOkresOdDo": "OD 01.01.2022 DO 31.12.2022"
+            },
+            {
+              "zaOkresOdDo": "OD 01.01.2023 DO 31.12.2023"
+            },
+            {
+              "zaOkresOdDo": "OD 01.01.2024 DO 31.12.2024"
+            },
+            {
+              "zaOkresOdDo": "OD 01.01.2025 DO 31.12.2025"
+            }
+          ],
+          "wzmiankaOZlozeniuSprawozdaniaZDzialalnosci": [
+            {
+              "zaOkresOdDo": "19.01.2010-31.12.2010"
+            },
+            {
+              "zaOkresOdDo": "01.01.2011-31.12.2011"
+            },
+            {
+              "zaOkresOdDo": "01.01.2012 - 31.12.2012 R."
+            },
+            {
+              "zaOkresOdDo": "OD 01.01.2013 DO 31.12.2013"
+            },
+            {
+              "zaOkresOdDo": "OD 01.01.2014 DO 31.12.2014"
+            },
+            {
+              "zaOkresOdDo": "OD 01.01.2015 DO 31.12.2015"
+            },
+            {
+              "zaOkresOdDo": "OD 01.01.2016 DO 31.12.2016"
+            },
+            {
+              "zaOkresOdDo": "OD 01.01.2017 DO 31.12.2017"
+            },
+            {
+              "zaOkresOdDo": "OD 01.01.2018 DO 31.12.2018"
+            },
+            {
+              "zaOkresOdDo": "OD 01.01.2019 DO 31.12.2019"
+            },
+            {
+              "zaOkresOdDo": "OD 01.01.2021 DO 31.12.2021"
+            },
+            {
+              "zaOkresOdDo": "OD 01.01.2022 DO 31.12.2022"
+            },
+            {
+              "zaOkresOdDo": "OD 01.01.2023 DO 31.12.2023"
+            },
+            {
+              "zaOkresOdDo": "OD 01.01.2024 DO 31.12.2024"
+            },
+            {
+              "zaOkresOdDo": "OD 01.01.2025 DO 31.12.2025"
+            }
+          ]
+        },
+        "informacjaODniuKonczacymRokObrotowy": {
+          "dzienKonczacyPierwszyRokObrotowy": "31.12.2010"
+        }
+      },
+      "dzial4": {},
+      "dzial5": {},
+      "dzial6": {}
+    }
+  }
+}

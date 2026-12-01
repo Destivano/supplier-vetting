@@ -25,7 +25,8 @@ ANNUAIRES = (
     "creditsafe", "firmy.net", "panoramafirm", "oferteo", "biznes.gov.pl", "ytj.fi",
     "vainu", "fonecta", "tracxn", "dealroom", "kompass", "theorg.com", "cbinsights", "leadiq", "contactout", "welcometothejungle", "hellowork", "jobteaser",
     "monster.", "apec.fr", "indeed", "findwords", "nears.me", "prospeo", "societe.ninja",
-    "lagazettefrance", "entreprises.lefigaro", "annuaire", "verif.", "infobel", "cylex",
+    "lagazettefrance", "tavily.com", "luottoriskit", "bizraport", "aeroleads", "dexteragent",
+    "justapedia", "bonwaygroup", "infoveriti", "rekvizitai", "companyhouse", "entreprises.lefigaro", "annuaire", "verif.", "infobel", "cylex",
 )
 
 

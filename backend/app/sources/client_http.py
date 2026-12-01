@@ -12,6 +12,7 @@ import asyncio
 import hashlib
 import json
 import logging
+import re
 import time
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable
@@ -133,6 +134,26 @@ class ClientHTTP:
         )
         return await self.depot.cache_ecrire(rep)
 
+    def _attente(self, rep: httpx.Response, essai: int) -> float:
+        """Attente avant un nouvel essai : Retry-After, sinon l'en-tête de Groq
+        x-ratelimit-reset-tokens (« 45.9s », « 1m2s »), sinon une attente qui double."""
+        attente = self.attente_base_s * 2 ** essai
+        retry_after = rep.headers.get("retry-after")
+        if retry_after:
+            try:
+                return max(float(retry_after), attente)
+            except ValueError:
+                pass
+        reset = rep.headers.get("x-ratelimit-reset-tokens")
+        if rep.status_code == 429 and reset:
+            m = re.fullmatch(r"(?:(\d+)m)?([\d.]+)?s?", reset.strip())
+            if m:
+                secondes = int(m.group(1) or 0) * 60 + float(m.group(2) or 0)
+                return max(secondes + 1, attente)
+        if rep.status_code == 429:
+            return max(attente, 8 * self.attente_base_s)
+        return attente
+
     async def _appeler(self, source, url, methode, params, corps, entetes, essais) -> httpx.Response:
         derniere_erreur = "inconnue"
         statut = None
@@ -156,14 +177,7 @@ class ClientHTTP:
                 raise SourceIndisponible(source, f"accès refusé (HTTP {statut})", statut)
             if statut in STATUTS_A_REESSAYER:
                 derniere_erreur = f"HTTP {statut}"
-                attente = self.attente_base_s * 2 ** essai
-                retry_after = rep.headers.get("retry-after")
-                if retry_after:
-                    try:
-                        attente = float(retry_after)
-                    except ValueError:
-                        pass
-                await asyncio.sleep(min(attente, self.attente_max_s))
+                await asyncio.sleep(min(self._attente(rep, essai), self.attente_max_s))
                 continue
             # Autre code (400, 410…) : pas de nouvel essai.
             raise SourceIndisponible(source, f"HTTP {statut}", statut)

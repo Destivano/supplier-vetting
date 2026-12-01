@@ -38,7 +38,7 @@ async def etape3(ctx: ContexteEvaluation) -> ResultatEtape:
             except SourceIndisponible as err:
                 sources.append(SourceUtilisee(nom="registre FR (établissements)", url=rne.URL, erreur=err.raison))
         else:
-            etab = False
+            etab = None  # hors France : les autres établissements ne sont pas consultables
 
     date_domaine = None
     if e.domaine:
