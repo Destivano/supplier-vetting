@@ -1,0 +1,1128 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "z_entree",
+      "type": "zone",
+      "label": "Entrée · demande, pauses et suite de l'évaluation",
+      "phase": "entree",
+      "x": 40,
+      "y": 40,
+      "w": 1345,
+      "h": 260,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "z_e0",
+      "type": "zone",
+      "label": "Étape 0 · Identifier l'entreprise (de quelle entreprise exacte parle-t-on ?)",
+      "phase": "e0",
+      "x": 40,
+      "y": 360,
+      "w": 970,
+      "h": 1180,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "z_stock",
+      "type": "zone",
+      "label": "Stockage (PostgreSQL) et traces",
+      "phase": "stock",
+      "x": 1050,
+      "y": 360,
+      "w": 380,
+      "h": 1000,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "z_e1",
+      "type": "zone",
+      "label": "Étape 1 · Existence légale (l'entreprise fonctionne-t-elle aujourd'hui ?)",
+      "phase": "e1",
+      "x": 1470,
+      "y": 360,
+      "w": 820,
+      "h": 760,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "acheteur",
+      "type": "acheteur",
+      "label": "Acheteur",
+      "phase": "entree",
+      "x": 60,
+      "y": 90,
+      "w": 176,
+      "h": 62,
+      "notes": "Saisit la demande (nom du fournisseur, pays, produit, site web si connu).",
+      "groupId": ""
+    },
+    {
+      "id": "ui",
+      "type": "ui",
+      "label": "Interface web",
+      "phase": "entree",
+      "x": 390,
+      "y": 90,
+      "w": 176,
+      "h": 62,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "api",
+      "type": "api",
+      "label": "API (FastAPI)",
+      "phase": "entree",
+      "x": 820,
+      "y": 90,
+      "w": 176,
+      "h": 62,
+      "notes": "POST /evaluations : nouvelle demande.\nPOST /evaluations/{id}/choix : réponse de l'acheteur pendant une pause.",
+      "groupId": ""
+    },
+    {
+      "id": "orch",
+      "type": "orchestrateur",
+      "label": "Orchestrateur (machine d'états)",
+      "phase": "entree",
+      "x": 1130,
+      "y": 80,
+      "w": 200,
+      "h": 100,
+      "notes": "Fait avancer l'évaluation et enregistre son état dans la table evaluations.\n\nAprès l'étape 0 :\n- IDENTIFIÉ → lance l'étape 1 avec l'EntiteRetenue (SIREN + autres identifiants officiels).\n- AMBIGU → PAUSE : montre les candidats, l'acheteur choisit, puis reprise.\n- NON VÉRIFIABLE → continue, mais aucun statut ne pourra dépasser DÉCLARÉ (plafond).\n- INTROUVABLE → ARRÊT, la raison (règle + ce qui manque) est affichée.\n- Source en panne → ce n'est pas un fait sur le fournisseur : nouvel essai plus tard, ou réponse en cache avec sa date, ou message « registre indisponible ».\n\nAprès l'étape 1 :\n- VÉRIFIÉ (active, aucune procédure) → lance l'étape 2.\n- NON SATISFAIT (cessée) → ARRÊT, la raison est affichée.\n- VÉRIFIÉ + alerte À EXAMINER (redressement) → PAUSE : l'acheteur décide s'il continue.",
+      "groupId": ""
+    },
+    {
+      "id": "acheteurP",
+      "type": "acheteur",
+      "label": "Acheteur · choisit ou donne son accord",
+      "phase": "entree",
+      "x": 60,
+      "y": 200,
+      "w": 176,
+      "h": 62,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "uiP",
+      "type": "ui",
+      "label": "Interface · écran de pause ou d'arrêt",
+      "phase": "entree",
+      "x": 390,
+      "y": 200,
+      "w": 176,
+      "h": 62,
+      "notes": "Montre le statut, la règle, les preuves et la date de chaque source.\nPAUSE : liste des candidats (AMBIGU) ou alerte (redressement) + boutons.\nARRÊT : la raison du stop.",
+      "groupId": ""
+    },
+    {
+      "id": "note_e2",
+      "type": "note",
+      "label": "Étape 2 · Sanctions : à construire. L'orchestrateur la lance quand l'étape 1 est terminée.",
+      "phase": "",
+      "x": 1790,
+      "y": 60,
+      "w": 300,
+      "h": 80,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "norm0",
+      "type": "normaliseur",
+      "label": "Normaliseur de noms",
+      "phase": "e0",
+      "x": 700,
+      "y": 400,
+      "w": 176,
+      "h": 62,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "http0",
+      "type": "fetcher",
+      "label": "Client HTTP + cache",
+      "phase": "e0",
+      "x": 360,
+      "y": 520,
+      "w": 176,
+      "h": 62,
+      "notes": "1. Regarde d'abord sources_cache : si l'entreprise y est déjà, on relit la réponse et on ne rappelle pas l'API (l'étape 0 n'est pas refaite).\n2. Sinon, il appelle la source et enregistre la réponse brute (URL, date, statut HTTP, hash).\n\nCodes de réponse :\n- 200 → réponse normale, transmise.\n- 404 « aucun résultat » → ce n'est PAS une panne : c'est un fait (0 candidat), il continue vers la résolution et les règles.\n- 429 / 503 / délai dépassé → nouvelles tentatives avec une attente qui augmente (Retry-After). Si ça échoue encore : panne → orchestrateur.\n- 401 (clé refusée) → alerte à l'administrateur, pas à l'acheteur.\n\nÀ revoir plus tard : durée de validité du cache selon le type de donnée.",
+      "groupId": ""
+    },
+    {
+      "id": "fr0",
+      "type": "src_fr",
+      "label": "API Recherche d'entreprises (FR)",
+      "phase": "e0",
+      "x": 70,
+      "y": 420,
+      "w": 176,
+      "h": 62,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "krs0",
+      "type": "src_krs",
+      "label": "API KRS (PL)",
+      "phase": "e0",
+      "x": 70,
+      "y": 510,
+      "w": 176,
+      "h": 62,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "prh0",
+      "type": "src_prh",
+      "label": "API PRH (FI)",
+      "phase": "e0",
+      "x": 70,
+      "y": 600,
+      "w": 176,
+      "h": 62,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "gleif0",
+      "type": "src_gleif",
+      "label": "GLEIF (LEI)",
+      "phase": "e0",
+      "x": 70,
+      "y": 690,
+      "w": 176,
+      "h": 62,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "site0",
+      "type": "src_site",
+      "label": "Site du fournisseur (mentions légales)",
+      "phase": "e0",
+      "x": 70,
+      "y": 780,
+      "w": 176,
+      "h": 62,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "txt0",
+      "type": "extract_html",
+      "label": "Extracteur de texte",
+      "phase": "e0",
+      "x": 400,
+      "y": 660,
+      "w": 176,
+      "h": 62,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "llm0",
+      "type": "llm",
+      "label": "LLM extracteur",
+      "phase": "e0",
+      "x": 400,
+      "y": 790,
+      "w": 176,
+      "h": 62,
+      "notes": "Lit le texte du site et renvoie des faits {champ, valeur, citation exacte, url} : SIREN, nom légal, adresse, TVA… Il ne donne jamais de statut.",
+      "groupId": ""
+    },
+    {
+      "id": "ver0",
+      "type": "verif",
+      "label": "Vérificateur de citation",
+      "phase": "e0",
+      "x": 400,
+      "y": 920,
+      "w": 176,
+      "h": 62,
+      "notes": "Garde seulement les faits dont la citation existe mot pour mot dans le TextePage. Les autres sont rejetés et comptés.",
+      "groupId": ""
+    },
+    {
+      "id": "std0",
+      "type": "stdnum",
+      "label": "python-stdnum",
+      "phase": "e0",
+      "x": 720,
+      "y": 920,
+      "w": 176,
+      "h": 62,
+      "notes": "Vérifie le chiffre de contrôle du SIREN lu sur le site ET du SIREN donné par le registre. Un SIREN au chiffre de contrôle faux ne peut pas servir de preuve.",
+      "groupId": ""
+    },
+    {
+      "id": "res0",
+      "type": "resolveur",
+      "label": "Résolution d'entité (niveaux A–D)",
+      "phase": "e0",
+      "x": 700,
+      "y": 1040,
+      "w": 176,
+      "h": 62,
+      "notes": "Compare les candidats du registre aux faits vérifiés du site (nom, adresse, numéro) et donne un niveau de preuve A–D à chaque candidat.",
+      "groupId": ""
+    },
+    {
+      "id": "rg0",
+      "type": "regles",
+      "label": "Moteur de règles · étape 0",
+      "phase": "e0",
+      "x": 700,
+      "y": 1210,
+      "w": 176,
+      "h": 62,
+      "notes": "Règles :\n- un seul candidat de niveau A/B → IDENTIFIÉ\n- plusieurs candidats possibles (ex. Rexel) → AMBIGU\n- une trace mais aucune preuve officielle (registre étranger non accessible, SIREN au chiffre de contrôle faux) → NON VÉRIFIABLE\n- aucun candidat dans aucune source (réponse « 0 résultat ») → INTROUVABLE\n\nLe ResultatEtape contient : statut, code de la règle (R0.x), faits utilisés, ce qui manque, sources et dates. C'est lui qui explique le statut à l'acheteur : pas besoin d'un LLM pour l'expliquer.",
+      "groupId": ""
+    },
+    {
+      "id": "c0_ok",
+      "type": "note",
+      "label": "IDENTIFIÉ → l'orchestrateur lance l'étape 1",
+      "phase": "e0",
+      "x": 60,
+      "y": 1345,
+      "w": 220,
+      "h": 80,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c0_amb",
+      "type": "note",
+      "label": "AMBIGU (ex. Rexel) → PAUSE : l'acheteur choisit parmi les candidats",
+      "phase": "e0",
+      "x": 300,
+      "y": 1345,
+      "w": 220,
+      "h": 80,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c0_nv",
+      "type": "note",
+      "label": "NON VÉRIFIABLE → on continue, plafond DÉCLARÉ pour toute la suite",
+      "phase": "e0",
+      "x": 540,
+      "y": 1345,
+      "w": 220,
+      "h": 80,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c0_int",
+      "type": "note",
+      "label": "INTROUVABLE → ARRÊT, la raison est affichée",
+      "phase": "e0",
+      "x": 780,
+      "y": 1345,
+      "w": 210,
+      "h": 80,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c0_panne",
+      "type": "note",
+      "label": "Panne (429/503/délai) → nouveaux essais, puis cache daté ou « registre indisponible ». 404 = 0 résultat, pas une panne.",
+      "phase": "e0",
+      "x": 60,
+      "y": 1440,
+      "w": 460,
+      "h": 80,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c0_401",
+      "type": "note",
+      "label": "401 (clé d'API refusée) → alerte à l'administrateur : toutes les évaluations sont touchées.",
+      "phase": "e0",
+      "x": 540,
+      "y": 1440,
+      "w": 450,
+      "h": 80,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "db_eval",
+      "type": "db_eval",
+      "label": "Table evaluations",
+      "phase": "stock",
+      "x": 1150,
+      "y": 400,
+      "w": 176,
+      "h": 62,
+      "notes": "Écrite par l'orchestrateur : demande, état courant (identification, en_pause, existence, arret…), entité retenue.",
+      "groupId": ""
+    },
+    {
+      "id": "db_cache",
+      "type": "db_cache",
+      "label": "Table sources_cache",
+      "phase": "stock",
+      "x": 1150,
+      "y": 520,
+      "w": 176,
+      "h": 62,
+      "notes": "Réponses brutes de toutes les sources avec URL, date de collecte et hash. L'étape 1 relit la réponse SIRENE de l'étape 0.",
+      "groupId": ""
+    },
+    {
+      "id": "db_traces",
+      "type": "langfuse",
+      "label": "Traces LLM",
+      "phase": "stock",
+      "x": 1150,
+      "y": 700,
+      "w": 176,
+      "h": 62,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "db_preuves",
+      "type": "db_preuves",
+      "label": "Tables preuves et faits",
+      "phase": "stock",
+      "x": 1150,
+      "y": 840,
+      "w": 176,
+      "h": 62,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "db_res",
+      "type": "db_resultats",
+      "label": "Table resultats_etapes",
+      "phase": "stock",
+      "x": 1150,
+      "y": 1280,
+      "w": 176,
+      "h": 62,
+      "notes": "Un ResultatEtape par étape : statut, règle, faits, ce qui manque, alertes, version des règles.",
+      "groupId": ""
+    },
+    {
+      "id": "http1",
+      "type": "fetcher",
+      "label": "Client HTTP + cache",
+      "phase": "e1",
+      "x": 1530,
+      "y": 520,
+      "w": 176,
+      "h": 62,
+      "notes": "Avec le SIREN, plus besoin de chercher par nom ni de normaliser.\n1. Relit dans sources_cache la réponse SIRENE de l'étape 0 : elle contient déjà l'état administratif (A = active, C = cessée). Pas de nouvel appel.\n2. Appelle le BODACC avec le SIREN : procédures collectives (redressement, liquidation).\n3. Rappelle l'API Recherche d'entreprises seulement si la réponse en cache est trop ancienne (à revoir plus tard).",
+      "groupId": ""
+    },
+    {
+      "id": "fr1",
+      "type": "src_fr",
+      "label": "API Recherche d'entreprises (FR) · seulement si le cache est trop ancien",
+      "phase": "e1",
+      "x": 1990,
+      "y": 430,
+      "w": 220,
+      "h": 72,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "bod1",
+      "type": "src_bodacc",
+      "label": "BODACC (procédures collectives)",
+      "phase": "e1",
+      "x": 1990,
+      "y": 600,
+      "w": 220,
+      "h": 62,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "rg1",
+      "type": "regles",
+      "label": "Moteur de règles · étape 1 (sans LLM)",
+      "phase": "e1",
+      "x": 1530,
+      "y": 700,
+      "w": 176,
+      "h": 62,
+      "notes": "Pas de LLM : les données sont déjà des champs (etatAdministratif, familleavis, jugement).\n- active + aucune procédure → VÉRIFIÉ\n- cessée → NON SATISFAIT\n- active + redressement judiciaire → VÉRIFIÉ + alerte À EXAMINER\n- étape 0 NON VÉRIFIABLE → au mieux DÉCLARÉ\n- le site dit « actif » mais le registre dit « cessée » → le registre fait foi (à confirmer)",
+      "groupId": ""
+    },
+    {
+      "id": "c1_ok",
+      "type": "note",
+      "label": "Active, aucune procédure → VÉRIFIÉ → l'orchestrateur lance l'étape 2",
+      "phase": "e1",
+      "x": 1540,
+      "y": 840,
+      "w": 340,
+      "h": 70,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c1_ces",
+      "type": "note",
+      "label": "Cessée → NON SATISFAIT → ARRÊT, la raison est affichée",
+      "phase": "e1",
+      "x": 1900,
+      "y": 840,
+      "w": 340,
+      "h": 70,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c1_red",
+      "type": "note",
+      "label": "Active + redressement → VÉRIFIÉ + alerte À EXAMINER → PAUSE : l'acheteur décide",
+      "phase": "e1",
+      "x": 1540,
+      "y": 925,
+      "w": 340,
+      "h": 70,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c1_nv",
+      "type": "note",
+      "label": "Étape 0 NON VÉRIFIABLE → au mieux DÉCLARÉ",
+      "phase": "e1",
+      "x": 1900,
+      "y": 925,
+      "w": 340,
+      "h": 70,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c1_site",
+      "type": "note",
+      "label": "Site « actif » mais registre « cessée » → le registre fait foi (à confirmer)",
+      "phase": "e1",
+      "x": 1540,
+      "y": 1010,
+      "w": 340,
+      "h": 70,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c1_liq",
+      "type": "note",
+      "label": "Liquidation judiciaire en cours : statut à décider",
+      "phase": "e1",
+      "x": 1900,
+      "y": 1010,
+      "w": 340,
+      "h": 70,
+      "notes": "",
+      "groupId": ""
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "acheteur",
+      "to": "ui",
+      "data": "demande",
+      "label": "",
+      "kind": "donnees",
+      "both": false,
+      "order": 1,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e2",
+      "from": "ui",
+      "to": "api",
+      "data": "demande",
+      "label": "",
+      "kind": "requete",
+      "both": false,
+      "order": 2,
+      "points": [
+        {
+          "x": 690,
+          "y": 121
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e3",
+      "from": "api",
+      "to": "orch",
+      "data": "demande",
+      "label": "",
+      "kind": "donnees",
+      "both": false,
+      "order": 3,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e4",
+      "from": "orch",
+      "to": "norm0",
+      "data": "demande",
+      "label": "",
+      "kind": "donnees",
+      "both": false,
+      "order": 4,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e5",
+      "from": "norm0",
+      "to": "http0",
+      "data": "requete_registre",
+      "label": "",
+      "kind": "requete",
+      "both": false,
+      "order": 5,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e6",
+      "from": "http0",
+      "to": "db_cache",
+      "data": "reponse_brute",
+      "label": "Cache : lu avant l'appel, écrit après",
+      "kind": "donnees",
+      "both": true,
+      "order": 6,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e7",
+      "from": "http0",
+      "to": "fr0",
+      "data": "reponse_brute",
+      "label": "",
+      "kind": "requete",
+      "both": true,
+      "order": 7,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e8",
+      "from": "http0",
+      "to": "krs0",
+      "data": "reponse_brute",
+      "label": "",
+      "kind": "requete",
+      "both": true,
+      "order": 8,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e9",
+      "from": "http0",
+      "to": "prh0",
+      "data": "reponse_brute",
+      "label": "",
+      "kind": "requete",
+      "both": true,
+      "order": 9,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e10",
+      "from": "http0",
+      "to": "gleif0",
+      "data": "reponse_brute",
+      "label": "",
+      "kind": "requete",
+      "both": true,
+      "order": 10,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e11",
+      "from": "http0",
+      "to": "site0",
+      "data": "reponse_brute",
+      "label": "Page HTML",
+      "kind": "requete",
+      "both": true,
+      "order": 11,
+      "points": [
+        {
+          "x": 290,
+          "y": 600
+        },
+        {
+          "x": 290,
+          "y": 811
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e12",
+      "from": "http0",
+      "to": "txt0",
+      "data": "reponse_brute",
+      "label": "HTML du site",
+      "kind": "donnees",
+      "both": false,
+      "order": 12,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e13",
+      "from": "txt0",
+      "to": "llm0",
+      "data": "page_texte",
+      "label": "",
+      "kind": "donnees",
+      "both": false,
+      "order": 13,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e14",
+      "from": "txt0",
+      "to": "ver0",
+      "data": "page_texte",
+      "label": "",
+      "kind": "donnees",
+      "both": false,
+      "order": 14,
+      "points": [
+        {
+          "x": 350,
+          "y": 691
+        },
+        {
+          "x": 350,
+          "y": 951
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e15",
+      "from": "llm0",
+      "to": "ver0",
+      "data": "faits",
+      "label": "",
+      "kind": "donnees",
+      "both": false,
+      "order": 15,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e16",
+      "from": "llm0",
+      "to": "db_traces",
+      "data": "trace",
+      "label": "",
+      "kind": "support",
+      "both": false,
+      "order": 16,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e17",
+      "from": "ver0",
+      "to": "db_preuves",
+      "data": "faits_verifies",
+      "label": "",
+      "kind": "donnees",
+      "both": false,
+      "order": 17,
+      "points": [
+        {
+          "x": 620,
+          "y": 880
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e18",
+      "from": "ver0",
+      "to": "std0",
+      "data": "faits_verifies",
+      "label": "SIREN du site",
+      "kind": "donnees",
+      "both": false,
+      "order": 18,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e19",
+      "from": "http0",
+      "to": "std0",
+      "data": "reponse_brute",
+      "label": "SIREN du registre",
+      "kind": "donnees",
+      "both": false,
+      "order": 19,
+      "points": [
+        {
+          "x": 640,
+          "y": 600
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e20",
+      "from": "http0",
+      "to": "res0",
+      "data": "candidats",
+      "label": "",
+      "kind": "donnees",
+      "both": false,
+      "order": 20,
+      "points": [
+        {
+          "x": 625,
+          "y": 615
+        },
+        {
+          "x": 625,
+          "y": 1071
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e21",
+      "from": "std0",
+      "to": "res0",
+      "data": "validation",
+      "label": "",
+      "kind": "support",
+      "both": false,
+      "order": 21,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e22",
+      "from": "ver0",
+      "to": "res0",
+      "data": "faits_verifies",
+      "label": "",
+      "kind": "donnees",
+      "both": false,
+      "order": 22,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e23",
+      "from": "res0",
+      "to": "rg0",
+      "data": "candidats",
+      "label": "Candidats notés A–D",
+      "kind": "donnees",
+      "both": false,
+      "order": 23,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e24",
+      "from": "rg0",
+      "to": "db_res",
+      "data": "resultat_etape",
+      "label": "ResultatEtape : statut, règle, faits, manque",
+      "kind": "donnees",
+      "both": false,
+      "order": 24,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e25",
+      "from": "rg0",
+      "to": "orch",
+      "data": "entite",
+      "label": "EntiteRetenue + statut",
+      "kind": "donnees",
+      "both": false,
+      "order": 25,
+      "points": [
+        {
+          "x": 788,
+          "y": 1300
+        },
+        {
+          "x": 1030,
+          "y": 1300
+        },
+        {
+          "x": 1030,
+          "y": 315
+        },
+        {
+          "x": 1180,
+          "y": 315
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e26",
+      "from": "orch",
+      "to": "db_eval",
+      "data": "etat",
+      "label": "",
+      "kind": "donnees",
+      "both": false,
+      "order": 26,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e27",
+      "from": "http0",
+      "to": "orch",
+      "data": "autre",
+      "label": "Panne : 429/503/délai après essais",
+      "kind": "support",
+      "both": false,
+      "order": 27,
+      "points": [
+        {
+          "x": 448,
+          "y": 338
+        },
+        {
+          "x": 1280,
+          "y": 338
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e28",
+      "from": "orch",
+      "to": "uiP",
+      "data": "resultat_etape",
+      "label": "Pause ou arrêt : statut + raison",
+      "kind": "donnees",
+      "both": false,
+      "order": 28,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e29",
+      "from": "uiP",
+      "to": "acheteurP",
+      "data": "candidats",
+      "label": "Candidats ou alerte",
+      "kind": "donnees",
+      "both": false,
+      "order": 29,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e30",
+      "from": "acheteurP",
+      "to": "uiP",
+      "data": "choix",
+      "label": "",
+      "kind": "donnees",
+      "both": false,
+      "order": 30,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e31",
+      "from": "uiP",
+      "to": "api",
+      "data": "choix",
+      "label": "",
+      "kind": "requete",
+      "both": false,
+      "order": 31,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e32",
+      "from": "api",
+      "to": "orch",
+      "data": "choix",
+      "label": "",
+      "kind": "donnees",
+      "both": false,
+      "order": 32,
+      "points": [
+        {
+          "x": 1000,
+          "y": 80
+        }
+      ],
+      "curve": true
+    },
+    {
+      "id": "e33",
+      "from": "orch",
+      "to": "http1",
+      "data": "entite",
+      "label": "EntiteRetenue (SIREN)",
+      "kind": "donnees",
+      "both": false,
+      "order": 33,
+      "points": [
+        {
+          "x": 1618,
+          "y": 108
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e34",
+      "from": "http1",
+      "to": "db_cache",
+      "data": "reponse_brute",
+      "label": "Réponse SIRENE de l'étape 0",
+      "kind": "donnees",
+      "both": true,
+      "order": 34,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e35",
+      "from": "http1",
+      "to": "bod1",
+      "data": "reponse_brute",
+      "label": "Annonces BODACC",
+      "kind": "requete",
+      "both": true,
+      "order": 35,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e36",
+      "from": "http1",
+      "to": "fr1",
+      "data": "reponse_brute",
+      "label": "",
+      "kind": "requete",
+      "both": true,
+      "order": 36,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e37",
+      "from": "http1",
+      "to": "rg1",
+      "data": "reponse_brute",
+      "label": "État administratif + annonces BODACC",
+      "kind": "donnees",
+      "both": false,
+      "order": 37,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e38",
+      "from": "rg1",
+      "to": "db_res",
+      "data": "resultat_etape",
+      "label": "",
+      "kind": "donnees",
+      "both": false,
+      "order": 38,
+      "points": [
+        {
+          "x": 1495,
+          "y": 760
+        },
+        {
+          "x": 1495,
+          "y": 1311
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e39",
+      "from": "rg1",
+      "to": "orch",
+      "data": "resultat_etape",
+      "label": "ResultatEtape : statut + alerte",
+      "kind": "donnees",
+      "both": false,
+      "order": 39,
+      "points": [
+        {
+          "x": 1450,
+          "y": 731
+        },
+        {
+          "x": 1450,
+          "y": 165
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e40",
+      "from": "http1",
+      "to": "orch",
+      "data": "autre",
+      "label": "Panne après essais",
+      "kind": "support",
+      "both": false,
+      "order": 40,
+      "points": [
+        {
+          "x": 1572,
+          "y": 140
+        }
+      ],
+      "curve": false
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+# --- Fichiers personnels : ne jamais publier ---
+resume.pdf
+Attestation_*.pdf
+form_preview*.pdf
+
+# --- Énoncé du challenge : gardé en local, pas publié ---
+Challenge.pdf
+CHALLENGE.md
+
+# --- Secrets ---
+.env
+.env.*
+!.env.example
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Node / interface ---
+node_modules/
+dist/
+.vite/
+
+# --- Divers ---
+.DS_Store
+Thumbs.db
+*.log

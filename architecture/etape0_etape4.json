@@ -1,0 +1,2320 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "z_entree",
+      "type": "zone",
+      "label": "Entrée · demande, pauses et suite de l'évaluation",
+      "phase": "entree",
+      "x": 40,
+      "y": 120,
+      "w": 1345,
+      "h": 260,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "z_e0",
+      "type": "zone",
+      "label": "Étape 0 · Identifier l'entreprise (de quelle entreprise exacte parle-t-on ?)",
+      "phase": "e0",
+      "x": 40,
+      "y": 440,
+      "w": 970,
+      "h": 1180,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "z_stock",
+      "type": "zone",
+      "label": "Stockage (PostgreSQL) et traces",
+      "phase": "stock",
+      "x": 1050,
+      "y": 440,
+      "w": 380,
+      "h": 1000,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "z_e1",
+      "type": "zone",
+      "label": "Étape 1 · Existence légale (l'entreprise fonctionne-t-elle aujourd'hui ?)",
+      "phase": "e1",
+      "x": 1470,
+      "y": 440,
+      "w": 820,
+      "h": 760,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "acheteur",
+      "type": "acheteur",
+      "label": "Acheteur",
+      "phase": "entree",
+      "x": 60,
+      "y": 170,
+      "w": 176,
+      "h": 62,
+      "notes": "Saisit la demande : nom du fournisseur et pays. Facultatif : type de produit recherché (ex. « variateur de vitesse 15 kW »), site web si connu.",
+      "groupId": ""
+    },
+    {
+      "id": "ui",
+      "type": "ui",
+      "label": "Interface web",
+      "phase": "entree",
+      "x": 390,
+      "y": 170,
+      "w": 176,
+      "h": 62,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "api",
+      "type": "api",
+      "label": "API (FastAPI)",
+      "phase": "entree",
+      "x": 820,
+      "y": 170,
+      "w": 176,
+      "h": 62,
+      "notes": "POST /evaluations : nouvelle demande.\nPOST /evaluations/{id}/choix : réponse de l'acheteur pendant une pause.",
+      "groupId": ""
+    },
+    {
+      "id": "orch",
+      "type": "orchestrateur",
+      "label": "Orchestrateur (machine d'états)",
+      "phase": "entree",
+      "x": 1130,
+      "y": 160,
+      "w": 200,
+      "h": 100,
+      "notes": "Fait avancer l'évaluation et enregistre son état dans la table evaluations.\n\nAprès l'étape 0 :\n- IDENTIFIÉ → lance l'étape 1 avec l'EntiteRetenue (SIREN + autres identifiants officiels).\n- AMBIGU → PAUSE : montre les candidats, l'acheteur choisit, puis reprise.\n- NON VÉRIFIABLE → continue, mais aucun statut ne pourra dépasser DÉCLARÉ (plafond).\n- INTROUVABLE → ARRÊT, la raison (règle + ce qui manque) est affichée.\n- Source en panne → ce n'est pas un fait sur le fournisseur : nouvel essai plus tard, ou réponse en cache avec sa date, ou message « registre indisponible ».\n\nAprès l'étape 1 :\n- VÉRIFIÉ (active, aucune procédure) → lance l'étape 2.\n- NON SATISFAIT (cessée) → ARRÊT, la raison est affichée.\n- VÉRIFIÉ + alerte À EXAMINER (redressement) → PAUSE : l'acheteur décide s'il continue.\n\nAprès l'étape 2 :\n- VÉRIFIÉ (aucune correspondance) → lance l'étape 3.\n- À EXAMINER (correspondance possible) → PAUSE : « Est-ce la même personne ? ».\n- Réponse de l'acheteur → enregistrée dans actions_acheteur, puis renvoyée au moteur de règles de l'étape 2, qui donne le statut final.\n- NON SATISFAIT (même personne) → ARRÊT. L'acheteur ne peut pas passer outre : c'est une interdiction légale.\n\nAprès l'étape 3 :\n- jamais de pause ni d'arrêt : le statut (VÉRIFIÉ, VÉRIFIÉ + À EXAMINER ou CONTRADICTOIRE) et la liste des signaux vont dans la synthèse finale, puis l'étape 4 est lancée.\n\nAprès l'étape 4 :\n- pas de pause : le statut du type (et du produit si l'acheteur l'a donné) va dans la synthèse finale, puis l'étape 5 est lancée.",
+      "groupId": ""
+    },
+    {
+      "id": "acheteurP",
+      "type": "acheteur",
+      "label": "Acheteur · choisit, confirme ou donne son accord",
+      "phase": "entree",
+      "x": 60,
+      "y": 280,
+      "w": 176,
+      "h": 62,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "uiP",
+      "type": "ui",
+      "label": "Interface · écran de pause ou d'arrêt",
+      "phase": "entree",
+      "x": 390,
+      "y": 280,
+      "w": 176,
+      "h": 62,
+      "notes": "Montre le statut, la règle, les preuves et la date de chaque source.\nPAUSE : liste des candidats (AMBIGU) ou alerte (redressement) + boutons.\nARRÊT : la raison du stop.\n\nSanctions (étape 2) : les deux noms côte à côte, dates de naissance, nationalité, alias, référence du règlement et date de la liste. Pas de score.\nBoutons : « C'est la même personne » / « Ce n'est pas la même personne » / « Je ne sais pas » + commentaire facultatif.",
+      "groupId": ""
+    },
+    {
+      "id": "note_e5",
+      "type": "note",
+      "label": "Étape 5 · Solidité : à construire. L'orchestrateur la lance quand l'étape 4 est terminée.",
+      "phase": "",
+      "x": 4900,
+      "y": 180,
+      "w": 320,
+      "h": 80,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "norm0",
+      "type": "normaliseur",
+      "label": "Normaliseur de noms",
+      "phase": "e0",
+      "x": 700,
+      "y": 480,
+      "w": 176,
+      "h": 62,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "http0",
+      "type": "fetcher",
+      "label": "Client HTTP + cache",
+      "phase": "e0",
+      "x": 360,
+      "y": 600,
+      "w": 176,
+      "h": 62,
+      "notes": "1. Regarde d'abord sources_cache : si l'entreprise y est déjà, on relit la réponse et on ne rappelle pas l'API (l'étape 0 n'est pas refaite).\n2. Sinon, il appelle la source et enregistre la réponse brute (URL, date, statut HTTP, hash).\n\nCodes de réponse :\n- 200 → réponse normale, transmise.\n- 404 « aucun résultat » → ce n'est PAS une panne : c'est un fait (0 candidat), il continue vers la résolution et les règles.\n- 429 / 503 / délai dépassé → nouvelles tentatives avec une attente qui augmente (Retry-After). Si ça échoue encore : panne → orchestrateur.\n- 401 (clé refusée) → alerte à l'administrateur, pas à l'acheteur.\n\nÀ revoir plus tard : durée de validité du cache selon le type de donnée.",
+      "groupId": ""
+    },
+    {
+      "id": "fr0",
+      "type": "src_fr",
+      "label": "API Recherche d'entreprises (FR)",
+      "phase": "e0",
+      "x": 70,
+      "y": 500,
+      "w": 176,
+      "h": 62,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "krs0",
+      "type": "src_krs",
+      "label": "API KRS (PL)",
+      "phase": "e0",
+      "x": 70,
+      "y": 590,
+      "w": 176,
+      "h": 62,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "prh0",
+      "type": "src_prh",
+      "label": "API PRH (FI)",
+      "phase": "e0",
+      "x": 70,
+      "y": 680,
+      "w": 176,
+      "h": 62,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "gleif0",
+      "type": "src_gleif",
+      "label": "GLEIF (LEI)",
+      "phase": "e0",
+      "x": 70,
+      "y": 770,
+      "w": 176,
+      "h": 62,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "site0",
+      "type": "src_site",
+      "label": "Site du fournisseur (moteur de recherche + mentions légales)",
+      "phase": "e0",
+      "x": 70,
+      "y": 860,
+      "w": 176,
+      "h": 62,
+      "notes": "Comment le site est choisi (l'acheteur ne donne que le nom et le pays) :\n1. Recherche « nom » et « nom + pays », 5 premiers résultats.\n2. On écarte les annuaires et places de marché (liste fixe : societe.com, pappers.fr, kompass, LinkedIn, Facebook…).\n3. Pour chaque site restant, le LLM extrait le SIREN des mentions légales, le vérificateur contrôle la citation.\n4. On garde les sites dont le SIREN est celui du registre. Plusieurs → le domaine le plus ancien (signal pour l'étape 3, plus tard). Aucun → on continue avec le registre seul.\nÀ ajouter au dessin plus tard : la brique « moteur de recherche ».",
+      "groupId": ""
+    },
+    {
+      "id": "txt0",
+      "type": "extract_html",
+      "label": "Extracteur de texte",
+      "phase": "e0",
+      "x": 400,
+      "y": 740,
+      "w": 176,
+      "h": 62,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "llm0",
+      "type": "llm",
+      "label": "LLM extracteur",
+      "phase": "e0",
+      "x": 400,
+      "y": 870,
+      "w": 176,
+      "h": 62,
+      "notes": "Lit le texte du site et renvoie des faits {champ, valeur, citation exacte, url} : SIREN, nom légal, adresse, TVA… Il ne donne jamais de statut.",
+      "groupId": ""
+    },
+    {
+      "id": "ver0",
+      "type": "verif",
+      "label": "Vérificateur de citation",
+      "phase": "e0",
+      "x": 400,
+      "y": 1000,
+      "w": 176,
+      "h": 62,
+      "notes": "Garde seulement les faits dont la citation existe mot pour mot dans le TextePage. Les autres sont rejetés et comptés.",
+      "groupId": ""
+    },
+    {
+      "id": "std0",
+      "type": "stdnum",
+      "label": "python-stdnum",
+      "phase": "e0",
+      "x": 720,
+      "y": 1000,
+      "w": 176,
+      "h": 62,
+      "notes": "Vérifie le chiffre de contrôle du SIREN lu sur le site ET du SIREN donné par le registre. Un SIREN au chiffre de contrôle faux ne peut pas servir de preuve.",
+      "groupId": ""
+    },
+    {
+      "id": "res0",
+      "type": "resolveur",
+      "label": "Résolution d'entité (niveaux A–D)",
+      "phase": "e0",
+      "x": 700,
+      "y": 1120,
+      "w": 176,
+      "h": 62,
+      "notes": "Compare les candidats du registre aux faits vérifiés du site (nom, adresse, numéro) et donne un niveau de preuve A–D à chaque candidat.",
+      "groupId": ""
+    },
+    {
+      "id": "rg0",
+      "type": "regles",
+      "label": "Moteur de règles · étape 0",
+      "phase": "e0",
+      "x": 700,
+      "y": 1290,
+      "w": 176,
+      "h": 62,
+      "notes": "Règles :\n- un seul candidat de niveau A/B → IDENTIFIÉ\n- plusieurs candidats possibles (ex. Rexel) → AMBIGU\n- une trace mais aucune preuve officielle (registre étranger non accessible, SIREN au chiffre de contrôle faux) → NON VÉRIFIABLE\n- aucun candidat dans aucune source (réponse « 0 résultat ») → INTROUVABLE\n\nLe ResultatEtape contient : statut, code de la règle (R0.x), faits utilisés, ce qui manque, sources et dates. C'est lui qui explique le statut à l'acheteur : pas besoin d'un LLM pour l'expliquer.",
+      "groupId": ""
+    },
+    {
+      "id": "c0_ok",
+      "type": "note",
+      "label": "IDENTIFIÉ → l'orchestrateur lance l'étape 1",
+      "phase": "e0",
+      "x": 60,
+      "y": 1425,
+      "w": 220,
+      "h": 80,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c0_amb",
+      "type": "note",
+      "label": "AMBIGU (ex. Rexel) → PAUSE : l'acheteur choisit parmi les candidats",
+      "phase": "e0",
+      "x": 300,
+      "y": 1425,
+      "w": 220,
+      "h": 80,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c0_nv",
+      "type": "note",
+      "label": "NON VÉRIFIABLE → on continue, plafond DÉCLARÉ pour toute la suite",
+      "phase": "e0",
+      "x": 540,
+      "y": 1425,
+      "w": 220,
+      "h": 80,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c0_int",
+      "type": "note",
+      "label": "INTROUVABLE → ARRÊT, la raison est affichée",
+      "phase": "e0",
+      "x": 780,
+      "y": 1425,
+      "w": 210,
+      "h": 80,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c0_panne",
+      "type": "note",
+      "label": "Panne (429/503/délai) → nouveaux essais, puis cache daté ou « registre indisponible ». 404 = 0 résultat, pas une panne.",
+      "phase": "e0",
+      "x": 60,
+      "y": 1520,
+      "w": 460,
+      "h": 80,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c0_401",
+      "type": "note",
+      "label": "401 (clé d'API refusée) → alerte à l'administrateur : toutes les évaluations sont touchées.",
+      "phase": "e0",
+      "x": 540,
+      "y": 1520,
+      "w": 450,
+      "h": 80,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "db_eval",
+      "type": "db_eval",
+      "label": "Table evaluations",
+      "phase": "stock",
+      "x": 1150,
+      "y": 480,
+      "w": 176,
+      "h": 62,
+      "notes": "Écrite par l'orchestrateur : demande, état courant (identification, en_pause, existence, arret…), entité retenue.",
+      "groupId": ""
+    },
+    {
+      "id": "db_cache",
+      "type": "db_cache",
+      "label": "Table sources_cache",
+      "phase": "stock",
+      "x": 1150,
+      "y": 600,
+      "w": 176,
+      "h": 62,
+      "notes": "Réponses brutes de toutes les sources avec URL, date de collecte et hash. L'étape 1 relit la réponse SIRENE de l'étape 0.",
+      "groupId": ""
+    },
+    {
+      "id": "db_traces",
+      "type": "langfuse",
+      "label": "Traces LLM",
+      "phase": "stock",
+      "x": 1150,
+      "y": 780,
+      "w": 176,
+      "h": 62,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "db_preuves",
+      "type": "db_preuves",
+      "label": "Tables preuves et faits",
+      "phase": "stock",
+      "x": 1150,
+      "y": 920,
+      "w": 176,
+      "h": 62,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "db_actions",
+      "type": "db_actions",
+      "label": "Table actions_acheteur (ajout seulement)",
+      "phase": "stock",
+      "x": 1150,
+      "y": 1080,
+      "w": 176,
+      "h": 62,
+      "notes": "Une ligne par décision de l'acheteur, jamais modifiée ni effacée : c'est la piste d'audit.\nContient : id de l'acheteur, date et heure, étape, ce qui était affiché (ex. id de l'entrée de la liste UE + date de la liste), la réponse, le commentaire.\nExemple : « pas la même personne : né en 1985, la personne de la liste est née en 1962 ».",
+      "groupId": ""
+    },
+    {
+      "id": "db_res",
+      "type": "db_resultats",
+      "label": "Table resultats_etapes",
+      "phase": "stock",
+      "x": 1150,
+      "y": 1360,
+      "w": 176,
+      "h": 62,
+      "notes": "Un ResultatEtape par étape : statut, règle, faits, ce qui manque, alertes, version des règles.",
+      "groupId": ""
+    },
+    {
+      "id": "http1",
+      "type": "fetcher",
+      "label": "Client HTTP + cache",
+      "phase": "e1",
+      "x": 1530,
+      "y": 600,
+      "w": 176,
+      "h": 62,
+      "notes": "Avec le SIREN, plus besoin de chercher par nom ni de normaliser.\n1. Relit dans sources_cache la réponse SIRENE de l'étape 0 : elle contient déjà l'état administratif (A = active, C = cessée). Pas de nouvel appel.\n2. Appelle le BODACC avec le SIREN : procédures collectives (redressement, liquidation).\n3. Rappelle l'API Recherche d'entreprises seulement si la réponse en cache est trop ancienne (à revoir plus tard).",
+      "groupId": ""
+    },
+    {
+      "id": "fr1",
+      "type": "src_fr",
+      "label": "API Recherche d'entreprises (FR) · seulement si le cache est trop ancien",
+      "phase": "e1",
+      "x": 1990,
+      "y": 510,
+      "w": 220,
+      "h": 72,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "bod1",
+      "type": "src_bodacc",
+      "label": "BODACC (procédures collectives)",
+      "phase": "e1",
+      "x": 1990,
+      "y": 680,
+      "w": 220,
+      "h": 62,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "rg1",
+      "type": "regles",
+      "label": "Moteur de règles · étape 1 (sans LLM)",
+      "phase": "e1",
+      "x": 1530,
+      "y": 780,
+      "w": 176,
+      "h": 62,
+      "notes": "Pas de LLM : les données sont déjà des champs (etatAdministratif, familleavis, jugement).\n- active + aucune procédure → VÉRIFIÉ\n- cessée → NON SATISFAIT\n- active + redressement judiciaire → VÉRIFIÉ + alerte À EXAMINER\n- étape 0 NON VÉRIFIABLE → au mieux DÉCLARÉ\n- le site dit « actif » mais le registre dit « cessée » → le registre fait foi (à confirmer)",
+      "groupId": ""
+    },
+    {
+      "id": "c1_ok",
+      "type": "note",
+      "label": "Active, aucune procédure → VÉRIFIÉ → l'orchestrateur lance l'étape 2",
+      "phase": "e1",
+      "x": 1540,
+      "y": 920,
+      "w": 340,
+      "h": 70,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c1_ces",
+      "type": "note",
+      "label": "Cessée → NON SATISFAIT → ARRÊT, la raison est affichée",
+      "phase": "e1",
+      "x": 1900,
+      "y": 920,
+      "w": 340,
+      "h": 70,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c1_red",
+      "type": "note",
+      "label": "Active + redressement → VÉRIFIÉ + alerte À EXAMINER → PAUSE : l'acheteur décide",
+      "phase": "e1",
+      "x": 1540,
+      "y": 1005,
+      "w": 340,
+      "h": 70,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c1_nv",
+      "type": "note",
+      "label": "Étape 0 NON VÉRIFIABLE → au mieux DÉCLARÉ",
+      "phase": "e1",
+      "x": 1900,
+      "y": 1005,
+      "w": 340,
+      "h": 70,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c1_site",
+      "type": "note",
+      "label": "Site « actif » mais registre « cessée » → le registre fait foi (à confirmer)",
+      "phase": "e1",
+      "x": 1540,
+      "y": 1090,
+      "w": 340,
+      "h": 70,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c1_liq",
+      "type": "note",
+      "label": "Liquidation judiciaire en cours : statut à décider",
+      "phase": "e1",
+      "x": 1900,
+      "y": 1090,
+      "w": 340,
+      "h": 70,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "z_e2",
+      "type": "zone",
+      "label": "Étape 2 · Sanctions (l'entreprise, ses dirigeants ou sa société mère sont-ils sur une liste ?)",
+      "phase": "e2",
+      "x": 2330,
+      "y": 440,
+      "w": 1000,
+      "h": 760,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "http2",
+      "type": "fetcher",
+      "label": "Client HTTP + cache",
+      "phase": "e2",
+      "x": 2370,
+      "y": 600,
+      "w": 176,
+      "h": 62,
+      "notes": "1. Télécharge la liste consolidée UE une fois par jour (un seul fichier) et la range dans sources_cache avec sa date. Si le téléchargement échoue, on garde la liste de la veille et on affiche sa date.\n2. Relit dans sources_cache les réponses de l'étape 0 : dirigeants (API Recherche d'entreprises : nom, prénoms, année de naissance, qualité) et société mère (GLEIF : parent direct et parent ultime).\nPas de nouvel appel pour l'entreprise : tout est déjà en cache.",
+      "groupId": ""
+    },
+    {
+      "id": "san2",
+      "type": "src_sanctions",
+      "label": "Liste consolidée UE des sanctions financières",
+      "phase": "e2",
+      "x": 2780,
+      "y": 600,
+      "w": 230,
+      "h": 62,
+      "notes": "Contient : noms, alias, date et lieu de naissance, nationalité, parfois un numéro de passeport, référence du règlement, date d'inscription. Presque jamais de SIREN : on compare donc des noms.",
+      "groupId": ""
+    },
+    {
+      "id": "norm2",
+      "type": "normaliseur",
+      "label": "Normaliseur de noms (mêmes règles des deux côtés)",
+      "phase": "e2",
+      "x": 2370,
+      "y": 760,
+      "w": 176,
+      "h": 72,
+      "notes": "La même fonction pour les noms du fournisseur et pour les noms et alias de la liste : minuscules, sans accents ni ponctuation, sans formes juridiques (SAS, SARL, GmbH, Sp. z o.o., Oy), translittération (cyrillique → latin).\nLa liste est normalisée une seule fois par jour, au téléchargement.",
+      "groupId": ""
+    },
+    {
+      "id": "cmp2",
+      "type": "matcher",
+      "label": "Comparateur de noms (rapidfuzz, seuil 85)",
+      "phase": "e2",
+      "x": 2370,
+      "y": 910,
+      "w": 176,
+      "h": 62,
+      "notes": "Compare chaque nom (entreprise, chaque dirigeant, société mère) à chaque nom et alias de la liste. Ordre des mots ignoré.\nGarde les paires avec un score ≥ 85, avec les données de l'entrée (date de naissance, nationalité, règlement).\nLe score est enregistré mais jamais montré à l'acheteur. Seuil à ajuster plus tard avec les réponses des acheteurs.",
+      "groupId": ""
+    },
+    {
+      "id": "rg2",
+      "type": "regles",
+      "label": "Moteur de règles · étape 2 (sans LLM)",
+      "phase": "e2",
+      "x": 2370,
+      "y": 1060,
+      "w": 176,
+      "h": 62,
+      "notes": "Pas de LLM : noms, dates et nationalités sont déjà des champs.\n- aucune correspondance → VÉRIFIÉ, avec ce qui a été comparé, la liste et sa date\n- année de naissance du dirigeant ≠ année de l'entrée → correspondance écartée (raison gardée)\n- correspondance restante → À EXAMINER → pause\nAprès la réponse de l'acheteur :\n- même personne → NON SATISFAIT\n- pas la même personne → VÉRIFIÉ + « écartée par l'acheteur X le … »\n- je ne sais pas → INFORMATION INSUFFISANTE\n- étape 0 NON VÉRIFIABLE → au mieux DÉCLARÉ",
+      "groupId": ""
+    },
+    {
+      "id": "c2_ok",
+      "type": "note",
+      "label": "Aucune correspondance → VÉRIFIÉ : « entreprise, 2 dirigeants, société mère ; liste UE du 29/11/2026 » → étape 3",
+      "phase": "e2",
+      "x": 2630,
+      "y": 760,
+      "w": 330,
+      "h": 76,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c2_an",
+      "type": "note",
+      "label": "Année de naissance différente → correspondance écartée par la règle, raison gardée",
+      "phase": "e2",
+      "x": 2980,
+      "y": 760,
+      "w": 330,
+      "h": 76,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c2_pos",
+      "type": "note",
+      "label": "Correspondance possible → À EXAMINER → PAUSE : « Est-ce la même personne ? »",
+      "phase": "e2",
+      "x": 2630,
+      "y": 850,
+      "w": 330,
+      "h": 76,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c2_meme",
+      "type": "note",
+      "label": "« Même personne » → NON SATISFAIT → ARRÊT. Interdiction légale : pas de passage outre",
+      "phase": "e2",
+      "x": 2980,
+      "y": 850,
+      "w": 330,
+      "h": 76,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c2_pas",
+      "type": "note",
+      "label": "« Pas la même personne » → VÉRIFIÉ + « écartée par l'acheteur X le … » → étape 3",
+      "phase": "e2",
+      "x": 2630,
+      "y": 940,
+      "w": 330,
+      "h": 76,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c2_nsp",
+      "type": "note",
+      "label": "« Je ne sais pas » → INFORMATION INSUFFISANTE (à revoir : renvoi au responsable conformité)",
+      "phase": "e2",
+      "x": 2980,
+      "y": 940,
+      "w": 330,
+      "h": 76,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c2_nv",
+      "type": "note",
+      "label": "Étape 0 NON VÉRIFIABLE → au mieux DÉCLARÉ",
+      "phase": "e2",
+      "x": 2630,
+      "y": 1030,
+      "w": 330,
+      "h": 76,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c2_lim",
+      "type": "note",
+      "label": "Limites : liste UE seulement (pas ONU, OFAC, Royaume-Uni) ; règle des 50 % non couverte",
+      "phase": "e2",
+      "x": 2980,
+      "y": 1030,
+      "w": 330,
+      "h": 76,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "z_e3",
+      "type": "zone",
+      "label": "Étape 3 · Signaux de fraude (ce que montre l'entreprise est-il cohérent avec les sources officielles ?)",
+      "phase": "e3",
+      "x": 3370,
+      "y": 440,
+      "w": 1000,
+      "h": 760,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "http3",
+      "type": "fetcher",
+      "label": "Client HTTP + cache",
+      "phase": "e3",
+      "x": 3410,
+      "y": 600,
+      "w": 176,
+      "h": 62,
+      "notes": "1. Relit dans sources_cache la réponse du registre de l'étape 0 : date de création, liste des établissements (SIRET + adresse), code NAF.\n2. Appelle RDAP avec le domaine du site retenu : date de création du domaine (serveur de l'Afnic pour les .fr).\n3. Appelle VIES avec le numéro de TVA (calculé à partir du SIREN pour la France).\nLes réponses RDAP et VIES sont rangées dans sources_cache avec leur date.\nVIES « service indisponible » = panne, pas « non valide » (à revoir plus tard).",
+      "groupId": ""
+    },
+    {
+      "id": "rdap3",
+      "type": "src_rdap",
+      "label": "RDAP (date de création du domaine)",
+      "phase": "e3",
+      "x": 3820,
+      "y": 510,
+      "w": 230,
+      "h": 62,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "vies3",
+      "type": "src_vies",
+      "label": "VIES (numéro de TVA UE)",
+      "phase": "e3",
+      "x": 3820,
+      "y": 680,
+      "w": 230,
+      "h": 62,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "rg3",
+      "type": "regles",
+      "label": "Moteur de règles · étape 3 (sans LLM)",
+      "phase": "e3",
+      "x": 3410,
+      "y": 780,
+      "w": 176,
+      "h": 62,
+      "notes": "Pas de LLM : il relit les faits vérifiés du site (étape 0) et compare avec les champs des sources.\n- SIREN du site ≠ SIREN du registre → CONTRADICTOIRE\n- code postal + commune du site ≠ ceux de TOUS les établissements (SIRET) → CONTRADICTOIRE\n- domaine de moins de 12 mois et entreprise de plus de 3 ans → À EXAMINER\n- TVA « non valide » dans VIES → À EXAMINER\n- entreprise créée il y a moins de 12 mois → À EXAMINER\n\nStatut de l'étape (un seul résultat qui liste tous les signaux) :\n- au moins un CONTRADICTOIRE → CONTRADICTOIRE\n- sinon au moins un À EXAMINER → VÉRIFIÉ + alerte À EXAMINER\n- sinon → VÉRIFIÉ\n- aucun site trouvé → signaux du site : INFORMATION INSUFFISANTE\n- étape 0 NON VÉRIFIABLE → au mieux DÉCLARÉ\n\nAffiche toujours : site retenu + date de création du domaine, code NAF et son libellé (sans règle : l'acheteur juge).",
+      "groupId": ""
+    },
+    {
+      "id": "c3_ok",
+      "type": "note",
+      "label": "Aucun signal → VÉRIFIÉ : « 5 contrôles sans signal ; site cablesmartin.fr, domaine créé en 2003 »",
+      "phase": "e3",
+      "x": 3650,
+      "y": 780,
+      "w": 330,
+      "h": 76,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c3_siren",
+      "type": "note",
+      "label": "SIREN du site ≠ registre → CONTRADICTOIRE, les deux numéros sont affichés",
+      "phase": "e3",
+      "x": 4000,
+      "y": 780,
+      "w": 330,
+      "h": 76,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c3_adr",
+      "type": "note",
+      "label": "Adresse du site sans établissement correspondant → CONTRADICTOIRE (usine ≠ siège n'est pas une contradiction)",
+      "phase": "e3",
+      "x": 3650,
+      "y": 870,
+      "w": 330,
+      "h": 76,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c3_dom",
+      "type": "note",
+      "label": "Domaine < 12 mois pour une entreprise > 3 ans → À EXAMINER (ex. faux site cables-martin-industrie.fr)",
+      "phase": "e3",
+      "x": 4000,
+      "y": 870,
+      "w": 330,
+      "h": 76,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c3_tva",
+      "type": "note",
+      "label": "TVA « non valide » dans VIES → À EXAMINER",
+      "phase": "e3",
+      "x": 3650,
+      "y": 960,
+      "w": 330,
+      "h": 76,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c3_jeune",
+      "type": "note",
+      "label": "Entreprise créée il y a moins de 12 mois → À EXAMINER",
+      "phase": "e3",
+      "x": 4000,
+      "y": 960,
+      "w": 330,
+      "h": 76,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c3_pause",
+      "type": "note",
+      "label": "Pas de pause : les signaux vont dans la synthèse finale, l'acheteur juge à la fin. Jamais de refus automatique",
+      "phase": "e3",
+      "x": 3650,
+      "y": 1050,
+      "w": 330,
+      "h": 76,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c3_tard",
+      "type": "note",
+      "label": "Plus tard : site FR sans mentions légales, plusieurs sites avec le même SIREN, changements BODACC, code NAF, panne VIES",
+      "phase": "e3",
+      "x": 4000,
+      "y": 1050,
+      "w": 330,
+      "h": 76,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "z_e4",
+      "type": "zone",
+      "label": "Étape 4 · Type et produits (fabricant, distributeur ou intermédiaire ? vend-il le produit recherché ?)",
+      "phase": "e4",
+      "x": 4410,
+      "y": 440,
+      "w": 1390,
+      "h": 790,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "http4",
+      "type": "fetcher",
+      "label": "Client HTTP + cache",
+      "phase": "e4",
+      "x": 4490,
+      "y": 600,
+      "w": 176,
+      "h": 62,
+      "notes": "1. Relit dans sources_cache le code NAF du registre (étape 0).\n2. Télécharge les pages utiles du site retenu : accueil, « qui sommes-nous », produits / catalogue. Elles sont rangées dans sources_cache avec leur date.\n3. Charge une seule fois la nomenclature CPV (codes + libellés) pour la recherche CPV.\n4. Transmet le produit recherché par l'acheteur, s'il l'a donné.",
+      "groupId": ""
+    },
+    {
+      "id": "site4",
+      "type": "src_site",
+      "label": "Site du fournisseur (accueil, à propos, produits)",
+      "phase": "e4",
+      "x": 5000,
+      "y": 490,
+      "w": 220,
+      "h": 62,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "cpvl4",
+      "type": "src_cpv",
+      "label": "Nomenclature CPV (liste UE, chargée une fois)",
+      "phase": "e4",
+      "x": 5000,
+      "y": 600,
+      "w": 220,
+      "h": 62,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "txt4",
+      "type": "extract_html",
+      "label": "Extracteur de texte",
+      "phase": "e4",
+      "x": 4490,
+      "y": 730,
+      "w": 176,
+      "h": 62,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "llm4",
+      "type": "llm",
+      "label": "LLM extracteur",
+      "phase": "e4",
+      "x": 4490,
+      "y": 860,
+      "w": 176,
+      "h": 62,
+      "notes": "Lit le texte des pages et renvoie des faits {champ, valeur, citation exacte, url} :\n- type déclaré : « fabricant », « distributeur », « revendeur »…\n- familles de produits : « convertisseurs de fréquence », « disjoncteurs »…\nIl ne donne jamais de statut.",
+      "groupId": ""
+    },
+    {
+      "id": "ver4",
+      "type": "verif",
+      "label": "Vérificateur de citation",
+      "phase": "e4",
+      "x": 4490,
+      "y": 990,
+      "w": 176,
+      "h": 62,
+      "notes": "Relit le texte de la page (TextePage) et garde seulement les faits dont la citation existe mot pour mot.",
+      "groupId": ""
+    },
+    {
+      "id": "cpv4",
+      "type": "cpv_search",
+      "label": "Recherche CPV (embeddings + pgvector)",
+      "phase": "e4",
+      "x": 5000,
+      "y": 760,
+      "w": 220,
+      "h": 62,
+      "notes": "Donne un code CPV :\n- à chaque famille de produits vérifiée du site ;\n- au produit recherché par l'acheteur (s'il l'a donné).\nElle prend le code le plus proche par le sens (« variateur de vitesse » ≈ « convertisseur de fréquence »).\nÀ revoir plus tard : garder les 10 codes les plus proches et laisser le LLM choisir.",
+      "groupId": ""
+    },
+    {
+      "id": "rg4",
+      "type": "regles",
+      "label": "Moteur de règles · étape 4 (sans LLM)",
+      "phase": "e4",
+      "x": 4490,
+      "y": 1120,
+      "w": 176,
+      "h": 62,
+      "notes": "Type (toujours) : compare le type déclaré sur le site au code NAF du registre.\n- site « fabricant » + NAF fabrication (section C) → VÉRIFIÉ\n- site « fabricant » + NAF commerce de gros (46.xx) → CONTRADICTOIRE\n- site seul, pas de registre accessible → DÉCLARÉ\n- rien sur le site, NAF fabrication → VÉRIFIÉ (le registre suffit)\n- ni site ni registre → INFORMATION INSUFFISANTE\n\nProduit (seulement si l'acheteur l'a donné) : compare les codes CPV.\n- même code ou même famille (mêmes premiers chiffres) → produit trouvé, au mieux DÉCLARÉ (seul le site le dit)\n- aucune famille correspondante → INFORMATION INSUFFISANTE « produit non trouvé sur le site »\n\n- étape 0 NON VÉRIFIABLE → au mieux DÉCLARÉ\nÀ revoir plus tard : distributeur agréé par la marque, intermédiaires.",
+      "groupId": ""
+    },
+    {
+      "id": "c4_fab",
+      "type": "note",
+      "label": "Site « fabricant » + NAF fabrication (section C) → VÉRIFIÉ",
+      "phase": "e4",
+      "x": 5270,
+      "y": 510,
+      "w": 240,
+      "h": 82,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c4_contra",
+      "type": "note",
+      "label": "Site « fabricant » + NAF commerce de gros (46.xx) → CONTRADICTOIRE, les deux sont affichés",
+      "phase": "e4",
+      "x": 5530,
+      "y": 510,
+      "w": 240,
+      "h": 82,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c4_decl",
+      "type": "note",
+      "label": "Site « fabricant », pas de registre accessible (ex. Chine) → DÉCLARÉ",
+      "phase": "e4",
+      "x": 5270,
+      "y": 602,
+      "w": 240,
+      "h": 82,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c4_naf",
+      "type": "note",
+      "label": "Rien sur le site, NAF fabrication → VÉRIFIÉ : le registre suffit",
+      "phase": "e4",
+      "x": 5530,
+      "y": 602,
+      "w": 240,
+      "h": 82,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c4_ii",
+      "type": "note",
+      "label": "Ni site ni registre → INFORMATION INSUFFISANTE",
+      "phase": "e4",
+      "x": 5270,
+      "y": 694,
+      "w": 240,
+      "h": 82,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c4_sans",
+      "type": "note",
+      "label": "Sans produit : l'étape décrit le type et les familles de produits. Pas de pause : résultat vers la synthèse",
+      "phase": "e4",
+      "x": 5530,
+      "y": 694,
+      "w": 240,
+      "h": 82,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c4_prod_ok",
+      "type": "note",
+      "label": "Avec produit : même famille CPV sur le site → produit trouvé, au mieux DÉCLARÉ",
+      "phase": "e4",
+      "x": 5270,
+      "y": 786,
+      "w": 240,
+      "h": 82,
+      "notes": "",
+      "groupId": ""
+    },
+    {
+      "id": "c4_prod_ko",
+      "type": "note",
+      "label": "Avec produit : aucune famille CPV correspondante → INFORMATION INSUFFISANTE « non trouvé sur le site »",
+      "phase": "e4",
+      "x": 5530,
+      "y": 786,
+      "w": 240,
+      "h": 82,
+      "notes": "",
+      "groupId": ""
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "acheteur",
+      "to": "ui",
+      "data": "demande",
+      "label": "",
+      "kind": "donnees",
+      "both": false,
+      "order": 1,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e2",
+      "from": "ui",
+      "to": "api",
+      "data": "demande",
+      "label": "",
+      "kind": "requete",
+      "both": false,
+      "order": 2,
+      "points": [
+        {
+          "x": 690,
+          "y": 201
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e3",
+      "from": "api",
+      "to": "orch",
+      "data": "demande",
+      "label": "",
+      "kind": "donnees",
+      "both": false,
+      "order": 3,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e4",
+      "from": "orch",
+      "to": "norm0",
+      "data": "demande",
+      "label": "",
+      "kind": "donnees",
+      "both": false,
+      "order": 4,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e5",
+      "from": "norm0",
+      "to": "http0",
+      "data": "requete_registre",
+      "label": "",
+      "kind": "requete",
+      "both": false,
+      "order": 5,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e6",
+      "from": "http0",
+      "to": "db_cache",
+      "data": "reponse_brute",
+      "label": "Cache : lu avant l'appel, écrit après",
+      "kind": "donnees",
+      "both": true,
+      "order": 6,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e7",
+      "from": "http0",
+      "to": "fr0",
+      "data": "reponse_brute",
+      "label": "",
+      "kind": "requete",
+      "both": true,
+      "order": 7,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e8",
+      "from": "http0",
+      "to": "krs0",
+      "data": "reponse_brute",
+      "label": "",
+      "kind": "requete",
+      "both": true,
+      "order": 8,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e9",
+      "from": "http0",
+      "to": "prh0",
+      "data": "reponse_brute",
+      "label": "",
+      "kind": "requete",
+      "both": true,
+      "order": 9,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e10",
+      "from": "http0",
+      "to": "gleif0",
+      "data": "reponse_brute",
+      "label": "",
+      "kind": "requete",
+      "both": true,
+      "order": 10,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e11",
+      "from": "http0",
+      "to": "site0",
+      "data": "reponse_brute",
+      "label": "Page HTML",
+      "kind": "requete",
+      "both": true,
+      "order": 11,
+      "points": [
+        {
+          "x": 290,
+          "y": 680
+        },
+        {
+          "x": 290,
+          "y": 891
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e12",
+      "from": "http0",
+      "to": "txt0",
+      "data": "reponse_brute",
+      "label": "HTML du site",
+      "kind": "donnees",
+      "both": false,
+      "order": 12,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e13",
+      "from": "txt0",
+      "to": "llm0",
+      "data": "page_texte",
+      "label": "",
+      "kind": "donnees",
+      "both": false,
+      "order": 13,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e14",
+      "from": "txt0",
+      "to": "ver0",
+      "data": "page_texte",
+      "label": "",
+      "kind": "donnees",
+      "both": false,
+      "order": 14,
+      "points": [
+        {
+          "x": 350,
+          "y": 771
+        },
+        {
+          "x": 350,
+          "y": 1031
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e15",
+      "from": "llm0",
+      "to": "ver0",
+      "data": "faits",
+      "label": "",
+      "kind": "donnees",
+      "both": false,
+      "order": 15,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e16",
+      "from": "llm0",
+      "to": "db_traces",
+      "data": "trace",
+      "label": "",
+      "kind": "support",
+      "both": false,
+      "order": 16,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e17",
+      "from": "ver0",
+      "to": "db_preuves",
+      "data": "faits_verifies",
+      "label": "",
+      "kind": "donnees",
+      "both": false,
+      "order": 17,
+      "points": [
+        {
+          "x": 620,
+          "y": 960
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e18",
+      "from": "ver0",
+      "to": "std0",
+      "data": "faits_verifies",
+      "label": "SIREN du site",
+      "kind": "donnees",
+      "both": false,
+      "order": 18,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e19",
+      "from": "http0",
+      "to": "std0",
+      "data": "reponse_brute",
+      "label": "SIREN du registre",
+      "kind": "donnees",
+      "both": false,
+      "order": 19,
+      "points": [
+        {
+          "x": 640,
+          "y": 680
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e20",
+      "from": "http0",
+      "to": "res0",
+      "data": "candidats",
+      "label": "",
+      "kind": "donnees",
+      "both": false,
+      "order": 20,
+      "points": [
+        {
+          "x": 625,
+          "y": 695
+        },
+        {
+          "x": 625,
+          "y": 1151
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e21",
+      "from": "std0",
+      "to": "res0",
+      "data": "validation",
+      "label": "",
+      "kind": "support",
+      "both": false,
+      "order": 21,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e22",
+      "from": "ver0",
+      "to": "res0",
+      "data": "faits_verifies",
+      "label": "",
+      "kind": "donnees",
+      "both": false,
+      "order": 22,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e23",
+      "from": "res0",
+      "to": "rg0",
+      "data": "candidats",
+      "label": "Candidats notés A–D",
+      "kind": "donnees",
+      "both": false,
+      "order": 23,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e24",
+      "from": "rg0",
+      "to": "db_res",
+      "data": "resultat_etape",
+      "label": "ResultatEtape : statut, règle, faits, manque",
+      "kind": "donnees",
+      "both": false,
+      "order": 24,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e25",
+      "from": "rg0",
+      "to": "orch",
+      "data": "entite",
+      "label": "EntiteRetenue + statut",
+      "kind": "donnees",
+      "both": false,
+      "order": 25,
+      "points": [
+        {
+          "x": 788,
+          "y": 1380
+        },
+        {
+          "x": 1030,
+          "y": 1380
+        },
+        {
+          "x": 1030,
+          "y": 395
+        },
+        {
+          "x": 1180,
+          "y": 395
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e26",
+      "from": "orch",
+      "to": "db_eval",
+      "data": "etat",
+      "label": "",
+      "kind": "donnees",
+      "both": false,
+      "order": 26,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e27",
+      "from": "http0",
+      "to": "orch",
+      "data": "autre",
+      "label": "Panne : 429/503/délai après essais",
+      "kind": "support",
+      "both": false,
+      "order": 27,
+      "points": [
+        {
+          "x": 448,
+          "y": 418
+        },
+        {
+          "x": 1280,
+          "y": 418
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e28",
+      "from": "orch",
+      "to": "uiP",
+      "data": "resultat_etape",
+      "label": "Pause ou arrêt : statut + raison",
+      "kind": "donnees",
+      "both": false,
+      "order": 28,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e29",
+      "from": "uiP",
+      "to": "acheteurP",
+      "data": "candidats",
+      "label": "Candidats ou alerte",
+      "kind": "donnees",
+      "both": false,
+      "order": 29,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e30",
+      "from": "acheteurP",
+      "to": "uiP",
+      "data": "choix",
+      "label": "",
+      "kind": "donnees",
+      "both": false,
+      "order": 30,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e31",
+      "from": "uiP",
+      "to": "api",
+      "data": "choix",
+      "label": "",
+      "kind": "requete",
+      "both": false,
+      "order": 31,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e32",
+      "from": "api",
+      "to": "orch",
+      "data": "choix",
+      "label": "",
+      "kind": "donnees",
+      "both": false,
+      "order": 32,
+      "points": [
+        {
+          "x": 1000,
+          "y": 160
+        }
+      ],
+      "curve": true
+    },
+    {
+      "id": "e33",
+      "from": "orch",
+      "to": "http1",
+      "data": "entite",
+      "label": "EntiteRetenue (SIREN)",
+      "kind": "donnees",
+      "both": false,
+      "order": 33,
+      "points": [
+        {
+          "x": 1618,
+          "y": 188
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e34",
+      "from": "http1",
+      "to": "db_cache",
+      "data": "reponse_brute",
+      "label": "SIRENE (étape 0)",
+      "kind": "donnees",
+      "both": true,
+      "order": 34,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e35",
+      "from": "http1",
+      "to": "bod1",
+      "data": "reponse_brute",
+      "label": "Annonces BODACC",
+      "kind": "requete",
+      "both": true,
+      "order": 35,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e36",
+      "from": "http1",
+      "to": "fr1",
+      "data": "reponse_brute",
+      "label": "",
+      "kind": "requete",
+      "both": true,
+      "order": 36,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e37",
+      "from": "http1",
+      "to": "rg1",
+      "data": "reponse_brute",
+      "label": "État administratif + annonces BODACC",
+      "kind": "donnees",
+      "both": false,
+      "order": 37,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e38",
+      "from": "rg1",
+      "to": "db_res",
+      "data": "resultat_etape",
+      "label": "",
+      "kind": "donnees",
+      "both": false,
+      "order": 38,
+      "points": [
+        {
+          "x": 1495,
+          "y": 840
+        },
+        {
+          "x": 1495,
+          "y": 1391
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e39",
+      "from": "rg1",
+      "to": "orch",
+      "data": "resultat_etape",
+      "label": "ResultatEtape : statut + alerte",
+      "kind": "donnees",
+      "both": false,
+      "order": 39,
+      "points": [
+        {
+          "x": 1450,
+          "y": 811
+        },
+        {
+          "x": 1450,
+          "y": 245
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e40",
+      "from": "http1",
+      "to": "orch",
+      "data": "autre",
+      "label": "Panne après essais",
+      "kind": "support",
+      "both": false,
+      "order": 40,
+      "points": [
+        {
+          "x": 1572,
+          "y": 220
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e41",
+      "from": "orch",
+      "to": "http2",
+      "data": "entite",
+      "label": "EntiteRetenue (SIREN, LEI)",
+      "kind": "donnees",
+      "both": false,
+      "order": 41,
+      "points": [
+        {
+          "x": 1290,
+          "y": 105
+        },
+        {
+          "x": 2500,
+          "y": 105
+        },
+        {
+          "x": 2500,
+          "y": 585
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e42",
+      "from": "http2",
+      "to": "san2",
+      "data": "liste_sanctions",
+      "label": "Téléchargement quotidien",
+      "kind": "requete",
+      "both": true,
+      "order": 42,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e43",
+      "from": "http2",
+      "to": "db_cache",
+      "data": "reponse_brute",
+      "label": "Liste du jour, dirigeants, société mère (cache)",
+      "kind": "donnees",
+      "both": true,
+      "order": 43,
+      "points": [
+        {
+          "x": 2420,
+          "y": 585
+        },
+        {
+          "x": 2420,
+          "y": 425
+        },
+        {
+          "x": 1380,
+          "y": 425
+        },
+        {
+          "x": 1380,
+          "y": 631
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e44",
+      "from": "http2",
+      "to": "norm2",
+      "data": "liste_sanctions",
+      "label": "Noms du fournisseur + entrées de la liste",
+      "kind": "donnees",
+      "both": false,
+      "order": 44,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e45",
+      "from": "norm2",
+      "to": "cmp2",
+      "data": "noms_normalises",
+      "label": "",
+      "kind": "donnees",
+      "both": false,
+      "order": 45,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e46",
+      "from": "cmp2",
+      "to": "rg2",
+      "data": "correspondances",
+      "label": "Correspondances ≥ 85",
+      "kind": "donnees",
+      "both": false,
+      "order": 46,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e47",
+      "from": "rg2",
+      "to": "db_res",
+      "data": "resultat_etape",
+      "label": "",
+      "kind": "donnees",
+      "both": false,
+      "order": 47,
+      "points": [
+        {
+          "x": 2458,
+          "y": 1240
+        },
+        {
+          "x": 1238,
+          "y": 1240
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e48",
+      "from": "rg2",
+      "to": "orch",
+      "data": "resultat_etape",
+      "label": "ResultatEtape ⇄ réponse de l'acheteur (identité)",
+      "kind": "donnees",
+      "both": true,
+      "order": 48,
+      "points": [
+        {
+          "x": 2310,
+          "y": 1091
+        },
+        {
+          "x": 2310,
+          "y": 130
+        },
+        {
+          "x": 1310,
+          "y": 130
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e49",
+      "from": "orch",
+      "to": "db_actions",
+      "data": "action",
+      "label": "ChoixAcheteur (qui, quoi, quand)",
+      "kind": "donnees",
+      "both": false,
+      "order": 49,
+      "points": [
+        {
+          "x": 1410,
+          "y": 250
+        },
+        {
+          "x": 1410,
+          "y": 1111
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e50",
+      "from": "orch",
+      "to": "http3",
+      "data": "entite",
+      "label": "EntiteRetenue + site retenu",
+      "kind": "donnees",
+      "both": false,
+      "order": 50,
+      "points": [
+        {
+          "x": 1270,
+          "y": 90
+        },
+        {
+          "x": 3540,
+          "y": 90
+        },
+        {
+          "x": 3540,
+          "y": 585
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e51",
+      "from": "http3",
+      "to": "db_cache",
+      "data": "reponse_brute",
+      "label": "Registre, RDAP, VIES",
+      "kind": "donnees",
+      "both": true,
+      "order": 51,
+      "points": [
+        {
+          "x": 3500,
+          "y": 585
+        },
+        {
+          "x": 3500,
+          "y": 400
+        },
+        {
+          "x": 1334,
+          "y": 400
+        },
+        {
+          "x": 1334,
+          "y": 585
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e52",
+      "from": "http3",
+      "to": "rdap3",
+      "data": "reponse_brute",
+      "label": "Date du domaine",
+      "kind": "requete",
+      "both": true,
+      "order": 52,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e53",
+      "from": "http3",
+      "to": "vies3",
+      "data": "reponse_brute",
+      "label": "TVA valide ?",
+      "kind": "requete",
+      "both": true,
+      "order": 53,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e54",
+      "from": "http3",
+      "to": "rg3",
+      "data": "reponse_brute",
+      "label": "Création, établissements, domaine, TVA",
+      "kind": "donnees",
+      "both": false,
+      "order": 54,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e55",
+      "from": "db_preuves",
+      "to": "rg3",
+      "data": "faits_verifies",
+      "label": "Faits vérifiés du site (SIREN, adresse)",
+      "kind": "donnees",
+      "both": false,
+      "order": 55,
+      "points": [
+        {
+          "x": 1340,
+          "y": 951
+        },
+        {
+          "x": 1340,
+          "y": 1260
+        },
+        {
+          "x": 3540,
+          "y": 1260
+        },
+        {
+          "x": 3540,
+          "y": 860
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e56",
+      "from": "rg3",
+      "to": "db_res",
+      "data": "resultat_etape",
+      "label": "",
+      "kind": "donnees",
+      "both": false,
+      "order": 56,
+      "points": [
+        {
+          "x": 3460,
+          "y": 860
+        },
+        {
+          "x": 3460,
+          "y": 1280
+        },
+        {
+          "x": 1290,
+          "y": 1280
+        },
+        {
+          "x": 1290,
+          "y": 1345
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e57",
+      "from": "rg3",
+      "to": "orch",
+      "data": "resultat_etape",
+      "label": "ResultatEtape : statut + signaux",
+      "kind": "donnees",
+      "both": false,
+      "order": 57,
+      "points": [
+        {
+          "x": 3350,
+          "y": 811
+        },
+        {
+          "x": 3350,
+          "y": 145
+        },
+        {
+          "x": 1320,
+          "y": 145
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e58",
+      "from": "orch",
+      "to": "http4",
+      "data": "entite",
+      "label": "EntiteRetenue + produit recherché (facultatif)",
+      "kind": "donnees",
+      "both": false,
+      "order": 58,
+      "points": [
+        {
+          "x": 1240,
+          "y": 15
+        },
+        {
+          "x": 4510,
+          "y": 15
+        },
+        {
+          "x": 4510,
+          "y": 585
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e59",
+      "from": "http4",
+      "to": "db_cache",
+      "data": "reponse_brute",
+      "label": "NAF, pages du site, liste CPV (cache)",
+      "kind": "donnees",
+      "both": true,
+      "order": 59,
+      "points": [
+        {
+          "x": 4560,
+          "y": 585
+        },
+        {
+          "x": 4560,
+          "y": 415
+        },
+        {
+          "x": 1350,
+          "y": 415
+        },
+        {
+          "x": 1350,
+          "y": 650
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e60",
+      "from": "http4",
+      "to": "site4",
+      "data": "reponse_brute",
+      "label": "Pages HTML",
+      "kind": "requete",
+      "both": true,
+      "order": 60,
+      "points": [
+        {
+          "x": 4700,
+          "y": 521
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e61",
+      "from": "http4",
+      "to": "cpvl4",
+      "data": "reponse_brute",
+      "label": "Fichier CPV",
+      "kind": "requete",
+      "both": true,
+      "order": 61,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e62",
+      "from": "http4",
+      "to": "txt4",
+      "data": "reponse_brute",
+      "label": "HTML des pages",
+      "kind": "donnees",
+      "both": false,
+      "order": 62,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e63",
+      "from": "txt4",
+      "to": "llm4",
+      "data": "page_texte",
+      "label": "",
+      "kind": "donnees",
+      "both": false,
+      "order": 63,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e64",
+      "from": "llm4",
+      "to": "ver4",
+      "data": "faits",
+      "label": "",
+      "kind": "donnees",
+      "both": false,
+      "order": 64,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e65",
+      "from": "llm4",
+      "to": "db_traces",
+      "data": "trace",
+      "label": "",
+      "kind": "support",
+      "both": false,
+      "order": 65,
+      "points": [
+        {
+          "x": 4780,
+          "y": 891
+        },
+        {
+          "x": 4780,
+          "y": 1345
+        },
+        {
+          "x": 1425,
+          "y": 1345
+        },
+        {
+          "x": 1425,
+          "y": 880
+        },
+        {
+          "x": 1260,
+          "y": 880
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e66",
+      "from": "ver4",
+      "to": "db_preuves",
+      "data": "faits_verifies",
+      "label": "",
+      "kind": "donnees",
+      "both": false,
+      "order": 66,
+      "points": [
+        {
+          "x": 4460,
+          "y": 1021
+        },
+        {
+          "x": 4460,
+          "y": 1320
+        },
+        {
+          "x": 1390,
+          "y": 1320
+        },
+        {
+          "x": 1390,
+          "y": 970
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e67",
+      "from": "ver4",
+      "to": "cpv4",
+      "data": "faits_verifies",
+      "label": "Familles de produits",
+      "kind": "donnees",
+      "both": false,
+      "order": 67,
+      "points": [
+        {
+          "x": 4760,
+          "y": 1021
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e68",
+      "from": "http4",
+      "to": "cpv4",
+      "data": "codes_cpv",
+      "label": "Liste CPV + produit recherché",
+      "kind": "donnees",
+      "both": false,
+      "order": 68,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e69",
+      "from": "ver4",
+      "to": "rg4",
+      "data": "faits_verifies",
+      "label": "Type déclaré",
+      "kind": "donnees",
+      "both": false,
+      "order": 69,
+      "points": [],
+      "curve": false
+    },
+    {
+      "id": "e70",
+      "from": "cpv4",
+      "to": "rg4",
+      "data": "codes_cpv",
+      "label": "Codes CPV",
+      "kind": "donnees",
+      "both": false,
+      "order": 70,
+      "points": [
+        {
+          "x": 5060,
+          "y": 1138
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e71",
+      "from": "http4",
+      "to": "rg4",
+      "data": "reponse_brute",
+      "label": "Code NAF",
+      "kind": "donnees",
+      "both": false,
+      "order": 71,
+      "points": [
+        {
+          "x": 4440,
+          "y": 631
+        },
+        {
+          "x": 4440,
+          "y": 1151
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e72",
+      "from": "rg4",
+      "to": "db_res",
+      "data": "resultat_etape",
+      "label": "",
+      "kind": "donnees",
+      "both": false,
+      "order": 72,
+      "points": [
+        {
+          "x": 4578,
+          "y": 1460
+        },
+        {
+          "x": 1200,
+          "y": 1460
+        }
+      ],
+      "curve": false
+    },
+    {
+      "id": "e73",
+      "from": "rg4",
+      "to": "orch",
+      "data": "resultat_etape",
+      "label": "ResultatEtape : type + produit",
+      "kind": "donnees",
+      "both": false,
+      "order": 73,
+      "points": [
+        {
+          "x": 4720,
+          "y": 1168
+        },
+        {
+          "x": 5830,
+          "y": 1168
+        },
+        {
+          "x": 5830,
+          "y": 30
+        },
+        {
+          "x": 1225,
+          "y": 30
+        }
+      ],
+      "curve": false
+    }
+  ]
+}

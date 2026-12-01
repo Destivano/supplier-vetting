@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab d'architecture · Supplier Insight</title>
+<style>
+:root{--bg:#f6f7f9;--panel:#fff;--ink:#1f2328;--muted:#5b6570;--line:#d9dde3;--accent:#2563eb;--accent-soft:#e8efff;--play:#e8590c;--ok:#1a7f37;--ko:#cf222e;--radius:10px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+button,input,select,textarea{font:inherit}
+button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;color:var(--ink)}
+button:hover{border-color:#aab3bd}
+button.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+.top{flex:none;display:flex;align-items:center;gap:14px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line)}
+.top .logo{font-weight:800;font-size:12px;letter-spacing:.08em;background:#1f2328;color:#fff;border-radius:6px;padding:6px 8px}
+.top h1{font-size:17px;margin:0}
+.top p{margin:0;color:var(--muted);font-size:12px}
+.top .spacer{flex:1}
+.top .actions{display:flex;gap:8px}
+.app{display:grid;grid-template-columns:290px 1fr 380px;grid-template-rows:minmax(0,1fr);flex:1;min-height:0;overflow:hidden}
+aside{background:var(--panel);overflow:auto;min-height:0}
+aside.left{border-right:1px solid var(--line);padding:14px}
+aside.right{border-left:1px solid var(--line);display:flex;flex-direction:column}
+h2{font-size:16px;margin:0 0 6px}
+h3{font-size:14px;margin:14px 0 6px}
+.small{font-size:12px;color:var(--muted)}
+#search{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;margin:8px 0}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.chips button{font-size:12px;padding:3px 8px;border-radius:20px}
+.card{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-left-width:6px;border-radius:8px;padding:7px 8px;margin-bottom:6px;background:#fff;cursor:grab}
+.card:active{cursor:grabbing}
+.card .nm{flex:1;min-width:0}
+.card .nm b{display:block;font-size:13px;cursor:pointer}
+.card .nm b:hover{text-decoration:underline}
+.card .nm span{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card button{padding:2px 8px;font-weight:700}
+.cat-title{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:12px 0 6px}
+.center{display:flex;flex-direction:column;min-width:0;min-height:0}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;background:#fff;border-bottom:1px solid var(--line)}
+.toolbar .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.toolbar .stats{margin-left:auto;color:var(--muted);font-size:12px}
+#instruction{padding:6px 12px;font-size:12px;color:var(--muted);background:#fbfbfc;border-bottom:1px solid var(--line);min-height:29px}
+#stage{flex:1;min-height:0;overflow:auto;position:relative;background:#fff;background-image:radial-gradient(#e3e6ea 1px,transparent 1px);background-size:20px 20px}
+#stage.connect{cursor:crosshair}
+#stage.panmode{cursor:grab}
+#stage.panning{cursor:grabbing}
+svg#sheet{display:block;user-select:none}
+body{display:flex;flex-direction:column}
+.nl{width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;padding:4px 8px;font-size:12px;line-height:1.2;overflow:hidden;color:#1f2328}
+.nl b{font-size:12.5px}
+.nl span{font-size:10.5px;color:#4b5563;margin-top:2px}
+.tabs{display:flex;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabs button{flex:1;border:0;border-radius:0;border-bottom:2px solid transparent;padding:9px 4px;font-size:12.5px;background:#fff}
+.tabs button.active{border-bottom-color:var(--accent);color:var(--accent);background:#fff}
+.tabpane{padding:14px;overflow:auto;flex:1;display:none}
+.tabpane.show{display:block}
+.fields label{display:block;font-size:12px;color:var(--muted);margin:10px 0 3px}
+.fields input[type=text],.fields input[type=number],.fields select,.fields textarea{width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:#fff}
+.fields textarea{min-height:90px;resize:vertical}
+.row{display:flex;align-items:center;gap:8px}
+.info{border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;margin:10px 0;background:#fbfbfc}
+.info dt{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-top:8px}
+.info dt:first-child{margin-top:0}
+.info dd{margin:2px 0 0}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:12px;border:1px solid var(--line);background:#fff;margin-right:4px}
+pre{background:#0f172a;color:#e2e8f0;border-radius:8px;padding:10px;font-size:11.5px;overflow:auto;max-height:280px;white-space:pre-wrap;word-break:break-word}
+.check{display:flex;gap:10px;border:1px solid var(--line);border-radius:var(--radius);padding:9px 10px;margin-bottom:8px}
+.check .ic{font-size:16px;line-height:1.2}
+.check b{display:block}
+.check .why{font-size:12px;color:var(--muted)}
+.check .bad{font-size:12px;margin-top:4px}
+.check .bad a{color:var(--ko);cursor:pointer;text-decoration:underline;margin-right:6px}
+.check.ok{border-color:#b7e1c1;background:#f3fbf5}
+.check.ko{border-color:#f3c0c3;background:#fff6f6}
+.progress{height:8px;background:#eceff3;border-radius:6px;overflow:hidden;margin:6px 0 12px}
+.progress div{height:100%;background:var(--ok)}
+.phase{border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;margin-bottom:10px}
+.phase h3{margin:0 0 6px}
+.phase p{margin:3px 0;font-size:12.5px}
+.phase .btns{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.phase .btns button{font-size:12px;padding:4px 8px}
+.flowstep{font-size:12px;padding:5px 8px;border-radius:6px;cursor:pointer;display:flex;gap:6px}
+.flowstep:hover{background:#f1f3f6}
+.flowstep.cur{background:#fff1e8;color:var(--play);font-weight:600}
+.flowstep i{font-style:normal;color:var(--muted);min-width:22px}
+.playbar{display:flex;gap:6px;margin:8px 0}
+.word{margin-bottom:10px}
+.word b{display:block}
+dialog{border:0;border-radius:14px;padding:22px 24px;max-width:620px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(15,23,42,.45)}
+dialog h2{font-size:19px}
+dialog .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+dialog textarea{width:100%;min-height:160px;border:1px solid var(--line);border-radius:8px;padding:8px;font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.steps3 div{border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12.5px}
+.steps3 b{display:block;color:var(--accent);margin-bottom:4px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1f2328;color:#fff;padding:9px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10}
+#toast.show{opacity:1}
+.top h1,.top .actions button{white-space:nowrap}
+@media (max-width:1250px){.app{grid-template-columns:230px 1fr 320px}}
+@media (max-width:1050px){html,body{overflow:auto}body{min-width:1050px}}
+.legend-line{display:flex;align-items:center;gap:8px;font-size:12px;margin:4px 0}
+.legend-line svg{flex:none}
+.err{color:var(--ko);font-size:12px;margin-top:6px}
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="logo">LAB</span>
+  <div><h1>Lab d'architecture · Supplier Insight</h1><p>Comment la donnée entre et sort à chaque étape, et qui en est responsable</p></div>
+  <span class="spacer"></span>
+  <div class="actions">
+    <button id="btnRef">Modèle de référence</button>
+    <button id="btnNew">Canevas vide</button>
+    <button id="btnOpen">Ouvrir…</button>
+    <button id="btnSaveHtml">Enregistrer ce lab</button>
+    <button id="btnExport">Exporter</button>
+    <button id="btnHelp">Aide</button>
+  </div>
+</header>
+<main class="app">
+  <aside class="left" aria-label="Catalogue des briques">
+    <h2>Les briques</h2>
+    <p class="small">Glissez une carte sur le canevas, ou cliquez sur <b>+</b>. Cliquez sur un nom pour lire ce que fait la brique.</p>
+    <input id="search" type="search" placeholder="Chercher une brique…">
+    <div class="chips" id="chips"></div>
+    <div id="catalog"></div>
+  </aside>
+  <section class="center" aria-label="Canevas">
+    <div class="toolbar">
+      <button id="mSelect" class="active">Déplacer</button>
+      <button id="mConnect" title="Clic, clic (raccourci : C)">Relier →</button>
+      <button id="mPan" title="Raccourci : H, ou Espace + glisser">Main</button>
+      <span class="sep"></span>
+      <button id="bUndo" title="Ctrl+Z">Annuler</button>
+      <button id="bRedo" title="Ctrl+Y">Rétablir</button>
+      <button id="bDelete" title="Suppr">Supprimer</button>
+      <span class="sep"></span>
+      <button id="bCopy" title="Ctrl+C">Copier</button>
+      <button id="bPaste" title="Ctrl+V">Coller</button>
+      <button id="bDup" title="Ctrl+D">Dupliquer</button>
+      <button id="bGroup" title="Ctrl+G">Grouper</button>
+      <button id="bUngroup" title="Ctrl+Maj+G">Dégrouper</button>
+      <span class="sep"></span>
+      <button id="zOut">−</button><span id="zLabel" class="small">100%</span><button id="zIn">+</button>
+      <button id="zFit">Ajuster</button>
+      <span class="stats" id="stats"></span>
+    </div>
+    <div id="instruction">Cliquez sur une brique pour la modifier. Glissez sur le fond pour vous déplacer.</div>
+    <div id="stage"><svg id="sheet" xmlns="http://www.w3.org/2000/svg"></svg></div>
+  </section>
+  <aside class="right" aria-label="Panneau">
+    <div class="tabs">
+      <button data-tab="learn" class="active">Apprendre</button>
+      <button data-tab="flow">Suivre la donnée</button>
+      <button data-tab="phases">Étapes</button>
+      <button data-tab="checks">Vérifier</button>
+      <button data-tab="words">Mots</button>
+    </div>
+    <div class="tabpane show" id="tab-learn"></div>
+    <div class="tabpane" id="tab-flow"></div>
+    <div class="tabpane" id="tab-phases"></div>
+    <div class="tabpane" id="tab-checks"></div>
+    <div class="tabpane" id="tab-words"></div>
+  </aside>
+</main>
+
+<dialog id="dlgWelcome">
+  <h2>Construire l'architecture de Supplier Insight</h2>
+  <p>Ici, on ne dessine pas le cloud. On dessine <b>le chemin de la donnée</b> : ce qui entre dans chaque brique, ce qui en sort, et quel outil est responsable de chaque petite étape.</p>
+  <div class="steps3">
+    <div><b>1 · Placer</b>Glissez les briques : sources, outils de code, LLM, règles, tables.</div>
+    <div><b>2 · Relier</b>Chaque flèche dit quelle donnée circule (par exemple <i>FaitsExtraits</i>).</div>
+    <div><b>3 · Vérifier</b>L'onglet « Vérifier » contrôle les principes : l'IA extrait, la règle décide.</div>
+  </div>
+  <p class="small">Conseil : chargez d'abord le modèle de référence, suivez la donnée flèche par flèche, puis videz une étape pour la reconstruire vous-même.</p>
+  <div class="btns">
+    <button data-close>Fermer</button>
+    <button id="wNew">Canevas vide</button>
+    <button id="wRef" class="primary">Charger le modèle de référence</button>
+  </div>
+</dialog>
+
+<dialog id="dlgOpen">
+  <h2>Ouvrir une sauvegarde</h2>
+  <p class="small">Choisissez un fichier JSON exporté par ce lab, ou collez son contenu.</p>
+  <input type="file" id="openFile" accept=".json,application/json">
+  <textarea id="openText" placeholder='{"version":1,"nodes":[...],"edges":[...]}'></textarea>
+  <div class="err" id="openErr"></div>
+  <div class="btns"><button data-close>Annuler</button><button id="openGo" class="primary">Ouvrir</button></div>
+</dialog>
+
+<dialog id="dlgExport">
+  <h2>Exporter</h2>
+  <p>Gardez une sauvegarde modifiable (JSON) ou une image (SVG) pour votre présentation.</p>
+  <div class="btns" style="justify-content:flex-start">
+    <button id="exJson" class="primary">Télécharger le JSON</button>
+    <button id="exCopy">Copier le JSON</button>
+    <button id="exSvg">Télécharger l'image SVG</button>
+  </div>
+  <div class="btns"><button data-close>Fermer</button></div>
+</dialog>
+
+<dialog id="dlgHelp">
+  <h2>Comment utiliser le lab</h2>
+  <p><b>Placer :</b> glissez une carte du catalogue sur le canevas, ou cliquez sur <b>+</b>. Une même brique peut être placée plusieurs fois, par exemple un « Client HTTP + cache » dans chaque étape.</p>
+  <p><b>Relier (comme draw.io) :</b> survolez une brique : 4 flèches bleues apparaissent. Tirez-en une et lâchez-la sur une autre brique (elle devient verte). Autre façon : « Relier → » (C), puis clic sur le départ et clic sur l'arrivée. Sélectionnez la flèche pour choisir la donnée qui circule, son type et son ordre.</p>
+  <p><b>Plier et rebrancher une flèche :</b> sélectionnez la flèche. Tirez le rond blanc pour créer un coude ; d'autres ronds blancs apparaissent sur chaque segment. Tirez un coude bleu pour le déplacer, double-cliquez dessus pour l'enlever. Tirez un bout vert sur une autre brique pour rebrancher la flèche. Le panneau propose « Courbe lissée » et « Redresser ».</p>
+  <p><b>Agrandir :</b> sélectionnez une brique ou une zone, puis tirez une des 8 poignées blanches. Maj garde les proportions, Alt enlève l'aimantation.</p>
+  <p><b>Sélectionner plusieurs :</b> glissez sur le fond pour tracer un rectangle, ou Maj + clic. Ctrl+A sélectionne tout. Glissez une brique sélectionnée pour tout déplacer.</p>
+  <p><b>Grouper, copier, coller :</b> Ctrl+G groupe, Ctrl+Maj+G dégroupe. Dans un groupe, un clic sélectionne tout le groupe et un 2e clic une seule brique. Ctrl+C, Ctrl+X, Ctrl+V, Ctrl+D (dupliquer), ou Ctrl + glisser pour déplacer une copie. Les flèches entre les briques copiées sont copiées aussi.</p>
+  <p><b>Se déplacer :</b> Espace + glisser, bouton du milieu de la souris, ou outil « Main » (H).</p>
+  <p><b>Zones :</b> une zone regroupe les briques d'une étape. Déplacez-la par sa barre de titre : les briques qui sont dedans suivent.</p>
+  <p><b>Suivre la donnée :</b> l'onglet montre les flèches dans l'ordre, avec un exemple de la donnée en JSON.</p>
+  <p><b>Étapes :</b> pour chaque étape, ce qui entre, qui est responsable et ce qui sort. Le bouton « M'entraîner » vide une étape pour que vous la reconstruisiez.</p>
+  <p><b>Vérifier :</b> des contrôles automatiques sur votre dessin. Ils vérifient les principes de l'architecture, pas tout le reste.</p>
+  <p><b>Raccourcis :</b> Suppr pour supprimer, Ctrl+Z / Ctrl+Y pour annuler et rétablir, flèches du clavier pour déplacer (Maj pour aller plus vite), Échap pour tout désélectionner, Ctrl + molette pour zoomer.</p>
+  <p class="small">Votre travail est gardé dans ce navigateur. « Enregistrer ce lab » crée une copie HTML avec votre dessin dedans. Le lab fonctionne sans connexion internet.</p>
+  <div class="btns"><button data-close class="primary">Compris</button></div>
+</dialog>
+
+<div id="toast"></div>
+<script id="initialProject" type="application/json">null</script>
+<script>
+"use strict";
+const SOURCE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+let W = 2760, H = 1760;
+const BASE_W = 2760, BASE_H = 1760, MAX_W = 20000, MAX_H = 20000, NW = 176, NH = 62, CW = 290;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+/* ---------------- Catalogue ---------------- */
+const CATS = {
+  interface: {name: "Interface", fill: "#ffe6cc", stroke: "#d79b00"},
+  orch: {name: "Orchestration", fill: "#f8cecc", stroke: "#b85450"},
+  source: {name: "Sources externes", fill: "#d5e8d4", stroke: "#82b366"},
+  code: {name: "Outils de code", fill: "#dae8fc", stroke: "#6c8ebf"},
+  ia: {name: "IA", fill: "#e1d5e7", stroke: "#9673a6"},
+  regle: {name: "Règles", fill: "#fff2cc", stroke: "#d6b656"},
+  stock: {name: "Stockage et traces", fill: "#ececec", stroke: "#666666"},
+  aide: {name: "Aides", fill: "#ffffff", stroke: "#9aa1a9"}
+};
+const CATALOG = [
+  {id:"acheteur",cat:"interface",name:"Acheteur",tool:"humain",role:"Saisit la demande, répond aux pauses (choix de l'entreprise, revue des sanctions) puis valide, refuse ou modifie le projet de décision.",entree:"Projet de décision, demandes de choix",sortie:"DemandeEvaluation, ChoixAcheteur, ActionAcheteur",pas:"Ce n'est pas un outil. Mais ses actions doivent être enregistrées : c'est elles qui mesurent la qualité de l'outil.",exemple:"Il refuse le statut DÉCLARÉ de l'étape 4 et écrit pourquoi.",question:"Quelles actions de l'acheteur faut-il garder pour mesurer la performance de l'outil ?"},
+  {id:"ui",cat:"interface",name:"Interface web",tool:"React + Vite",role:"Formulaire de demande, suivi de la progression, écran de revue avec les 8 étapes, les preuves, les citations et les boutons valider / refuser / modifier.",entree:"État de l'évaluation et projet de décision (JSON de l'API)",sortie:"Requêtes HTTP vers l'API",pas:"Aucune règle métier ici : l'interface affiche, elle ne décide pas.",exemple:"Elle affiche « Étape 1 : VÉRIFIÉ, règle R1.1, source recherche-entreprises du 28/11/2026 ».",question:"Que doit voir l'acheteur pour faire confiance à un statut ?"},
+  {id:"api",cat:"orch",name:"API",tool:"FastAPI + Pydantic",role:"Reçoit les requêtes : POST /evaluations, GET /evaluations/{id}, POST /evaluations/{id}/choix, POST /evaluations/{id}/actions. Valide les données reçues avec Pydantic.",entree:"Requêtes HTTP (JSON)",sortie:"DemandeEvaluation validée, réponses JSON",pas:"Elle ne fait pas les appels externes elle-même : elle confie le travail à l'orchestrateur.",exemple:"Elle refuse une demande sans nom de fournisseur (erreur 422).",question:"Quelles données sont obligatoires dans une demande ?"},
+  {id:"orchestrateur",cat:"orch",name:"Orchestrateur",tool:"Python · machine d'états",role:"Fait avancer chaque évaluation d'un état à l'autre : identification → existence → sanctions → contrôle → collecte → parallèle → synthèse. Enregistre l'état après chaque étape, ce qui permet les pauses et la reprise.",entree:"DemandeEvaluation, ChoixAcheteur",sortie:"Appels aux modules des étapes, ÉtatÉvaluation",pas:"Il ne contient pas les règles des étapes : il appelle les modules dans le bon ordre.",exemple:"Après une PAUSE, il reprend à l'état « controle » quand l'acheteur a répondu.",question:"Que se passe-t-il si le serveur redémarre au milieu d'une évaluation ?"},
+  {id:"parallele",cat:"orch",name:"Lanceur parallèle",tool:"asyncio.gather",role:"Lance les étapes 3 à 7 en même temps et attend les 5 résultats. Si une étape échoue, son résultat devient INFORMATION INSUFFISANTE, avec l'erreur, sans bloquer les autres.",entree:"CollecteCommune, EntiteRetenue",sortie:"5 appels d'étapes, puis 5 ResultatEtape",pas:"Ce ne sont pas des agents autonomes : chaque étape suit un chemin fixe.",exemple:"L'étape 6 dépasse son délai : elle rend INFORMATION INSUFFISANTE, et les étapes 3, 4, 5 et 7 continuent.",question:"Pourquoi les étapes 3 à 7 peuvent-elles tourner en même temps ?"},
+  {id:"registres",cat:"source",name:"Registres officiels",tool:"API publiques ✅",role:"Registres du pays : recherche-entreprises (FR), KRS et liste blanche TVA (PL), PRH (FI), VIES (UE), GLEIF (LEI). Ils donnent les numéros, le statut, l'adresse et les dirigeants.",entree:"RequeteRegistre (nom ou numéro)",sortie:"ReponseBrute (JSON)",pas:"Chine (GSXT) et Turquie (TTSG) : accès bloqué. On obtient alors NON VÉRIFIABLE.",exemple:"recherche-entreprises renvoie le SIREN, l'état administratif et le code NAF.",question:"Que faire quand le registre d'un pays est inaccessible ?"},
+  {id:"src_fr",cat:"source",name:"API Recherche d'entreprises (FR)",tool:"recherche-entreprises.api.gouv.fr ✅",role:"Registre français, gratuit et sans clé. Donne SIREN, état administratif, NAF, dirigeants et finances publiées.",entree:"RequeteRegistre",sortie:"ReponseBrute",pas:"Ne couvre que les entreprises françaises.",exemple:"Champ etat_administratif = « A » (active).",question:"Quels champs servent à l'étape 1 et lesquels à l'étape 5 ?"},
+  {id:"src_krs",cat:"source",name:"API KRS (PL)",tool:"api-krs.ms.gov.pl ✅",role:"Registre polonais : extrait officiel, avec la section 6 (liquidation, faillite).",entree:"Numéro KRS",sortie:"ReponseBrute",pas:"Les comptes annuels sont des documents, pas des données JSON.",exemple:"Extrait du KRS 0000349516.",question:"Comment trouver le numéro KRS à partir d'un nom ?"},
+  {id:"src_wl",cat:"source",name:"Liste blanche TVA (PL)",tool:"wl-api.mf.gov.pl ✅",role:"Statut TVA et comptes bancaires déclarés au fisc polonais.",entree:"NIP",sortie:"ReponseBrute",pas:"Ne dit rien sur la qualité des produits.",exemple:"Le compte bancaire de la facture figure-t-il sur la liste ?",question:"Pourquoi le compte bancaire est-il un signal de fraude utile ?"},
+  {id:"src_prh",cat:"source",name:"API PRH (FI)",tool:"avoindata.prh.fi v3 ✅",role:"Registre finlandais : Y-tunnus, statut et historique.",entree:"Nom ou Y-tunnus",sortie:"ReponseBrute",pas:"Les comptes annuels ne sont probablement pas dans l'API ouverte (à vérifier).",exemple:"Convertwell : statut « Ceased » dans l'historique (2020).",question:"Comment lire un historique de statuts ?"},
+  {id:"src_vies",cat:"source",name:"VIES (TVA UE)",tool:"API REST de la Commission ✅",role:"Indique si un numéro de TVA intracommunautaire est valide.",entree:"Numéro de TVA",sortie:"ReponseBrute",pas:"Ne couvre que l'UE.",exemple:"Numéro de TVA finlandais valide.",question:"Un numéro de TVA valide prouve-t-il que l'entreprise est active ?"},
+  {id:"src_gleif",cat:"source",name:"GLEIF (LEI)",tool:"api.gleif.org ✅",role:"Identifiant LEI et liens avec la société mère.",entree:"Nom ou LEI",sortie:"ReponseBrute",pas:"Seulement pour les entreprises qui ont un LEI.",exemple:"Société mère directe et société mère ultime.",question:"À quoi sert la société mère pour les sanctions ?"},
+  {id:"src_bodacc",cat:"source",name:"BODACC (FR)",tool:"API opendatasoft ✅",role:"Annonces légales : procédures collectives, radiations.",entree:"SIREN",sortie:"ReponseBrute",pas:"Ne couvre que la France.",exemple:"Aucune procédure collective au 28/11/2026.",question:"« Aucune annonce » veut-il dire « aucun problème » ?"},
+  {id:"src_sanctions",cat:"source",name:"Listes de sanctions",tool:"Fichiers à télécharger",role:"Liste consolidée de l'UE ✅. ONU, OFAC, Royaume-Uni, DG Trésor ⚠️ (non testées).",entree:"Téléchargement quotidien",sortie:"ListeSanctions",pas:"Elles ne donnent pas les propriétaires : la règle des 50 % demande d'autres sources.",exemple:"CSV de l'UE, environ 25 Mo.",question:"Pourquoi télécharger la liste au lieu de l'interroger à chaque demande ?"},
+  {id:"src_search",cat:"source",name:"API moteur de recherche",tool:"à choisir ⚠️",role:"Recherche web pour les produits (étape 4) et la presse (étape 6).",entree:"Requête texte",sortie:"ReponseBrute (liste de résultats)",pas:"Les résultats ne sont pas des preuves : il faut ouvrir et lire les pages.",exemple:"« nom du fournisseur » + liquidation.",question:"Comment éviter de relier un article à un homonyme ?"},
+  {id:"src_site",cat:"source",name:"Site du fournisseur",tool:"pages web",role:"Mentions légales, contact, produits, certificats annoncés.",entree:"URL",sortie:"ReponseBrute (HTML)",pas:"Ce qu'il dit est une déclaration, pas une preuve.",exemple:"La page « mentions légales » affiche le SIREN.",question:"Quand une information du site devient-elle VÉRIFIÉE ?"},
+  {id:"src_rdap",cat:"source",name:"RDAP (âge du domaine)",tool:"rdap.org ⚠️",role:"Date de création du nom de domaine du site.",entree:"Nom de domaine",sortie:"ReponseBrute",pas:"Un domaine récent n'est pas une preuve de fraude, seulement un signal.",exemple:"Domaine créé il y a 3 mois.",question:"Pourquoi est-ce un signal et non un statut ?"},
+  {id:"src_certs",cat:"source",name:"Base de certificats",tool:"IAF CertSearch ⚠️",role:"Vérifie qu'un certificat (ISO 9001…) existe et vient d'un organisme accrédité.",entree:"Numéro de certificat, nom",sortie:"ReponseBrute",pas:"Accès non testé.",exemple:"Certificat ISO 9001 trouvé, valide jusqu'en 2027.",question:"Quelle différence entre DÉCLARÉ et VÉRIFIÉ pour un certificat ?"},
+  {id:"src_cpv",cat:"source",name:"Nomenclature CPV",tool:"fichier officiel (Règl. 213/2008)",role:"Liste des codes CPV avec leurs libellés, chargée une fois dans la base.",entree:"Fichier",sortie:"Codes et libellés",pas:"La table officielle CPV → NACE vise l'ancienne NACE Rév. 1.",exemple:"Un code CPV et son libellé de produit.",question:"Pourquoi utiliser le CPV plutôt que des mots libres ?"},
+  {id:"fetcher",cat:"code",name:"Client HTTP + cache",tool:"httpx + table sources_cache",role:"Fait tous les appels externes. Avant d'appeler, il regarde le cache. Après, il enregistre la réponse brute avec l'URL, la date et un hash. Il gère les délais, les erreurs et les limites de débit.",entree:"RequeteRegistre, URL",sortie:"ReponseBrute",pas:"Il n'interprète pas les réponses.",exemple:"La même page demandée deux fois le même jour n'est téléchargée qu'une fois.",question:"Pourquoi toutes les sources doivent-elles passer par lui ?"},
+  {id:"extract_html",cat:"code",name:"Extracteur de texte",tool:"trafilatura",role:"Transforme une page HTML en texte propre (sans menus ni publicités) avant de l'envoyer au LLM.",entree:"ReponseBrute (HTML)",sortie:"TextePage",pas:"Il ne résume pas : le texte gardé doit rester identique à la page, sinon les citations ne seront pas vérifiables.",exemple:"La page « mentions légales » devient 40 lignes de texte.",question:"Pourquoi ne pas envoyer le HTML brut au LLM ?"},
+  {id:"normaliseur",cat:"code",name:"Normaliseur de noms",tool:"Python",role:"Met en minuscules, retire les accents et les formes juridiques (SAS, Sp. z o.o., Ltd. Şti.), sépare les noms collés.",entree:"Nom saisi",sortie:"RequeteRegistre, NomsNormalises",pas:"Il ne choisit pas l'entreprise.",exemple:"« Etngroup » devient « etn group ».",question:"Que se passe-t-il si on ne normalise pas avant de chercher ?"},
+  {id:"stdnum",cat:"code",name:"python-stdnum",tool:"bibliothèque Python",role:"Vérifie le chiffre de contrôle des numéros : SIREN, SIRET, NIP, REGON, Y-tunnus, USCC, VKN, TVA, LEI.",entree:"Numéro",sortie:"Validation (valide ou invalide)",pas:"Un numéro valide n'existe pas forcément : il faut aussi le registre.",exemple:"Un SIREN avec un chiffre modifié est rejeté.",question:"Pourquoi vérifier le chiffre de contrôle avant d'interroger le registre ?"},
+  {id:"matcher",cat:"code",name:"Comparateur de noms",tool:"rapidfuzz",role:"Compare les noms normalisés aux noms des listes de sanctions et donne un score de similarité.",entree:"NomsNormalises, ListeSanctions",sortie:"Correspondances",pas:"Un score élevé n'est pas une preuve : c'est une alerte pour un humain.",exemple:"Score de 0,91 avec un nom de la liste : alerte À EXAMINER.",question:"Que risque-t-on avec un seuil trop haut ? Trop bas ?"},
+  {id:"verif",cat:"code",name:"Vérificateur de citation",tool:"Python",role:"Vérifie que chaque citation donnée par le LLM existe mot pour mot dans la page stockée. Sinon, le fait est rejeté.",entree:"FaitsExtraits + TextePage",sortie:"FaitsVerifies",pas:"Il ne juge pas si le fait est vrai dans le monde : seulement qu'il est bien écrit dans la source.",exemple:"Le LLM cite une adresse absente de la page : fait rejeté et compté.",question:"Pourquoi cette brique est-elle indispensable entre le LLM et les règles ?"},
+  {id:"llm",cat:"ia",name:"LLM extracteur",tool:"un fournisseur · sorties structurées",role:"Lit un texte (page web, article) et renvoie un JSON imposé : une liste de faits {champ, valeur, citation exacte, url}.",entree:"TextePage (+ CandidatsCPV à l'étape 4)",sortie:"FaitsExtraits",pas:"Il ne donne jamais un statut, un score ou une décision.",exemple:"{champ : « siren », valeur : « 670500412 », citation : « SIREN 670 500 412 »}",question:"Que se passe-t-il si le LLM invente une information ?"},
+  {id:"cpv_search",cat:"ia",name:"Recherche CPV",tool:"embeddings + pgvector",role:"Trouve les 10 codes CPV les plus proches du produit X. Le LLM choisit ensuite parmi ces candidats.",entree:"Produit X (texte)",sortie:"CandidatsCPV",pas:"Elle ne décide pas du code final : la règle vérifie que le code choisi existe.",exemple:"« variateur de vitesse » : 10 codes candidats.",question:"Pourquoi ne pas laisser le LLM inventer le code CPV directement ?"},
+  {id:"resolveur",cat:"regle",name:"Résolution d'entité",tool:"Python · niveaux A–D",role:"Compare les candidats du registre aux faits vérifiés du site (nom, adresse, numéro) et donne un niveau de preuve de A à D à chacun.",entree:"Candidats, FaitsVerifies, Validation",sortie:"Candidats notés",pas:"Elle n'invente jamais un numéro pour une entité non vérifiée.",exemple:"Le site affiche le SIREN et le registre le confirme : niveau A.",question:"Comment éviter de choisir la holding au lieu de la filiale ?"},
+  {id:"regles",cat:"regle",name:"Moteur de règles",tool:"Python · R-codes testés",role:"Transforme les faits vérifiés et les données des registres en statut (VÉRIFIÉ, DÉCLARÉ, NON SATISFAIT, CONTRADICTOIRE, INFORMATION INSUFFISANTE) et en alertes. Chaque statut cite sa règle et ses preuves. On place un moteur de règles dans chaque étape : chacun applique seulement les règles de son étape.",entree:"Selon l'étape, une partie seulement de : FaitsVerifies, ReponseBrute, Candidats, Correspondances. Aucune étape n'a besoin de tout.",sortie:"ResultatEtape (ou EntiteRetenue à l'étape 0)",pas:"Pas d'appel réseau, pas de LLM : seulement du code testé.",exemple:"R6.1 : procédure collective au BODACC → NON SATISFAIT.",question:"Pourquoi les règles ne doivent-elles faire aucun appel réseau ?"},
+  {id:"controle",cat:"regle",name:"Contrôle d'entrée",tool:"Python · table de décision",role:"Lit les résultats des étapes 0 à 2 : ARRÊT (introuvable, cessée), PAUSE (ambigu, sanction possible), CONTINUER (avec un plafond DÉCLARÉ si non vérifiable).",entree:"ResultatEtape ×3, ChoixAcheteur",sortie:"DecisionControle",pas:"Il ne refuse jamais seul une correspondance de sanction : il demande une revue humaine.",exemple:"Shaanxi (Chine) : NON VÉRIFIABLE → CONTINUER avec un plafond.",question:"Pourquoi distinguer un problème prouvé d'un manque d'information ?"},
+  {id:"synthese",cat:"regle",name:"Synthèse",tool:"Python",role:"Rassemble les 8 résultats, liste les alertes À EXAMINER et calcule un score indicatif non contraignant.",entree:"ResultatEtape ×8",sortie:"Synthese",pas:"Le score n'est pas une décision.",exemple:"6 VÉRIFIÉ, 1 DÉCLARÉ, 1 INFORMATION INSUFFISANTE, 0 alerte.",question:"Comment afficher un score sans qu'il remplace le jugement de l'acheteur ?"},
+  {id:"projet",cat:"regle",name:"Projet de décision",tool:"Python",role:"Propose « retenir », « à examiner » ou « ne pas retenir », avec les raisons tirées des statuts et des alertes.",entree:"Synthese",sortie:"ProjetDecision",pas:"Aucun refus automatique : c'est une proposition.",exemple:"« À examiner : 1 alerte (presse, étape 6) ».",question:"Quelles raisons l'acheteur doit-il lire en premier ?"},
+  {id:"db_cache",cat:"stock",name:"Table sources_cache",tool:"PostgreSQL",role:"Garde chaque réponse brute : URL, paramètres, statut HTTP, corps, hash, date de collecte, date d'expiration.",entree:"ReponseBrute",sortie:"ReponseBrute (relue)",pas:"Elle ne garde pas les décisions.",exemple:"Page de mentions légales collectée le 28/11/2026 à 21:03.",question:"Combien de temps garder une page web ? Une liste de sanctions ?"},
+  {id:"db_eval",cat:"stock",name:"Table evaluations",tool:"PostgreSQL",role:"Une ligne par évaluation : demande, état courant, entité retenue.",entree:"ÉtatÉvaluation",sortie:"ÉtatÉvaluation",pas:"",exemple:"État « en_pause » en attente du choix de l'acheteur.",question:"Quels états une évaluation peut-elle avoir ?"},
+  {id:"db_preuves",cat:"stock",name:"Tables preuves et faits",tool:"PostgreSQL",role:"Chaque fait extrait, avec sa citation, sa source, et le résultat du vérificateur.",entree:"FaitsVerifies",sortie:"Preuves affichées à l'acheteur",pas:"",exemple:"Fait « adresse », citation trouvée = vrai.",question:"Que doit-on pouvoir retrouver un an plus tard ?"},
+  {id:"db_resultats",cat:"stock",name:"Table resultats_etapes",tool:"PostgreSQL",role:"Un résultat par étape : statut, règle, preuves, alertes, version des règles.",entree:"ResultatEtape",sortie:"ResultatEtape (relu)",pas:"",exemple:"Étape 2, VÉRIFIÉ, R2.3, listes UE du 28/11/2026.",question:"Pourquoi garder la version des règles ?"},
+  {id:"db_actions",cat:"stock",name:"Table actions_acheteur",tool:"PostgreSQL",role:"Chaque action de l'acheteur : valider, refuser ou modifier, sur quelle étape, ancien et nouveau statut, commentaire.",entree:"ActionAcheteur",sortie:"Indicateurs de qualité",pas:"",exemple:"Modifier l'étape 5 : DÉCLARÉ → VÉRIFIÉ, « certificat reçu par e-mail ».",question:"Quels indicateurs calculer à partir de cette table ?"},
+  {id:"langfuse",cat:"stock",name:"Traces LLM",tool:"Langfuse (facultatif)",role:"Enregistre chaque appel au LLM : prompt, réponse, modèle, durée, coût.",entree:"TraceLLM",sortie:"Écran de traces",pas:"Ce n'est pas la source des preuves : les preuves sont dans PostgreSQL.",exemple:"Appel du LLM de l'étape 4 : 1,8 s.",question:"Comment montrer au jury qu'un fait vient bien d'une page ?"},
+  {id:"note",cat:"aide",name:"Note / question",tool:"",role:"Une brique libre pour noter une question ou une partie que vous ne savez pas encore dessiner.",entree:"",sortie:"",pas:"",exemple:"« Quel seuil pour l'âge de la société ? »",question:""},
+  {id:"zone",cat:"aide",name:"Zone (étape)",tool:"",kind:"area",role:"Un cadre qui regroupe les briques d'une étape. Déplacez-le par sa barre de titre : les briques qui sont dedans suivent.",entree:"",sortie:"",pas:"",exemple:"Zone « Étape 4 · Produits ».",question:""}
+];
+const BY_ID = Object.fromEntries(CATALOG.map(c => [c.id, c]));
+const SOURCE_TYPES = new Set(["registres","src_fr","src_krs","src_wl","src_prh","src_vies","src_gleif","src_bodacc","src_sanctions","src_search","src_site","src_rdap","src_certs","src_cpv"]);
+
+/* ---------------- Dictionnaire des données ---------------- */
+const DATA = {
+  demande:{nom:"DemandeEvaluation",desc:"La demande saisie par l'acheteur.",ex:{nom:"Etngroup",pays:"FR",produit:"armoires électriques",montant_eur:45000}},
+  requete_registre:{nom:"RequeteRegistre",desc:"Ce qu'on demande au registre : un nom normalisé ou un numéro.",ex:{pays:"fr",nom_normalise:"etn group",numero:null}},
+  reponse_brute:{nom:"ReponseBrute",desc:"La réponse d'une source, gardée telle quelle avec sa date.",ex:{url:"https://recherche-entreprises.api.gouv.fr/search?q=…",collecte_le:"2026-11-28T21:03:12Z",statut_http:200,content_hash:"sha256:9f2c…",corps:"{…}"}},
+  candidats:{nom:"Candidats",desc:"Les entreprises possibles trouvées dans le registre, avec leur niveau de preuve.",ex:[{cle:"fr:siren:670500412",nom_legal:"…",actif:true,niveau:"A"},{cle:"fr:siren:…",niveau:"D"}]},
+  page_texte:{nom:"TextePage",desc:"Le texte propre d'une page, envoyé au LLM.",ex:{url:"https://…/mentions-legales",collecte_le:"2026-11-28",texte:"… SIREN 670 500 412 …"}},
+  faits:{nom:"FaitsExtraits",desc:"Ce que le LLM a trouvé : chaque fait avec sa citation exacte.",ex:[{champ:"siren",valeur:"670500412",citation:"SIREN 670 500 412",url:"https://…/mentions-legales"}]},
+  faits_verifies:{nom:"FaitsVerifies",desc:"Les mêmes faits, avec le résultat du vérificateur de citation.",ex:[{champ:"siren",valeur:"670500412",citation_trouvee:true},{champ:"adresse",valeur:"…",citation_trouvee:false,rejete:true}]},
+  validation:{nom:"Validation",desc:"Le résultat du chiffre de contrôle (python-stdnum).",ex:{numero:"670500412",schema:"fr:siren",valide:true}},
+  entite:{nom:"EntiteRetenue",desc:"L'entreprise retenue, avec sa clé unique, et le statut d'identification.",ex:{cle:"fr:siren:670500412",statut_identification:"IDENTIFIÉ",niveau_preuve:"A"}},
+  resultat_etape:{nom:"ResultatEtape",desc:"Le résultat d'une étape : statut, règle, preuves, alertes.",ex:{etape:6,statut:"INFORMATION INSUFFISANTE",regle:"R6.4",preuves:[{source:"BODACC",date:"2026-11-28",resume:"aucune procédure"}],alertes:[]}},
+  decision_controle:{nom:"DecisionControle",desc:"La décision du contrôle d'entrée.",ex:{decision:"CONTINUER",raison:"identifié, actif, aucune correspondance",plafond:null}},
+  choix:{nom:"ChoixAcheteur",desc:"La réponse de l'acheteur pendant une pause.",ex:{type:"choix_entite",cle_choisie:"fr:siren:309304616",commentaire:"c'est la filiale qui facture"}},
+  liste_sanctions:{nom:"ListeSanctions",desc:"Une liste de sanctions téléchargée, avec sa date.",ex:{source:"UE liste consolidée",date:"2026-11-28",nb_entrees:5000}},
+  noms_normalises:{nom:"NomsNormalises",desc:"Les noms à comparer : entreprise, dirigeants, société mère.",ex:["etn group","dupont jean"]},
+  correspondances:{nom:"Correspondances",desc:"Les noms de la liste qui ressemblent aux nôtres, avec un score.",ex:[]},
+  collecte:{nom:"CollecteCommune",desc:"Les pages et réponses collectées une seule fois pour les 5 étapes parallèles.",ex:{date:"2026-11-28",pages:[{url:"https://…/produits",texte:"…"}],registres:["fr:siren:670500412"]}},
+  codes_cpv:{nom:"CandidatsCPV",desc:"Les codes CPV proches du produit X.",ex:[{code:"…",libelle:"…",score:0.83}]},
+  synthese:{nom:"Synthese",desc:"Les 8 résultats, les alertes et un score indicatif.",ex:{resultats:"8 × ResultatEtape",alertes:1,score_indicatif:"7/10 (non contraignant)"}},
+  projet:{nom:"ProjetDecision",desc:"La proposition faite à l'acheteur.",ex:{proposition:"à examiner",raisons:["étape 6 : article de presse relié, à lire"]}},
+  action:{nom:"ActionAcheteur",desc:"Ce que l'acheteur fait du projet.",ex:{action:"modifier",etape:5,ancien_statut:"DÉCLARÉ",nouveau_statut:"VÉRIFIÉ",commentaire:"certificat reçu",auteur:"acheteur1"}},
+  trace:{nom:"TraceLLM",desc:"Un appel au LLM, gardé pour l'audit.",ex:{modele:"…",prompt:"…",reponse:"…",duree_ms:1800}},
+  etat:{nom:"ÉtatÉvaluation",desc:"L'état courant de l'évaluation.",ex:{id:42,etat:"parallele"}},
+  autre:{nom:"Autre (libellé libre)",desc:"Une donnée qui n'est pas dans le dictionnaire : écrivez son nom dans le libellé.",ex:{}}
+};
+const KINDS = {donnees:{name:"Donnée transmise",color:"#334155",dash:""},requete:{name:"Requête / réponse",color:"#2563eb",dash:""},support:{name:"Utilise / vérifie (pointillé)",color:"#7c8592",dash:"6 5"}};
+
+/* ---------------- Étapes ---------------- */
+const PHASES = [
+  {id:"entree",titre:"Entrée",entree:"Formulaire rempli par l'acheteur",resp:"Interface (React) → API (FastAPI) → Orchestrateur",sortie:"DemandeEvaluation",regle:"Validation Pydantic : nom et produit obligatoires."},
+  {id:"e0",titre:"Étape 0 · Identifier l'entreprise",entree:"DemandeEvaluation",resp:"Normaliseur → Client HTTP + cache ⇄ registres et site → Extracteur → LLM → Vérificateur → Résolution (+ python-stdnum) → Règles",sortie:"EntiteRetenue + ResultatEtape",regle:"Un seul candidat A/B → IDENTIFIÉ ; plusieurs → AMBIGU ; registre bloqué → NON VÉRIFIABLE ; aucun → INTROUVABLE."},
+  {id:"e1",titre:"Étape 1 · Existence légale",entree:"EntiteRetenue",resp:"Client HTTP + cache ⇄ VIES (et cache de l'étape 0) → Règles",sortie:"ResultatEtape",regle:"Active → VÉRIFIÉ ; cessée → NON SATISFAIT ; registre bloqué → INFORMATION INSUFFISANTE."},
+  {id:"e2",titre:"Étape 2 · Sanctions",entree:"EntiteRetenue (nom, dirigeants, société mère)",resp:"Client HTTP + cache ⇄ listes et GLEIF → Normaliseur → Comparateur (rapidfuzz) → Règles",sortie:"ResultatEtape",regle:"Correspondance possible → À EXAMINER (revue humaine) ; aucune → VÉRIFIÉ pour les listes consultées."},
+  {id:"ctrl",titre:"Contrôle d'entrée",entree:"ResultatEtape ×3",resp:"Contrôle d'entrée (règle) ⇄ Acheteur pendant une pause",sortie:"DecisionControle",regle:"Introuvable/cessée → ARRÊT ; ambigu/sanction → PAUSE ; non vérifiable → CONTINUER plafonné ; sinon CONTINUER."},
+  {id:"collecte",titre:"Collecte commune",entree:"DecisionControle (CONTINUER) + EntiteRetenue",resp:"Client HTTP + cache ⇄ site → Extracteur de texte → Lanceur parallèle",sortie:"CollecteCommune",regle:"Chaque page est téléchargée une seule fois et gardée avec sa date."},
+  {id:"e3",titre:"Étape 3 · Signaux de fraude",entree:"CollecteCommune",resp:"Client HTTP + cache ⇄ registres, liste blanche, RDAP → LLM → Vérificateur → Règles",sortie:"ResultatEtape",regle:"Site ≠ registre → CONTRADICTOIRE ; au moins 1 signal → À EXAMINER."},
+  {id:"e4",titre:"Étape 4 · Type et produits",entree:"CollecteCommune + produit X",resp:"Client HTTP + cache ⇄ moteur de recherche · Recherche CPV → LLM → Vérificateur → Règles",sortie:"ResultatEtape",regle:"Site seul → DÉCLARÉ ; liste du fabricant → VÉRIFIÉ ; NAF ↔ CPV : cohérent / incohérent / non concluant."},
+  {id:"e5",titre:"Étape 5 · Solidité",entree:"CollecteCommune + montant",resp:"Client HTTP + cache ⇄ finances, base de certificats → LLM → Vérificateur → Règles",sortie:"ResultatEtape",regle:"Certificat dans la base → VÉRIFIÉ ; capacité « à l'évidence » insuffisante → NON SATISFAIT."},
+  {id:"e6",titre:"Étape 6 · Événements négatifs",entree:"CollecteCommune",resp:"Client HTTP + cache ⇄ BODACC, KRS, presse → LLM (bonne entreprise ?) → Vérificateur → Règles",sortie:"ResultatEtape",regle:"Procédure au registre → NON SATISFAIT ; article relié → À EXAMINER ; rien → INFORMATION INSUFFISANTE."},
+  {id:"e7",titre:"Étape 7 · Logistique et import",entree:"CollecteCommune + pays",resp:"Client HTTP + cache ⇄ EORI → LLM → Vérificateur → Règles",sortie:"ResultatEtape",regle:"Hors UE → alerte douane et marquage CE ; délais annoncés → DÉCLARÉ."},
+  {id:"synth",titre:"Synthèse et décision",entree:"ResultatEtape ×8",resp:"Synthèse → Projet de décision → Interface → Acheteur → table actions_acheteur",sortie:"Décision finale + ActionAcheteur",regle:"Aucun refus automatique ; chaque action de l'acheteur est enregistrée."},
+  {id:"stock",titre:"Stockage et traces",entree:"Réponses brutes, faits, résultats, traces",resp:"PostgreSQL (sources_cache, resultats_etapes…) · Langfuse",sortie:"Données relues par les étapes et par l'acheteur",regle:"Tout garde sa source et sa date."}
+];
+const PHASE_BY_ID = Object.fromEntries(PHASES.map(p => [p.id, p]));
+
+const WORDS = [
+  ["Cache","Copie d'une réponse déjà téléchargée. On la relit au lieu de rappeler la source. Ici, le cache garde aussi la date : c'est une preuve."],
+  ["Citation exacte","Le morceau de texte, copié mot pour mot, qui prouve un fait. Le vérificateur contrôle qu'il existe bien dans la page."],
+  ["Sortie structurée","Le LLM doit répondre avec un JSON qui suit un schéma imposé, et non avec un texte libre."],
+  ["Statut","Le résultat d'une étape : VÉRIFIÉ, DÉCLARÉ, NON SATISFAIT, CONTRADICTOIRE ou INFORMATION INSUFFISANTE."],
+  ["Règle (R-code)","Une fonction de code, testée, qui transforme des faits en statut. Exemple : R6.1."],
+  ["Machine d'états","L'évaluation passe d'un état à l'autre (identification, sanctions, contrôle…). L'état est enregistré, donc on peut faire une pause et reprendre."],
+  ["Parallèle","Plusieurs étapes lancées en même temps. C'est possible quand elles ne dépendent pas les unes des autres."],
+  ["Hash","Une empreinte du contenu d'une page. Si la page change, le hash change."],
+  ["Plafond","Quand le registre est inaccessible, aucun résultat ne peut dépasser DÉCLARÉ."],
+  ["Human-in-the-loop","Un humain valide, refuse ou modifie la proposition de l'outil. Ses actions servent aussi à mesurer la qualité."],
+  ["Workflow fixe","Les étapes et leur ordre sont écrits dans le code. Ce n'est pas un agent qui choisit lui-même quoi faire."]
+];
+
+/* ---------------- Modèle de référence ---------------- */
+const LANES = [
+  ["L_entree","entree","Entrée et interface",40,40,4,1],
+  ["L_e0","e0","Étape 0 · Identifier l'entreprise",40,200,2,7],
+  ["L_e1","e1","Étape 1 · Existence légale",570,200,2,2],
+  ["L_e2","e2","Étape 2 · Sanctions",1100,200,2,4],
+  ["L_ctrl","ctrl","Contrôle d'entrée",1100,640,2,1],
+  ["L_col","collecte","Collecte commune",40,920,4,1],
+  ["L_stock","stock","Stockage et traces",1630,920,4,1],
+  ["L_e3","e3","Étape 3 · Signaux de fraude",40,1090,2,4],
+  ["L_e4","e4","Étape 4 · Type et produits",570,1090,2,4],
+  ["L_e5","e5","Étape 5 · Solidité",1100,1090,2,4],
+  ["L_e6","e6","Étape 6 · Événements négatifs",1630,1090,2,4],
+  ["L_e7","e7","Étape 7 · Logistique et import",2160,1090,2,4],
+  ["L_synth","synth","Synthèse et décision",690,1560,5,1]
+];
+const REF_NODES = [
+  ["acheteur","acheteur","Acheteur","L_entree",0,0],["ui","ui","Interface web (React)","L_entree",1,0],["api","api","API (FastAPI)","L_entree",2,0],["orch","orchestrateur","Orchestrateur","L_entree",3,0],
+  ["norm0","normaliseur","Normaliseur de noms","L_e0",1,0],["reg0","registres","Registres officiels (FR, PL, FI, UE, LEI)","L_e0",0,1],["http0","fetcher","Client HTTP + cache","L_e0",1,1],
+  ["site0","src_site","Site : mentions légales","L_e0",0,2],["txt0","extract_html","Extracteur de texte","L_e0",1,2],["llm0","llm","LLM extracteur","L_e0",1,3],
+  ["ver0","verif","Vérificateur de citation","L_e0",1,4],["std0","stdnum","python-stdnum","L_e0",0,5],["res0","resolveur","Résolution d'entité (A–D)","L_e0",1,5],["rg0","regles","Règles · étape 0","L_e0",1,6],
+  ["vies1","src_vies","VIES · cache de l'étape 0","L_e1",0,0],["http1","fetcher","Client HTTP + cache","L_e1",1,0],["rg1","regles","Règles · étape 1","L_e1",1,1],
+  ["san2","src_sanctions","Listes de sanctions · GLEIF","L_e2",0,0],["http2","fetcher","Client HTTP + cache","L_e2",1,0],["norm2","normaliseur","Normaliseur de noms","L_e2",1,1],["cmp2","matcher","Comparateur (rapidfuzz)","L_e2",1,2],["rg2","regles","Règles · étape 2","L_e2",1,3],
+  ["ctl","controle","Contrôle d'entrée","L_ctrl",0,0],["achP","acheteur","Acheteur (pause)","L_ctrl",1,0],
+  ["siteC","src_site","Site du fournisseur","L_col",0,0],["httpC","fetcher","Client HTTP + cache","L_col",1,0],["txtC","extract_html","Extracteur de texte","L_col",2,0],["par","parallele","Lanceur parallèle","L_col",3,0],
+  ["dbc","db_cache","sources_cache","L_stock",0,0],["dbp","db_preuves","preuves et faits","L_stock",1,0],["dbr","db_resultats","resultats_etapes","L_stock",2,0],["lf","langfuse","Traces LLM (Langfuse)","L_stock",3,0],
+  ["syn","synthese","Synthèse","L_synth",0,0],["proj","projet","Projet de décision","L_synth",1,0],["uiR","ui","Interface : écran de revue","L_synth",2,0],["achF","acheteur","Acheteur : valide / refuse / modifie","L_synth",3,0],["dba","db_actions","actions_acheteur","L_synth",4,0]
+];
+const PAR_SOURCES = {3:["registres","Registres (cache) · liste blanche PL · RDAP ⚠️"],4:["src_search","Moteur de recherche · « trouver un distributeur » ⚠️"],5:["src_fr","Finances (FR) · base de certificats ⚠️"],6:["src_bodacc","BODACC · KRS section 6 · presse"],7:["registres","Pays (étape 0) · EORI ⚠️"]};
+for (let i = 3; i <= 7; i++) {
+  const L = "L_e" + i;
+  REF_NODES.push(["src"+i, PAR_SOURCES[i][0], PAR_SOURCES[i][1], L, 0, 0], ["http"+i,"fetcher","Client HTTP + cache",L,1,0], ["llm"+i,"llm","LLM extracteur",L,1,1], ["ver"+i,"verif","Vérificateur de citation",L,1,2], ["rg"+i,"regles","Règles · étape "+i,L,1,3]);
+}
+REF_NODES.push(["cpv4","cpv_search","Recherche CPV (pgvector)","L_e4",0,1]);
+const REF_EDGES = [
+  ["acheteur","ui","demande","donnees"],["ui","api","demande","requete"],["api","orch","demande","donnees"],
+  ["orch","norm0","demande","donnees"],["norm0","http0","requete_registre","requete"],["http0","reg0","reponse_brute","requete",1],["http0","site0","reponse_brute","requete",1],
+  ["http0","txt0","reponse_brute","donnees"],["txt0","llm0","page_texte","donnees"],["llm0","ver0","faits","donnees"],["ver0","res0","faits_verifies","donnees"],
+  ["http0","res0","candidats","donnees"],["std0","res0","validation","support"],["res0","rg0","candidats","donnees"],
+  ["rg0","http1","entite","donnees"],["http1","vies1","reponse_brute","requete",1],["http1","rg1","reponse_brute","donnees"],
+  ["rg1","http2","entite","donnees"],["http2","san2","liste_sanctions","requete",1],["http2","norm2","liste_sanctions","donnees"],["norm2","cmp2","noms_normalises","donnees"],["cmp2","rg2","correspondances","donnees"],
+  ["rg2","ctl","resultat_etape","donnees"],["ctl","achP","decision_controle","donnees"],["achP","ctl","choix","donnees"],["ctl","dbr","resultat_etape","donnees"],
+  ["ctl","httpC","decision_controle","donnees"],["httpC","siteC","reponse_brute","requete",1],["httpC","dbc","reponse_brute","donnees"],["httpC","txtC","reponse_brute","donnees"],["txtC","par","collecte","donnees"]
+];
+for (let i = 3; i <= 7; i++) {
+  REF_EDGES.push(["par","http"+i,"collecte","donnees"],["http"+i,"src"+i,"reponse_brute","requete",1]);
+  if (i === 4) REF_EDGES.push(["cpv4","llm4","codes_cpv","donnees"]);
+  REF_EDGES.push(["http"+i,"llm"+i,"page_texte","donnees"],["llm"+i,"ver"+i,"faits","donnees"]);
+  if (i === 7) REF_EDGES.push(["llm7","lf","trace","support"]);
+  if (i === 6) REF_EDGES.push(["ver6","dbp","faits_verifies","donnees"]);
+  REF_EDGES.push(["ver"+i,"rg"+i,"faits_verifies","donnees"]);
+  if (i === 3 || i === 5 || i === 6) REF_EDGES.push(["http"+i,"rg"+i,"reponse_brute","donnees"]);
+  REF_EDGES.push(["rg"+i,"syn","resultat_etape","donnees"]);
+}
+REF_EDGES.push(["syn","proj","synthese","donnees"],["proj","uiR","projet","donnees"],["uiR","achF","projet","donnees"],["achF","uiR","action","donnees"],["uiR","dba","action","donnees"]);
+
+function buildReference() {
+  const lane = Object.fromEntries(LANES.map(l => [l[0], l]));
+  const nodes = LANES.map(([id, phase, label, x, y, cols, rows]) => ({id, type: "zone", label, phase, x, y, w: cols * CW - 90, h: rows * 92 + 26, notes: ""}));
+  for (const [id, type, label, L, c, r] of REF_NODES) {
+    const l = lane[L];
+    nodes.push({id, type, label, phase: l[1], x: l[3] + 12 + c * CW, y: l[4] + 44 + r * 92, w: NW, h: NH, notes: ""});
+  }
+  const edges = REF_EDGES.map(([from, to, data, kind, both], i) => ({id: "e" + (i + 1), from, to, data, kind, both: !!both, label: "", order: i + 1}));
+  return {version: 1, nodes, edges};
+}
+
+/* ---------------- État ---------------- */
+const STORAGE = "supplier-architecture-lab-v1:" + location.pathname;
+const blank = () => ({version: 1, nodes: [], edges: []});
+let state = blank(), selection = new Set(), mode = "select", connectFrom = null, zoom = 0.6, history = [], future = [], hoverId = null, clipboard = null, pasteCount = 0, spaceHeld = false;
+let drag = null, playIdx = -1, playTimer = null, highlightPhase = null, learnType = null, catFilter = "Toutes", lastTab = "learn";
+
+function validate(s) {
+  if (!s || s.version !== 1 || !Array.isArray(s.nodes) || !Array.isArray(s.edges)) throw Error("Ce fichier n'est pas une sauvegarde de ce lab.");
+  if (s.nodes.length > 400 || s.edges.length > 900) throw Error("Ce fichier est trop grand (400 briques au maximum).");
+  const ids = new Set();
+  const num = (v, a, b) => { if (typeof v !== "number" || !isFinite(v)) throw Error("Position ou taille invalide."); return Math.max(a, Math.min(b, v)); };
+  const nodes = s.nodes.map(n => {
+    if (!n || typeof n.id !== "string" || ids.has(n.id) || !BY_ID[n.type]) throw Error("Brique inconnue ou répétée : " + (n && n.type));
+    ids.add(n.id);
+    const w = num(n.w, 60, MAX_W), h = num(n.h, 40, MAX_H);
+    return {id: n.id, type: n.type, label: String(n.label ?? BY_ID[n.type].name).slice(0, 120), phase: PHASE_BY_ID[n.phase] ? n.phase : "", x: num(n.x, 0, MAX_W - w), y: num(n.y, 0, MAX_H - h), w, h, notes: String(n.notes ?? "").slice(0, 4000), groupId: typeof n.groupId === "string" ? n.groupId.slice(0, 60) : ""};
+  });
+  const eids = new Set();
+  const edges = s.edges.map(e => {
+    if (!e || typeof e.id !== "string" || eids.has(e.id) || !ids.has(e.from) || !ids.has(e.to) || e.from === e.to) throw Error("Flèche invalide.");
+    eids.add(e.id);
+    return {id: e.id, from: e.from, to: e.to, data: DATA[e.data] ? e.data : "", label: String(e.label ?? "").slice(0, 120), kind: KINDS[e.kind] ? e.kind : "donnees", both: !!e.both, order: Number.isInteger(e.order) && e.order > 0 ? e.order : 0, points: Array.isArray(e.points) ? e.points.slice(0, 30).filter(q => q && isFinite(q.x) && isFinite(q.y)).map(q => ({x: Math.max(0, Math.min(MAX_W, +q.x)), y: Math.max(0, Math.min(MAX_H, +q.y))})) : [], curve: !!e.curve};
+  });
+  return {version: 1, nodes, edges};
+}
+function save() { try { localStorage.setItem(STORAGE, JSON.stringify(state)); } catch (e) {} }
+function storedClip() { try { return localStorage.getItem("supplier-architecture-lab-clipboard"); } catch (e) { return null; } }
+function remember() { history.push(JSON.stringify(state)); if (history.length > 100) history.shift(); future = []; }
+function commit() { save(); render(); panels(); }
+function setState(s, msg) { remember(); state = s; selection = new Set(); connectFrom = null; playIdx = -1; highlightPhase = null; commit(); fit(); if (msg) toast(msg); }
+
+/* ---------------- Géométrie ---------------- */
+const nodeById = id => state.nodes.find(n => n.id === id);
+const edgeById = id => state.edges.find(e => e.id === id);
+const isZone = n => BY_ID[n.type].kind === "area";
+const center = n => ({x: n.x + n.w / 2, y: n.y + n.h / 2});
+function border(n, tx, ty) {
+  const c = center(n), dx = tx - c.x, dy = ty - c.y;
+  if (!dx && !dy) return c;
+  const sx = (n.w / 2 + 3) / Math.abs(dx || 1e-9), sy = (n.h / 2 + 3) / Math.abs(dy || 1e-9), s = Math.min(sx, sy);
+  return {x: c.x + dx * s, y: c.y + dy * s};
+}
+function polyMid(pts) {
+  const seg = pts.slice(1).map((q, i) => Math.hypot(q.x - pts[i].x, q.y - pts[i].y)), half = seg.reduce((t, v) => t + v, 0) / 2;
+  let acc = 0;
+  for (let i = 0; i < seg.length; i++) { if (acc + seg[i] >= half) { const r = seg[i] ? (half - acc) / seg[i] : 0; return {x: pts[i].x + (pts[i + 1].x - pts[i].x) * r, y: pts[i].y + (pts[i + 1].y - pts[i].y) * r}; } acc += seg[i]; }
+  return pts[0];
+}
+function edgeGeom(e) {
+  const a = nodeById(e.from), b = nodeById(e.to);
+  const ca = center(a), cb = center(b);
+  if (e.points && e.points.length) {
+    const P = e.points, s = border(a, P[0].x, P[0].y), t = border(b, P[P.length - 1].x, P[P.length - 1].y), pts = [s, ...P, t];
+    let d = `M${s.x},${s.y}`;
+    if (e.curve) {
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+        d += ` C${p1.x + (p2.x - p0.x) / 6},${p1.y + (p2.y - p0.y) / 6} ${p2.x - (p3.x - p1.x) / 6},${p2.y - (p3.y - p1.y) / 6} ${p2.x},${p2.y}`;
+      }
+    } else d += pts.slice(1).map(q => ` L${q.x},${q.y}`).join("");
+    const m = polyMid(pts);
+    return {d, lx: m.x, ly: m.y, pts};
+  }
+  let ctrl = null;
+  const reverse = state.edges.some(o => o.from === e.to && o.to === e.from);
+  if (reverse) {
+    const dx = cb.x - ca.x, dy = cb.y - ca.y, len = Math.hypot(dx, dy) || 1;
+    ctrl = {x: (ca.x + cb.x) / 2 - dy / len * 28, y: (ca.y + cb.y) / 2 + dx / len * 28};
+  } else if (Math.abs(ca.x - cb.x) < 20 && Math.abs(ca.y - cb.y) > (a.h + b.h) / 2 + 60) {
+    ctrl = {x: ca.x + 125, y: (ca.y + cb.y) / 2};
+  } else if (Math.abs(ca.y - cb.y) < 20 && Math.abs(ca.x - cb.x) > (a.w + b.w) / 2 + 160) {
+    ctrl = {x: (ca.x + cb.x) / 2, y: ca.y - 95};
+  }
+  if (ctrl) {
+    const s = border(a, ctrl.x, ctrl.y), t = border(b, ctrl.x, ctrl.y);
+    return {d: `M${s.x},${s.y} Q${ctrl.x},${ctrl.y} ${t.x},${t.y}`, lx: .25 * s.x + .5 * ctrl.x + .25 * t.x, ly: .25 * s.y + .5 * ctrl.y + .25 * t.y, pts: [s, t]};
+  }
+  const s = border(a, cb.x, cb.y), t = border(b, ca.x, ca.y);
+  return {d: `M${s.x},${s.y} L${t.x},${t.y}`, lx: (s.x + t.x) / 2, ly: (s.y + t.y) / 2, pts: [s, t]};
+}
+const edgeText = e => (e.order ? e.order + ". " : "") + (e.label || (DATA[e.data] && e.data !== "autre" ? DATA[e.data].nom : "") || "?");
+
+/* ---------------- Rendu ---------------- */
+const svg = $("sheet"), stage = $("stage");
+function handles(n) {
+  const pts = {nw: [n.x, n.y], n: [n.x + n.w / 2, n.y], ne: [n.x + n.w, n.y], e: [n.x + n.w, n.y + n.h / 2], se: [n.x + n.w, n.y + n.h], s: [n.x + n.w / 2, n.y + n.h], sw: [n.x, n.y + n.h], w: [n.x, n.y + n.h / 2]};
+  const cur = {nw: "nwse", se: "nwse", ne: "nesw", sw: "nesw", n: "ns", s: "ns", e: "ew", w: "ew"};
+  return Object.entries(pts).map(([d, [x, y]]) => `<rect x="${x - 5}" y="${y - 5}" width="10" height="10" rx="2" fill="#fff" stroke="#2563eb" stroke-width="1.6" data-role="resize" data-dir="${d}" style="cursor:${cur[d]}-resize"/>`).join("");
+}
+function linkDots(n) {
+  const o = 17, pts = [[n.x + n.w / 2, n.y - o, 0], [n.x + n.w + o, n.y + n.h / 2, 90], [n.x + n.w / 2, n.y + n.h + o, 180], [n.x - o, n.y + n.h / 2, 270]];
+  return pts.map(([x, y, r]) => `<g transform="translate(${x},${y}) rotate(${r})" data-role="link" style="cursor:crosshair"><circle r="10" fill="transparent"/><path d="M0,-8 L7,4 L2,4 L2,8 L-2,8 L-2,4 L-7,4 Z" fill="#2563eb" fill-opacity=".85"/><title>Glisser vers une autre brique pour créer une flèche</title></g>`).join("");
+}
+function updateCanvasSize() {
+  let mx = 0, my = 0;
+  for (const n of state.nodes) { mx = Math.max(mx, n.x + n.w); my = Math.max(my, n.y + n.h); }
+  for (const e of state.edges) for (const q of e.points || []) { mx = Math.max(mx, q.x); my = Math.max(my, q.y); }
+  const vw = (stage.scrollLeft + stage.clientWidth) / zoom, vh = (stage.scrollTop + stage.clientHeight) / zoom;
+  W = Math.min(MAX_W, Math.ceil(Math.max(BASE_W, mx + 800, vw) / 10) * 10);
+  H = Math.min(MAX_H, Math.ceil(Math.max(BASE_H, my + 800, vh) / 10) * 10);
+}
+function render() {
+  updateCanvasSize();
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("width", W * zoom); svg.setAttribute("height", H * zoom);
+  $("zLabel").textContent = Math.round(zoom * 100) + "%";
+  const playEdge = playIdx >= 0 ? flowEdges()[playIdx] : null;
+  const playNodes = playEdge ? new Set([playEdge.from, playEdge.to]) : null;
+  const dim = n => (highlightPhase && n.phase !== highlightPhase) || (playNodes && !playNodes.has(n.id) && !isZone(n));
+  const one = selection.size === 1;
+  let out = `<defs>${Object.entries(KINDS).map(([k, v]) => `<marker id="m_${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${v.color}"/></marker>`).join("")}
+  <marker id="m_sel" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
+  <marker id="m_play" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e8590c"/></marker></defs>`;
+  out += `<rect x="0" y="0" width="${W}" height="${H}" fill="transparent" data-role="bg"/>`;
+  for (const n of state.nodes.filter(isZone)) {
+    const s = selection.has(n.id), op = dim(n) ? .35 : 1;
+    out += `<g data-id="${n.id}" opacity="${op}">
+      <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="12" fill="rgba(240,243,247,.55)" stroke="${s ? "#2563eb" : "#a6aeb8"}" stroke-width="${s ? 3 : 1.5}" stroke-dasharray="7 5" pointer-events="none"/>
+      <rect x="${n.x}" y="${n.y}" width="${n.w}" height="34" rx="12" fill="${s ? "#e8efff" : "#eef1f5"}" data-role="zone" style="cursor:move"/>
+      <text x="${n.x + 14}" y="${n.y + 22}" font-size="15" font-weight="700" fill="#334155" pointer-events="none">${esc(n.label)}</text>
+      ${s && one ? handles(n) : `<rect x="${n.x + n.w - 14}" y="${n.y + n.h - 14}" width="12" height="12" rx="2" fill="#a6aeb8" data-role="resize" data-dir="se" style="cursor:nwse-resize"/>`}</g>`;
+  }
+  let labels = "";
+  for (const e of state.edges) {
+    const a = nodeById(e.from), b = nodeById(e.to); if (!a || !b) continue;
+    const g = edgeGeom(e), k = KINDS[e.kind], isSel = selection.has(e.id), isPlay = playEdge && playEdge.id === e.id;
+    const faded = (highlightPhase && !(a.phase === highlightPhase || b.phase === highlightPhase)) || (playEdge && !isPlay);
+    const color = isPlay ? "#e8590c" : isSel ? "#2563eb" : k.color, mk = isPlay ? "m_play" : isSel ? "m_sel" : "m_" + e.kind;
+    const missing = !e.data && !e.label;
+    out += `<g data-id="${e.id}" data-role="edge" opacity="${faded ? .15 : 1}" style="cursor:pointer">
+      <path d="${g.d}" fill="none" stroke="transparent" stroke-width="16"/>
+      <path d="${g.d}" fill="none" stroke="${color}" stroke-width="${isPlay ? 4 : isSel ? 3 : 1.6}" stroke-dasharray="${k.dash}" marker-end="url(#${mk})" ${e.both ? `marker-start="url(#${mk})"` : ""}/>
+      </g>`;
+    labels += `<text data-id="${e.id}" data-role="edge" x="${g.lx}" y="${g.ly + 4}" text-anchor="middle" font-size="${isPlay ? 14 : 11.5}" font-weight="${isPlay ? 700 : 500}" fill="${missing ? "#cf222e" : color}" stroke="#fff" stroke-width="4" paint-order="stroke" opacity="${faded ? .15 : 1}" style="cursor:pointer">${esc(edgeText(e))}</text>`;
+  }
+  const linking = drag && drag.type === "link";
+  for (const n of state.nodes.filter(x => !isZone(x))) {
+    const c = CATS[BY_ID[n.type].cat], s = selection.has(n.id), from = connectFrom === n.id || (linking && drag.from === n.id), play = playNodes && playNodes.has(n.id);
+    const target = drag && (drag.type === "link" || drag.type === "reend") && drag.target === n.id;
+    const stroke = target ? "#1a7f37" : play ? "#e8590c" : s || from ? "#2563eb" : c.stroke, sw = target || play ? 4 : s || from ? 3 : 1.4;
+    const hover = hoverId === n.id && !drag && mode !== "pan";
+    out += `<g data-id="${n.id}" data-role="node" opacity="${dim(n) ? .25 : 1}" style="cursor:${mode === "connect" ? "crosshair" : "move"}">
+      ${hover ? `<rect x="${n.x - 30}" y="${n.y - 30}" width="${n.w + 60}" height="${n.h + 60}" fill="transparent" data-role="pad" style="cursor:default"/>` : ""}
+      <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="9" fill="${c.fill}" stroke="${stroke}" stroke-width="${sw}"${n.type === "note" ? ' stroke-dasharray="5 4"' : ""}/>
+      <foreignObject x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}"><div xmlns="http://www.w3.org/1999/xhtml" class="nl"><b>${esc(n.label)}</b><span>${esc(BY_ID[n.type].tool || c.name)}</span></div></foreignObject>
+      ${s && one ? handles(n) : ""}${hover ? linkDots(n) : ""}</g>`;
+  }
+  const selNodes = state.nodes.filter(n => selection.has(n.id));
+  if (selNodes.length > 1) { const b = bbox(selNodes); out += `<rect x="${b.x - 8}" y="${b.y - 8}" width="${b.w + 16}" height="${b.h + 16}" fill="none" stroke="#2563eb" stroke-width="1.2" stroke-dasharray="4 4" pointer-events="none"/>`; }
+  for (const gid of new Set(selNodes.map(n => n.groupId).filter(Boolean))) {
+    const b = bbox(state.nodes.filter(n => n.groupId === gid));
+    out += `<rect x="${b.x - 14}" y="${b.y - 14}" width="${b.w + 28}" height="${b.h + 28}" rx="8" fill="none" stroke="#9673a6" stroke-width="1.4" stroke-dasharray="2 4" pointer-events="none"/>`;
+  }
+  let over = "";
+  if (linking) {
+    const a = nodeById(drag.from), t = drag.target ? nodeById(drag.target) : null, end = t ? border(t, center(a).x, center(a).y) : drag.cur, s0 = border(a, end.x, end.y);
+    over += `<path d="M${s0.x},${s0.y} L${end.x},${end.y}" stroke="${t ? "#1a7f37" : "#2563eb"}" stroke-width="2.4" stroke-dasharray="6 4" fill="none" marker-end="url(#m_sel)" pointer-events="none"/>`;
+  }
+  const oneSel = single();
+  if (oneSel && oneSel.kind === "edge" && !(drag && drag.type === "reend")) {
+    const ed = edgeById(oneSel.id);
+    if (nodeById(ed.from) && nodeById(ed.to)) {
+      const g = edgeGeom(ed), P = ed.points || [], last = g.pts[g.pts.length - 1];
+      const mids = P.length ? g.pts.slice(0, -1).map((q, i) => ({x: (q.x + g.pts[i + 1].x) / 2, y: (q.y + g.pts[i + 1].y) / 2, i})) : [{x: g.lx, y: g.ly - 16, i: 0}];
+      over += mids.map(m => `<circle cx="${m.x}" cy="${m.y}" r="6.5" fill="#fff" stroke="#2563eb" stroke-width="1.6" data-id="${ed.id}" data-role="wpnew" data-i="${m.i}" style="cursor:copy"><title>Tirer pour plier la flèche</title></circle>`).join("");
+      over += P.map((q, i) => `<rect x="${q.x - 6}" y="${q.y - 6}" width="12" height="12" rx="2" fill="#2563eb" stroke="#fff" stroke-width="1.5" data-id="${ed.id}" data-role="wp" data-i="${i}" style="cursor:move"><title>Tirer pour déplacer ce coude · double-clic pour l'enlever</title></rect>`).join("");
+      over += [["from", g.pts[0]], ["to", last]].map(([end, q]) => `<circle cx="${q.x}" cy="${q.y}" r="7" fill="#1a7f37" fill-opacity=".9" stroke="#fff" stroke-width="1.5" data-id="${ed.id}" data-role="end" data-end="${end}" style="cursor:pointer"><title>Tirer sur une autre brique pour rebrancher la flèche</title></circle>`).join("");
+    }
+  }
+  if (drag && drag.type === "reend") {
+    const ed = edgeById(drag.id), other = nodeById(drag.end === "from" ? ed.to : ed.from), t = drag.target ? nodeById(drag.target) : null;
+    const end = t ? border(t, center(other).x, center(other).y) : drag.cur, s0 = border(other, end.x, end.y);
+    over += `<path d="M${s0.x},${s0.y} L${end.x},${end.y}" stroke="${t ? "#1a7f37" : "#2563eb"}" stroke-width="2.4" stroke-dasharray="6 4" fill="none" pointer-events="none"/>`;
+  }
+  if (drag && drag.type === "band" && drag.moved) { const b = rectOf(drag.p0, drag.p1); over += `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="rgba(37,99,235,.08)" stroke="#2563eb" stroke-dasharray="4 3" pointer-events="none"/>`; }
+  svg.innerHTML = out + labels + over;
+  stage.classList.toggle("connect", mode === "connect");
+  stage.classList.toggle("panmode", mode === "pan" || spaceHeld);
+  $("stats").textContent = `${state.nodes.filter(n => !isZone(n)).length} briques · ${state.edges.length} flèches` + (selection.size > 1 ? ` · ${selection.size} sélectionnés` : "");
+  const hasNodes = [...selection].some(id => nodeById(id));
+  $("bUndo").disabled = !history.length; $("bRedo").disabled = !future.length; $("bDelete").disabled = !selection.size;
+  $("bCopy").disabled = !hasNodes; $("bDup").disabled = !hasNodes; $("bPaste").disabled = !clipboard && !storedClip();
+  $("bGroup").disabled = selNodes.length < 2; $("bUngroup").disabled = !selNodes.some(n => n.groupId);
+}
+
+/* ---------------- Catalogue (gauche) ---------------- */
+function renderCatalog() {
+  const q = $("search").value.trim().toLowerCase();
+  $("chips").innerHTML = ["Toutes", ...Object.values(CATS).map(c => c.name)].map(n => `<button class="${n === catFilter ? "active" : ""}" data-chip="${esc(n)}">${esc(n)}</button>`).join("");
+  let html = "";
+  for (const [key, cat] of Object.entries(CATS)) {
+    if (catFilter !== "Toutes" && catFilter !== cat.name) continue;
+    const items = CATALOG.filter(c => c.cat === key && (!q || (c.name + " " + c.tool + " " + c.role).toLowerCase().includes(q)));
+    if (!items.length) continue;
+    html += `<div class="cat-title">${esc(cat.name)}</div>` + items.map(c => `<div class="card" draggable="true" data-type="${c.id}" style="border-left-color:${cat.stroke}">
+      <div class="nm"><b data-learn="${c.id}">${esc(c.name)}</b><span>${esc(c.tool || "")}</span></div><button data-add="${c.id}" title="Ajouter au canevas">+</button></div>`).join("");
+  }
+  $("catalog").innerHTML = html || `<p class="small">Aucune brique ne correspond.</p>`;
+}
+$("search").oninput = renderCatalog;
+$("chips").onclick = e => { const b = e.target.closest("[data-chip]"); if (b) { catFilter = b.dataset.chip; renderCatalog(); } };
+$("catalog").onclick = e => {
+  const add = e.target.closest("[data-add]"), lr = e.target.closest("[data-learn]");
+  if (add) { const r = stage.getBoundingClientRect(); addNode(add.dataset.add, (stage.scrollLeft + r.width / 2) / zoom - NW / 2, (stage.scrollTop + r.height / 2) / zoom - NH / 2); }
+  else if (lr) { learnType = lr.dataset.learn; selection = new Set(); showTab("learn"); render(); panels(); }
+};
+$("catalog").ondragstart = e => { const c = e.target.closest("[data-type]"); if (c) e.dataTransfer.setData("text/plain", "brique:" + c.dataset.type); };
+stage.ondragover = e => e.preventDefault();
+stage.ondrop = e => {
+  e.preventDefault();
+  const t = e.dataTransfer.getData("text/plain");
+  if (t.startsWith("brique:")) { const p = pt(e); addNode(t.slice(7), p.x - NW / 2, p.y - NH / 2); return; }
+  const f = e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f) f.text().then(txt => { try { setState(validate(JSON.parse(txt)), "Sauvegarde ouverte."); } catch (err) { toast(err.message); } });
+};
+function addNode(type, x, y) {
+  const c = BY_ID[type]; if (!c) return;
+  const area = c.kind === "area", w = area ? 420 : NW, h = area ? 320 : NH;
+  remember();
+  const n = {id: uid(), type, label: c.name, phase: "", x: Math.max(0, Math.min(W - w, x)), y: Math.max(0, Math.min(H - h, y)), w, h, notes: ""};
+  const z = state.nodes.find(o => isZone(o) && n.x >= o.x && n.y >= o.y && n.x + n.w <= o.x + o.w && n.y + n.h <= o.y + o.h);
+  if (z && !area) n.phase = z.phase;
+  state.nodes.push(n); selection = new Set([n.id]); learnType = null;
+  commit(); showTab("learn"); toast("Brique ajoutée : " + c.name);
+}
+
+/* ---------------- Interaction canevas ---------------- */
+const CLIP = "supplier-architecture-lab-clipboard";
+const snap = (v, free) => free ? Math.round(v) : Math.round(v / 10) * 10;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const inside = (o, z) => o.id !== z.id && o.x >= z.x && o.y >= z.y && o.x + o.w <= z.x + z.w && o.y + o.h <= z.y + z.h;
+function rectOf(a, b) { return {x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(a.x - b.x), h: Math.abs(a.y - b.y)}; }
+function bbox(nodes) { const x = Math.min(...nodes.map(n => n.x)), y = Math.min(...nodes.map(n => n.y)); return {x, y, w: Math.max(...nodes.map(n => n.x + n.w)) - x, h: Math.max(...nodes.map(n => n.y + n.h)) - y}; }
+function nodeAt(p, exclude) {
+  for (let i = state.nodes.length - 1; i >= 0; i--) { const n = state.nodes[i]; if (!isZone(n) && n.id !== exclude && p.x >= n.x - 6 && p.x <= n.x + n.w + 6 && p.y >= n.y - 6 && p.y <= n.y + n.h + 6) return n; }
+  return null;
+}
+function expandGroup(ids) {
+  const out = new Set(ids);
+  for (const id of ids) { const n = nodeById(id); if (n && n.groupId) state.nodes.forEach(o => { if (o.groupId === n.groupId) out.add(o.id); }); }
+  return out;
+}
+function single() {
+  if (selection.size !== 1) return null;
+  const id = [...selection][0];
+  return nodeById(id) ? {kind: "node", id} : edgeById(id) ? {kind: "edge", id} : null;
+}
+function selectIds(ids, add) {
+  const set = expandGroup(ids);
+  if (add) { const allIn = [...set].every(i => selection.has(i)); set.forEach(i => allIn ? selection.delete(i) : selection.add(i)); }
+  else selection = set;
+  learnType = null;
+}
+function pt(e) { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+
+svg.addEventListener("pointerdown", e => {
+  if (e.button !== 0 && e.button !== 1) return;
+  const g = e.target.closest("[data-id]"), roleEl = e.target.closest("[data-role]"), role = roleEl && roleEl.dataset.role, p = pt(e);
+  try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+  if (e.button === 1 || mode === "pan" || spaceHeld) {
+    drag = {type: "pan", sx: e.clientX, sy: e.clientY, sl: stage.scrollLeft, st: stage.scrollTop};
+    stage.classList.add("panning"); return;
+  }
+  if (!g || role === "bg") {
+    connectFrom = null;
+    if (!e.shiftKey && selection.size) { selection = new Set(); panels(); }
+    drag = {type: "band", p0: p, p1: p, add: e.shiftKey, base: new Set(selection), moved: false};
+    render(); return;
+  }
+  const id = g.dataset.id;
+  if (role === "edge") { selectIds([id], e.shiftKey); render(); panels(); if (lastTab !== "flow") showTab("learn"); return; }
+  if (role === "wp" || role === "wpnew") { drag = {type: "wp", id, i: +roleEl.dataset.i, isNew: role === "wpnew", p, moved: false}; return; }
+  if (role === "end") { drag = {type: "reend", id, end: roleEl.dataset.end, cur: p, target: null, moved: false}; render(); return; }
+  const n = nodeById(id); if (!n) return;
+  if (role === "link") { drag = {type: "link", from: id, cur: p, target: null, moved: false}; hoverId = null; render(); return; }
+  if (mode === "connect" && !isZone(n)) {
+    if (!connectFrom) { connectFrom = id; render(); $("instruction").textContent = "Cliquez maintenant sur la brique d'arrivée. Échap pour annuler."; return; }
+    if (connectFrom !== id) addEdge(connectFrom, id);
+    connectFrom = null; setInstruction(); render(); return;
+  }
+  if (role === "resize") {
+    selection = new Set([id]); learnType = null;
+    drag = {type: "resize", id, dir: roleEl.dataset.dir || "se", p, o: {x: n.x, y: n.y, w: n.w, h: n.h}, moved: false};
+    render(); panels(); return;
+  }
+  let drill = null;
+  if (e.shiftKey) selectIds([id], true);
+  else if (!selection.has(id)) selectIds([id], false);
+  else if (n.groupId && selection.size > 1) drill = id;
+  render(); panels();
+  if (!selection.has(id)) return;
+  drag = {type: "move", p, moved: false, drill, copy: e.ctrlKey || e.metaKey};
+});
+
+function startMove() {
+  const ids = new Set([...selection].filter(i => nodeById(i)));
+  for (const id of [...ids]) { const z = nodeById(id); if (isZone(z)) state.nodes.forEach(o => { if (!isZone(o) && inside(o, z)) ids.add(o.id); }); }
+  drag.movers = state.nodes.filter(n => ids.has(n.id)).map(n => ({n, x: n.x, y: n.y}));
+  drag.box = bbox(drag.movers.map(m => m.n));
+  const movedIds = new Set(drag.movers.map(m => m.n.id));
+  drag.edgePts = state.edges.filter(x => x.points && x.points.length && movedIds.has(x.from) && movedIds.has(x.to)).map(x => ({x, pts: x.points.map(q => ({...q}))}));
+}
+svg.addEventListener("pointermove", e => {
+  if (!drag) {
+    const g = e.target.closest("[data-id]"), role = e.target.closest("[data-role]")?.dataset.role;
+    const n = g && ["node", "pad", "link", "resize"].includes(role) ? nodeById(g.dataset.id) : null;
+    const id = n && !isZone(n) && mode !== "connect" ? n.id : null;
+    if (id !== hoverId) { hoverId = id; render(); }
+    return;
+  }
+  if (drag.type === "pan") { stage.scrollLeft = drag.sl - (e.clientX - drag.sx); stage.scrollTop = drag.st - (e.clientY - drag.sy); return; }
+  const p = pt(e);
+  if (drag.type === "band") { drag.p1 = p; if (Math.hypot(p.x - drag.p0.x, p.y - drag.p0.y) > 3) drag.moved = true; render(); return; }
+  if (drag.type === "link") { drag.cur = p; drag.moved = true; const t = nodeAt(p, drag.from); drag.target = t ? t.id : null; render(); return; }
+  if (drag.type === "wp") {
+    const ed = edgeById(drag.id);
+    if (!drag.moved) {
+      if (Math.hypot(p.x - drag.p.x, p.y - drag.p.y) < 3) return;
+      drag.moved = true; remember(); ed.points = ed.points ? [...ed.points] : [];
+      if (drag.isNew) ed.points.splice(drag.i, 0, {x: p.x, y: p.y});
+    }
+    ed.points[drag.i] = {x: clamp(snap(p.x, e.altKey), 0, W), y: clamp(snap(p.y, e.altKey), 0, H)};
+    render(); return;
+  }
+  if (drag.type === "reend") {
+    drag.cur = p; drag.moved = true;
+    const ed = edgeById(drag.id), other = drag.end === "from" ? ed.to : ed.from, t = nodeAt(p, other);
+    drag.target = t ? t.id : null; render(); return;
+  }
+  const dx = p.x - drag.p.x, dy = p.y - drag.p.y;
+  if (!drag.moved && Math.hypot(dx, dy) < 3) return;
+  if (!drag.moved) {
+    drag.moved = true;
+    if (drag.type === "move" && drag.copy) { const d = collectCopy(); if (d) pasteData(d, 0, 0); } else remember();
+    if (drag.type === "move") startMove();
+  }
+  if (drag.type === "move") {
+    const b = drag.box;
+    const ddx = clamp(snap(dx, e.altKey), -b.x, W - b.x - b.w), ddy = clamp(snap(dy, e.altKey), -b.y, H - b.y - b.h);
+    for (const m of drag.movers) { m.n.x = m.x + ddx; m.n.y = m.y + ddy; }
+    for (const ep of drag.edgePts) ep.x.points = ep.pts.map(q => ({x: q.x + ddx, y: q.y + ddy}));
+  } else if (drag.type === "resize") {
+    const n = nodeById(drag.id), o = drag.o, d = drag.dir, min = isZone(n) ? [160, 90] : [60, 36];
+    let {x, y, w, h} = o;
+    if (d.includes("e")) w = Math.max(min[0], Math.min(W - o.x, snap(o.w + dx, e.altKey)));
+    if (d.includes("s")) h = Math.max(min[1], Math.min(H - o.y, snap(o.h + dy, e.altKey)));
+    if (d.includes("w")) { w = Math.max(min[0], Math.min(o.x + o.w, snap(o.w - dx, e.altKey))); x = o.x + o.w - w; }
+    if (d.includes("n")) { h = Math.max(min[1], Math.min(o.y + o.h, snap(o.h - dy, e.altKey))); y = o.y + o.h - h; }
+    if (e.shiftKey && d.length === 2) { const r = o.w / o.h; if (w / h > r) w = Math.round(h * r); else h = Math.round(w / r); if (d.includes("w")) x = o.x + o.w - w; if (d.includes("n")) y = o.y + o.h - h; }
+    Object.assign(n, {x, y, w, h});
+    $("instruction").textContent = `Taille : ${Math.round(w)} × ${Math.round(h)} (Alt : sans aimantation, Maj : garder les proportions)`;
+  }
+  render();
+});
+svg.addEventListener("pointerup", () => {
+  if (!drag) return;
+  stage.classList.remove("panning");
+  const d = drag; drag = null;
+  if (d.type === "pan") return;
+  if (d.type === "wp") { if (d.moved) { save(); panels(); } render(); return; }
+  if (d.type === "reend") {
+    const ed = edgeById(d.id), other = d.end === "from" ? ed.to : ed.from;
+    if (d.target && d.target !== ed[d.end] && d.target !== other) { remember(); ed[d.end] = d.target; commit(); toast("Flèche rebranchée."); }
+    else { render(); if (d.moved && !d.target) toast("Lâchez le bout vert sur une autre brique."); }
+    return;
+  }
+  if (d.type === "link") {
+    if (d.target) addEdge(d.from, d.target);
+    else { render(); if (d.moved) toast("Lâchez la flèche sur une autre brique."); }
+    return;
+  }
+  if (d.type === "band") {
+    if (d.moved) {
+      const b = rectOf(d.p0, d.p1), set = new Set(state.nodes.filter(n => n.x >= b.x && n.y >= b.y && n.x + n.w <= b.x + b.w && n.y + n.h <= b.y + b.h).map(n => n.id));
+      state.edges.forEach(x => { if (set.has(x.from) && set.has(x.to)) set.add(x.id); });
+      const picked = expandGroup([...set]);
+      selection = d.add ? new Set([...d.base, ...picked]) : picked;
+    }
+    render(); panels(); return;
+  }
+  if (d.type === "move" && !d.moved && d.drill) { selection = new Set([d.drill]); render(); panels(); return; }
+  if (d.moved) {
+    if (d.type === "move") for (const m of d.movers) { if (isZone(m.n)) continue; const z = state.nodes.find(o => isZone(o) && inside(m.n, o)); if (z && z.phase) m.n.phase = z.phase; }
+    if (d.type === "resize") setInstruction();
+    save(); render(); panels();
+  }
+});
+svg.addEventListener("pointerleave", () => { if (!drag && hoverId) { hoverId = null; render(); } });
+svg.addEventListener("dblclick", e => {
+  const el = e.target.closest('[data-role="wp"]'); if (!el) return;
+  const ed = edgeById(el.dataset.id); if (!ed || !ed.points) return;
+  remember(); ed.points.splice(+el.dataset.i, 1); commit(); toast("Coude enlevé.");
+});
+stage.addEventListener("wheel", e => {
+  if (!e.ctrlKey) return;
+  e.preventDefault();
+  const r = stage.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+  const wx = (stage.scrollLeft + mx) / zoom, wy = (stage.scrollTop + my) / zoom;
+  setZoom(zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1));
+  stage.scrollLeft = wx * zoom - mx; stage.scrollTop = wy * zoom - my;
+}, {passive: false});
+function guessData(a, b) {
+  const ta = a.type, tb = b.type;
+  if (ta === "fetcher" && SOURCE_TYPES.has(tb)) return ["reponse_brute", "requete", true];
+  if (SOURCE_TYPES.has(ta) && tb === "fetcher") return ["reponse_brute", "requete", true];
+  if (ta === "parallele") return ["collecte", "donnees"];
+  if (ta === "acheteur" && tb === "controle") return ["choix", "donnees"];
+  if (ta === "acheteur" || ta === "api" || ta === "orchestrateur" || (ta === "ui" && tb === "api")) return ["demande", ta === "ui" ? "requete" : "donnees"];
+  if (ta === "normaliseur") return tb === "matcher" ? ["noms_normalises", "donnees"] : ["requete_registre", "requete"];
+  if (ta === "resolveur") return ["candidats", "donnees"];
+  if (ta === "fetcher" && tb === "db_cache") return ["reponse_brute", "donnees"];
+  if (ta === "fetcher") return ["reponse_brute", "donnees"];
+  if (ta === "extract_html") return ["page_texte", "donnees"];
+  if (ta === "llm" && tb === "langfuse") return ["trace", "support"];
+  if (ta === "llm") return ["faits", "donnees"];
+  if (ta === "verif") return ["faits_verifies", "donnees"];
+  if (ta === "stdnum") return ["validation", "support"];
+  if (ta === "matcher") return ["correspondances", "donnees"];
+  if (ta === "cpv_search") return ["codes_cpv", "donnees"];
+  if (ta === "regles" && tb === "synthese") return ["resultat_etape", "donnees"];
+  if (ta === "regles" && tb === "fetcher") return ["entite", "donnees"];
+  if (ta === "regles" || (ta === "controle" && tb.startsWith("db_"))) return ["resultat_etape", "donnees"];
+  if (ta === "controle") return ["decision_controle", "donnees"];
+  if (ta === "synthese") return ["synthese", "donnees"];
+  if (ta === "projet") return ["projet", "donnees"];
+  if (ta === "acheteur" && tb === "ui") return ["action", "donnees"];
+  if (ta === "ui" && tb === "db_actions") return ["action", "donnees"];
+  return ["", "donnees"];
+}
+function addEdge(from, to) {
+  remember();
+  const [data, kind, both] = guessData(nodeById(from), nodeById(to));
+  const maxOrder = Math.max(0, ...state.edges.map(e => e.order || 0));
+  const e = {id: uid(), from, to, data, label: "", kind, both: !!both, order: maxOrder + 1};
+  state.edges.push(e); selection = new Set([e.id]); learnType = null;
+  commit(); showTab("learn");
+  toast(data ? "Flèche ajoutée. Donnée proposée : " + DATA[data].nom + " (modifiable)." : "Flèche ajoutée. Choisissez la donnée qui circule.");
+}
+function removeSel() {
+  if (!selection.size) return;
+  remember();
+  const ids = selection;
+  state.nodes = state.nodes.filter(n => !ids.has(n.id));
+  state.edges = state.edges.filter(e => !ids.has(e.id) && !ids.has(e.from) && !ids.has(e.to));
+  selection = new Set(); playIdx = -1; commit();
+}
+/* ---- Copier, coller, grouper, aligner ---- */
+function collectCopy() {
+  const ids = new Set([...selection].filter(id => nodeById(id)));
+  for (const id of [...ids]) { const z = nodeById(id); if (isZone(z)) state.nodes.forEach(o => { if (!isZone(o) && inside(o, z)) ids.add(o.id); }); }
+  const nodes = state.nodes.filter(n => ids.has(n.id)).map(n => ({...n}));
+  const edges = state.edges.filter(e => ids.has(e.from) && ids.has(e.to)).map(e => ({...e}));
+  return nodes.length ? {nodes, edges} : null;
+}
+function copySel(cut) {
+  const d = collectCopy();
+  if (!d) { toast("Sélectionnez d'abord des briques."); return; }
+  clipboard = d; pasteCount = 0;
+  try { localStorage.setItem(CLIP, JSON.stringify(d)); } catch (e) {}
+  if (cut) { removeSel(); toast(`Coupé : ${d.nodes.length} brique(s). Collez avec Ctrl+V.`); }
+  else { render(); toast(`Copié : ${d.nodes.length} brique(s), ${d.edges.length} flèche(s). Collez avec Ctrl+V.`); }
+}
+function pasteData(d, dx, dy) {
+  remember();
+  const map = new Map(), gmap = new Map();
+  const gid = g => { if (!g) return ""; if (!gmap.has(g)) gmap.set(g, uid()); return gmap.get(g); };
+  const b = bbox(d.nodes);
+  dx = clamp(dx, -b.x, W - b.x - b.w); dy = clamp(dy, -b.y, H - b.y - b.h);
+  const nodes = d.nodes.filter(n => BY_ID[n.type]).map(n => { const id = uid(); map.set(n.id, id); return {...n, id, x: n.x + dx, y: n.y + dy, groupId: gid(n.groupId)}; });
+  let maxOrder = Math.max(0, ...state.edges.map(e => e.order || 0));
+  const edges = d.edges.filter(e => map.has(e.from) && map.has(e.to)).map(e => ({...e, id: uid(), from: map.get(e.from), to: map.get(e.to), order: e.order ? ++maxOrder : 0, points: (e.points || []).map(q => ({x: q.x + dx, y: q.y + dy}))}));
+  state.nodes.push(...nodes); state.edges.push(...edges);
+  selection = new Set([...nodes.map(n => n.id), ...edges.map(e => e.id)]); learnType = null;
+  save(); render(); panels();
+}
+function paste() {
+  let d = clipboard;
+  if (!d) { try { d = JSON.parse(localStorage.getItem(CLIP)); } catch (e) {} }
+  if (!d || !Array.isArray(d.nodes) || !d.nodes.length) { toast("Copiez d'abord des briques (Ctrl+C)."); return; }
+  pasteCount++; pasteData(d, 30 * pasteCount, 30 * pasteCount); toast("Collé.");
+}
+function duplicate() { const d = collectCopy(); if (!d) return; pasteData(d, 30, 30); toast("Dupliqué."); }
+function groupSel(un) {
+  const ns = [...selection].map(nodeById).filter(Boolean);
+  if (un) { if (!ns.some(n => n.groupId)) return; remember(); ns.forEach(n => { n.groupId = ""; }); toast("Groupe défait."); }
+  else {
+    if (ns.length < 2) { toast("Sélectionnez au moins 2 briques."); return; }
+    remember(); const g = uid(); ns.forEach(n => { n.groupId = g; });
+    toast("Groupé. Un clic sélectionne le groupe, un 2e clic une seule brique.");
+  }
+  commit();
+}
+function selectAll() { selection = new Set([...state.nodes.map(n => n.id), ...state.edges.map(e => e.id)]); learnType = null; render(); panels(); }
+function align(kind) {
+  const ns = [...selection].map(nodeById).filter(n => n && !isZone(n));
+  if (ns.length < 2) return;
+  remember(); const b = bbox(ns);
+  ns.forEach(n => {
+    if (kind === "left") n.x = b.x; if (kind === "right") n.x = b.x + b.w - n.w; if (kind === "hcenter") n.x = Math.round(b.x + b.w / 2 - n.w / 2);
+    if (kind === "top") n.y = b.y; if (kind === "bottom") n.y = b.y + b.h - n.h; if (kind === "vmiddle") n.y = Math.round(b.y + b.h / 2 - n.h / 2);
+  });
+  if (kind === "hspace" || kind === "vspace") {
+    const hz = kind === "hspace", s = [...ns].sort((a, c) => hz ? a.x - c.x : a.y - c.y), total = s.reduce((t, n) => t + (hz ? n.w : n.h), 0);
+    const gap = ((hz ? b.w : b.h) - total) / (s.length - 1); let pos = hz ? b.x : b.y;
+    s.forEach(n => { if (hz) { n.x = Math.round(pos); pos += n.w + gap; } else { n.y = Math.round(pos); pos += n.h + gap; } });
+  }
+  commit();
+}
+function undo() { if (!history.length) return; future.push(JSON.stringify(state)); state = JSON.parse(history.pop()); selection = new Set(); commit(); }
+function redo() { if (!future.length) return; history.push(JSON.stringify(state)); state = JSON.parse(future.pop()); selection = new Set(); commit(); }
+function setZoom(z) { zoom = Math.max(.2, Math.min(2, z)); render(); }
+function fit() {
+  const r = stage.getBoundingClientRect(), items = state.nodes;
+  if (!items.length) { setZoom(.8); stage.scrollLeft = 0; stage.scrollTop = 0; return; }
+  const x0 = Math.min(...items.map(n => n.x)) - 30, y0 = Math.min(...items.map(n => n.y)) - 30;
+  const x1 = Math.max(...items.map(n => n.x + n.w)) + 30, y1 = Math.max(...items.map(n => n.y + n.h)) + 30;
+  setZoom(Math.min((r.width - 20) / (x1 - x0), (r.height - 20) / (y1 - y0), 1.2));
+  stage.scrollLeft = x0 * zoom; stage.scrollTop = y0 * zoom;
+}
+function setMode(m) {
+  mode = m; connectFrom = null; hoverId = null;
+  $("mSelect").classList.toggle("active", m === "select"); $("mConnect").classList.toggle("active", m === "connect"); $("mPan").classList.toggle("active", m === "pan");
+  setInstruction(); render();
+}
+function setInstruction() {
+  $("instruction").textContent = mode === "connect" ? "Mode « Relier » : cliquez sur la brique de départ, puis sur la brique d'arrivée. Échap pour revenir."
+    : mode === "pan" ? "Mode « Main » : glissez pour vous déplacer dans le canevas. H ou Échap pour revenir."
+    : "Survolez une brique et tirez une de ses flèches bleues vers une autre brique. Glissez sur le fond pour sélectionner. Espace + glisser pour vous déplacer.";
+}
+$("mSelect").onclick = () => setMode("select");
+$("mConnect").onclick = () => setMode(mode === "connect" ? "select" : "connect");
+$("mPan").onclick = () => setMode(mode === "pan" ? "select" : "pan");
+$("bUndo").onclick = undo; $("bRedo").onclick = redo; $("bDelete").onclick = removeSel;
+$("bCopy").onclick = () => copySel(false); $("bPaste").onclick = paste; $("bDup").onclick = duplicate;
+$("bGroup").onclick = () => groupSel(false); $("bUngroup").onclick = () => groupSel(true);
+$("zIn").onclick = () => setZoom(zoom * 1.2); $("zOut").onclick = () => setZoom(zoom / 1.2); $("zFit").onclick = fit;
+document.addEventListener("keydown", e => {
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || document.querySelector("dialog[open]");
+  if (typing) return;
+  const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
+  if (e.key === " ") { e.preventDefault(); if (!spaceHeld) { spaceHeld = true; render(); } return; }
+  if (mod && k === "z") { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if (mod && k === "y") { e.preventDefault(); redo(); return; }
+  if (mod && k === "c") { e.preventDefault(); copySel(false); return; }
+  if (mod && k === "x") { e.preventDefault(); copySel(true); return; }
+  if (mod && k === "v") { e.preventDefault(); paste(); return; }
+  if (mod && k === "d") { e.preventDefault(); duplicate(); return; }
+  if (mod && k === "a") { e.preventDefault(); selectAll(); return; }
+  if (mod && k === "g") { e.preventDefault(); groupSel(e.shiftKey); return; }
+  if (mod && e.shiftKey && k === "u") { e.preventDefault(); groupSel(true); return; }
+  if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); removeSel(); return; }
+  if (e.key === "Escape") { if (playTimer) stopPlay(); selection = new Set(); highlightPhase = null; setMode("select"); panels(); return; }
+  if (!mod && k === "c") { setMode(mode === "connect" ? "select" : "connect"); return; }
+  if (!mod && k === "h") { setMode(mode === "pan" ? "select" : "pan"); return; }
+  if (e.key.startsWith("Arrow")) {
+    const ns = [...selection].map(nodeById).filter(Boolean); if (!ns.length) return;
+    e.preventDefault(); const s = e.shiftKey ? 10 : 1; remember();
+    const dx = e.key === "ArrowLeft" ? -s : e.key === "ArrowRight" ? s : 0, dy = e.key === "ArrowUp" ? -s : e.key === "ArrowDown" ? s : 0;
+    ns.forEach(n => { n.x = clamp(n.x + dx, 0, W - n.w); n.y = clamp(n.y + dy, 0, H - n.h); });
+    save(); render();
+  }
+});
+document.addEventListener("keyup", e => { if (e.key === " " && spaceHeld) { spaceHeld = false; render(); } });
+window.addEventListener("blur", () => { if (spaceHeld) { spaceHeld = false; render(); } });
+
+/* ---------------- Panneaux (droite) ---------------- */
+function showTab(t) {
+  lastTab = t;
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+  document.querySelectorAll(".tabpane").forEach(p => p.classList.toggle("show", p.id === "tab-" + t));
+  panels();
+}
+document.querySelector(".tabs").onclick = e => { const b = e.target.closest("[data-tab]"); if (b) showTab(b.dataset.tab); };
+function cardInfo(c) {
+  return `<dl class="info">
+    <dt>Ce qu'elle fait</dt><dd>${esc(c.role)}</dd>
+    ${c.entree ? `<dt>Donnée qui entre</dt><dd>${esc(c.entree)}</dd>` : ""}
+    ${c.sortie ? `<dt>Donnée qui sort</dt><dd>${esc(c.sortie)}</dd>` : ""}
+    ${c.pas ? `<dt>Ce qu'elle ne fait pas</dt><dd>${esc(c.pas)}</dd>` : ""}
+    ${c.exemple ? `<dt>Exemple</dt><dd>${esc(c.exemple)}</dd>` : ""}
+    ${c.question ? `<dt>Question à se poser</dt><dd>${esc(c.question)}</dd>` : ""}</dl>`;
+}
+const phaseOptions = cur => `<option value="">(aucune)</option>` + PHASES.map(p => `<option value="${p.id}" ${p.id === cur ? "selected" : ""}>${esc(p.titre)}</option>`).join("");
+function dataInfo(key) {
+  const d = DATA[key]; if (!d) return "";
+  return `<div class="info"><b>${esc(d.nom)}</b><div class="small">${esc(d.desc)}</div><pre>${esc(JSON.stringify(d.ex, null, 2))}</pre><div class="small">Valeurs d'exemple.</div></div>`;
+}
+function panels() {
+  const L = $("tab-learn");
+  const one = single();
+  if (one && one.kind === "node") {
+    const n = nodeById(one.id), c = BY_ID[n.type], cat = CATS[c.cat];
+    const ins = state.edges.filter(e => e.to === n.id), outs = state.edges.filter(e => e.from === n.id);
+    L.innerHTML = `<span class="tag" style="background:${cat.fill};border-color:${cat.stroke}">${esc(cat.name)}</span>${c.tool ? `<span class="tag">${esc(c.tool)}</span>` : ""}
+      <h2 style="margin-top:8px">${esc(c.name)}</h2>${cardInfo(c)}
+      <div class="fields">
+        <label>Nom affiché</label><input type="text" id="fLabel" maxlength="120" value="${esc(n.label)}">
+        <label>Étape</label><select id="fPhase">${phaseOptions(n.phase)}</select>
+        <label>Mes notes (responsabilité, questions)</label><textarea id="fNotes" maxlength="4000" placeholder="Ce que cette brique fait dans mon architecture…">${esc(n.notes)}</textarea>
+      </div>
+      ${isZone(n) ? "" : `<h3>Données reçues (${ins.length})</h3>${ins.map(e => `<div class="small">← ${esc(nodeById(e.from).label)} : <b>${esc(edgeText(e))}</b></div>`).join("") || `<div class="small">Aucune.</div>`}
+      <h3>Données envoyées (${outs.length})</h3>${outs.map(e => `<div class="small">→ ${esc(nodeById(e.to).label)} : <b>${esc(edgeText(e))}</b></div>`).join("") || `<div class="small">Aucune.</div>`}`}
+      <div class="row" style="margin-top:14px"><button id="fDel">Supprimer cette brique</button></div>`;
+    $("fLabel").onchange = ev => { remember(); n.label = ev.target.value.slice(0, 120); commit(); };
+    $("fPhase").onchange = ev => { remember(); n.phase = ev.target.value; commit(); };
+    $("fNotes").onchange = ev => { remember(); n.notes = ev.target.value.slice(0, 4000); save(); };
+    $("fDel").onclick = removeSel;
+  } else if (one && one.kind === "edge") {
+    const e = edgeById(one.id), a = nodeById(e.from), b = nodeById(e.to);
+    L.innerHTML = `<h2>Quelle donnée circule sur cette flèche ?</h2>
+      <p class="small">${esc(a.label)} → ${esc(b.label)}</p>
+      <div class="fields">
+        <label>Donnée (dictionnaire)</label><select id="eData"><option value="">— à choisir —</option>${Object.entries(DATA).map(([k, d]) => `<option value="${k}" ${k === e.data ? "selected" : ""}>${esc(d.nom)}</option>`).join("")}</select>
+        <label>Libellé libre (remplace le nom de la donnée)</label><input type="text" id="eLabel" maxlength="120" value="${esc(e.label)}" placeholder="facultatif">
+        <label>Type de flèche</label><select id="eKind">${Object.entries(KINDS).map(([k, v]) => `<option value="${k}" ${k === e.kind ? "selected" : ""}>${esc(v.name)}</option>`).join("")}</select>
+        <label>Ordre dans le flux (pour « Suivre la donnée »)</label><input type="number" id="eOrder" min="0" max="999" value="${e.order || 0}">
+        <label class="row" style="color:var(--ink)"><input type="checkbox" id="eBoth" ${e.both ? "checked" : ""}> Flèche dans les deux sens (requête et réponse)</label>
+        <label>Forme de la flèche</label><select id="eCurve"><option value="0">Ligne avec coudes</option><option value="1" ${e.curve ? "selected" : ""}>Courbe lissée</option></select>
+      </div>
+      <p class="small">Pour plier la flèche, tirez un rond blanc. Tirez un coude bleu pour le déplacer, double-cliquez dessus pour l'enlever. Tirez un bout vert sur une autre brique pour rebrancher la flèche.</p>
+      ${dataInfo(e.data)}
+      <div class="row" style="margin-top:10px;flex-wrap:wrap"><button id="eRev">Inverser le sens</button><button id="eStraight" ${e.points && e.points.length ? "" : "disabled"}>Redresser (enlever les coudes)</button><button id="eDel">Supprimer la flèche</button></div>`;
+    $("eCurve").onchange = ev => { remember(); e.curve = ev.target.value === "1"; commit(); };
+    $("eStraight").onclick = () => { remember(); e.points = []; commit(); };
+    $("eData").onchange = ev => { remember(); e.data = ev.target.value; commit(); };
+    $("eLabel").onchange = ev => { remember(); e.label = ev.target.value.slice(0, 120); commit(); };
+    $("eKind").onchange = ev => { remember(); e.kind = ev.target.value; commit(); };
+    $("eOrder").onchange = ev => { remember(); e.order = Math.max(0, Math.min(999, parseInt(ev.target.value, 10) || 0)); commit(); };
+    $("eBoth").onchange = ev => { remember(); e.both = ev.target.checked; commit(); };
+    $("eRev").onclick = () => { remember(); [e.from, e.to] = [e.to, e.from]; if (e.points) e.points.reverse(); commit(); };
+    $("eDel").onclick = removeSel;
+  } else if (selection.size > 1) {
+    const ns = [...selection].map(nodeById).filter(Boolean), ne = [...selection].filter(id => edgeById(id)).length;
+    L.innerHTML = `<h2>${ns.length} brique(s) et ${ne} flèche(s) sélectionnées</h2>
+      <p class="small">Glissez une des briques pour tout déplacer. Ctrl + glisser déplace une copie. Maj + clic ajoute ou retire un élément.</p>
+      <h3>Modifier</h3><div class="row" style="flex-wrap:wrap"><button data-act="group">Grouper (Ctrl+G)</button><button data-act="ungroup">Dégrouper (Ctrl+Maj+G)</button><button data-act="copy">Copier (Ctrl+C)</button><button data-act="dup">Dupliquer (Ctrl+D)</button><button data-act="del">Supprimer</button></div>
+      <h3>Aligner et répartir</h3><div class="row" style="flex-wrap:wrap"><button data-act="left">⇤ Gauche</button><button data-act="hcenter">↔ Centre</button><button data-act="right">⇥ Droite</button><button data-act="top">⤒ Haut</button><button data-act="vmiddle">↕ Milieu</button><button data-act="bottom">⤓ Bas</button><button data-act="hspace">Répartir ↔</button><button data-act="vspace">Répartir ↕</button></div>
+      <div class="fields"><label>Étape pour toutes les briques sélectionnées</label><select id="mPhase"><option value="__">— ne pas changer —</option>${phaseOptions("__none")}</select></div>`;
+    const acts = {group: () => groupSel(false), ungroup: () => groupSel(true), copy: () => copySel(false), dup: duplicate, del: removeSel};
+    L.querySelectorAll("[data-act]").forEach(b => b.onclick = () => (acts[b.dataset.act] || (() => align(b.dataset.act)))());
+    $("mPhase").onchange = ev => { if (ev.target.value === "__") return; remember(); ns.forEach(n => { if (!isZone(n)) n.phase = ev.target.value; }); commit(); };
+  } else if (learnType && BY_ID[learnType]) {
+    const c = BY_ID[learnType], cat = CATS[c.cat];
+    L.innerHTML = `<span class="tag" style="background:${cat.fill};border-color:${cat.stroke}">${esc(cat.name)}</span>${c.tool ? `<span class="tag">${esc(c.tool)}</span>` : ""}
+      <h2 style="margin-top:8px">${esc(c.name)}</h2>${cardInfo(c)}<button class="primary" id="lAdd">Ajouter au canevas</button>`;
+    $("lAdd").onclick = () => { const r = stage.getBoundingClientRect(); addNode(c.id, (stage.scrollLeft + r.width / 2) / zoom - NW / 2, (stage.scrollTop + r.height / 2) / zoom - NH / 2); };
+  } else {
+    L.innerHTML = `<h2>Le principe de l'architecture</h2>
+      <p><b>L'IA extrait, la règle décide.</b> Le LLM renvoie des faits avec une citation exacte. Un vérificateur contrôle la citation. Ensuite, une règle écrite en code donne le statut.</p>
+      <div class="info"><b>Lire le canevas</b>
+        ${Object.entries(KINDS).map(([k, v]) => `<div class="legend-line"><svg width="46" height="10"><line x1="2" y1="5" x2="38" y2="5" stroke="${v.color}" stroke-width="2" stroke-dasharray="${v.dash}"/><path d="M36,1 L44,5 L36,9 z" fill="${v.color}"/></svg>${esc(v.name)}</div>`).join("")}
+        <div class="small" style="margin-top:6px">Le texte sur une flèche est la donnée qui circule. Un texte rouge « ? » veut dire : donnée pas encore choisie.</div></div>
+      <div class="info"><b>Couleurs des briques</b>${Object.values(CATS).map(c => `<div class="legend-line"><span style="width:18px;height:12px;border-radius:3px;background:${c.fill};border:1px solid ${c.stroke};display:inline-block"></span>${esc(c.name)}</div>`).join("")}</div>
+      <p class="small">Sélectionnez une brique pour lire ce qu'elle fait, ce qui entre et ce qui sort. Sélectionnez une flèche pour voir un exemple de la donnée.</p>`;
+  }
+  renderFlow(); renderPhases(); renderChecks(); renderWords();
+}
+
+/* ---- Suivre la donnée ---- */
+function flowEdges() {
+  const ordered = state.edges.filter(e => e.order > 0).sort((a, b) => a.order - b.order);
+  return [...ordered, ...state.edges.filter(e => !e.order)];
+}
+function renderFlow() {
+  const F = $("tab-flow"), list = flowEdges();
+  if (!list.length) { F.innerHTML = `<h2>Suivre la donnée</h2><p class="small">Ajoutez des flèches, ou chargez le modèle de référence.</p>`; return; }
+  const cur = playIdx >= 0 ? list[playIdx] : null;
+  let detail = `<p class="small">Cliquez sur ▶ pour parcourir les flèches dans l'ordre. La flèche en cours est orange sur le canevas, avec un exemple de la donnée.</p>`;
+  if (cur) {
+    const a = nodeById(cur.from), b = nodeById(cur.to), cb = BY_ID[b.type];
+    detail = `<div class="info"><div class="small">Flèche ${playIdx + 1} / ${list.length}${a.phase ? " · " + esc(PHASE_BY_ID[a.phase]?.titre || "") : ""}</div>
+      <h3 style="margin:4px 0">${esc(a.label)} → ${esc(b.label)}</h3>
+      <div class="small">${esc(KINDS[cur.kind].name)}${cur.both ? " (dans les deux sens)" : ""}</div>
+      <dl style="margin:8px 0 0"><dt class="small">Responsable de la suite</dt><dd style="margin:2px 0 0">${esc(b.label)} : ${esc(cb.role)}</dd></dl></div>${dataInfo(cur.data) || `<div class="info small">Aucune donnée choisie pour cette flèche${cur.label ? " (libellé : " + esc(cur.label) + ")" : ""}.</div>`}`;
+  }
+  F.innerHTML = `<h2>Suivre la donnée</h2>
+    <div class="playbar"><button id="pPrev">◀</button><button id="pPlay" class="primary">${playTimer ? "❚❚ Pause" : "▶ Lecture"}</button><button id="pNext">▶</button><button id="pStop">Arrêter</button></div>
+    ${detail}<h3>Toutes les flèches</h3>
+    ${list.map((e, i) => `<div class="flowstep ${i === playIdx ? "cur" : ""}" data-step="${i}"><i>${e.order || "–"}</i><span>${esc(nodeById(e.from).label)} → ${esc(nodeById(e.to).label)} : <b>${esc(e.label || DATA[e.data]?.nom || "?")}</b></span></div>`).join("")}`;
+  $("pPrev").onclick = () => goStep(Math.max(0, (playIdx < 0 ? 0 : playIdx) - 1));
+  $("pNext").onclick = () => goStep(Math.min(list.length - 1, playIdx + 1));
+  $("pPlay").onclick = () => playTimer ? stopPlay() : startPlay();
+  $("pStop").onclick = () => { stopPlay(); playIdx = -1; render(); renderFlow(); };
+  F.querySelectorAll("[data-step]").forEach(d => d.onclick = () => goStep(+d.dataset.step));
+}
+function goStep(i) {
+  playIdx = i;
+  if (zoom < .75) zoom = .9;
+  render(); renderFlow();
+  const e = flowEdges()[i]; if (!e) return;
+  const g = edgeGeom(e), r = stage.getBoundingClientRect();
+  stage.scrollTo({left: g.lx * zoom - r.width / 2, top: g.ly * zoom - r.height / 2, behavior: "smooth"});
+}
+function startPlay() { if (playIdx < 0) playIdx = -1; playTimer = setInterval(() => { const n = flowEdges().length; if (playIdx >= n - 1) { stopPlay(); return; } goStep(playIdx + 1); }, 2200); goStep(playIdx + 1 >= flowEdges().length ? 0 : playIdx + 1); renderFlow(); }
+function stopPlay() { clearInterval(playTimer); playTimer = null; renderFlow(); }
+
+/* ---- Étapes ---- */
+function renderPhases() {
+  const P = $("tab-phases");
+  P.innerHTML = `<h2>Les étapes</h2><p class="small">Pour chaque étape : ce qui entre, qui est responsable, ce qui sort. « M'entraîner » vide l'étape (la zone reste) pour que vous la reconstruisiez ; « Annuler » la remet.</p>` +
+    PHASES.map(p => {
+      const count = state.nodes.filter(n => n.phase === p.id && !isZone(n)).length;
+      return `<div class="phase"><h3>${esc(p.titre)}</h3>
+        <p><b>Entrée :</b> ${esc(p.entree)}</p><p><b>Responsables :</b> ${esc(p.resp)}</p><p><b>Sortie :</b> ${esc(p.sortie)}</p><p><b>Règle :</b> ${esc(p.regle)}</p>
+        <div class="btns"><button data-hl="${p.id}" class="${highlightPhase === p.id ? "active" : ""}">${highlightPhase === p.id ? "Ne plus surligner" : "Surligner"} (${count})</button>
+        <button data-train="${p.id}" ${count ? "" : "disabled"}>M'entraîner : vider l'étape</button></div></div>`;
+    }).join("");
+  P.querySelectorAll("[data-hl]").forEach(b => b.onclick = () => { highlightPhase = highlightPhase === b.dataset.hl ? null : b.dataset.hl; render(); renderPhases(); });
+  P.querySelectorAll("[data-train]").forEach(b => b.onclick = () => {
+    const id = b.dataset.train; remember();
+    const gone = new Set(state.nodes.filter(n => n.phase === id && !isZone(n)).map(n => n.id));
+    state.nodes = state.nodes.filter(n => !gone.has(n.id)); state.edges = state.edges.filter(e => !gone.has(e.from) && !gone.has(e.to));
+    selection = new Set(); playIdx = -1; highlightPhase = id; commit();
+    toast("Étape vidée. Reconstruisez-la, puis ouvrez « Vérifier ». Ctrl+Z pour annuler.");
+  });
+}
+
+/* ---- Vérifier ---- */
+function runChecks() {
+  const N = state.nodes.filter(n => !isZone(n)), E = state.edges, T = id => nodeById(id).type, name = id => nodeById(id).label;
+  const byType = t => N.filter(n => n.type === t), list = [];
+  const add = (titre, why, bad, conseil = false) => list.push({titre, why, bad, ok: !bad.length, conseil});
+  add("Chaque flèche dit quelle donnée circule", "Sans donnée nommée, on ne peut pas expliquer le flux ni le tester.", E.filter(e => !e.data && !e.label).map(e => ({id: e.id, txt: name(e.from) + " → " + name(e.to)})));
+  const llmBadOut = E.filter(e => T(e.from) === "llm" && !["verif", "langfuse"].includes(T(e.to)));
+  add("La sortie du LLM passe toujours par le vérificateur de citation", "« L'IA extrait, la règle décide » : un fait non vérifié ne doit jamais atteindre une règle, une table ou l'acheteur.", llmBadOut.map(e => ({id: e.id, txt: name(e.from) + " → " + name(e.to)})));
+  add("Chaque LLM envoie ses faits à un vérificateur", "Un LLM sans sortie vérifiée ne sert à rien, ou ses faits passent par un chemin non contrôlé.", byType("llm").filter(n => !E.some(e => e.from === n.id && T(e.to) === "verif")).map(n => ({id: n.id, txt: n.label})));
+  add("Les sources externes passent par le client HTTP + cache", "Ainsi, chaque réponse est gardée avec sa date et son URL : c'est la preuve affichée à l'acheteur.", E.filter(e => (SOURCE_TYPES.has(T(e.from)) && T(e.to) !== "fetcher") || (SOURCE_TYPES.has(T(e.to)) && T(e.from) !== "fetcher")).map(e => ({id: e.id, txt: name(e.from) + " → " + name(e.to)})));
+  add("Les réponses brutes sont enregistrées (sources_cache)", "La date de la source doit toujours être affichée. Il faut donc garder la réponse brute.", E.some(e => T(e.to) === "db_cache") ? [] : [{txt: "Aucune flèche vers « Table sources_cache »"}]);
+  const ctl = byType("controle");
+  add("Le contrôle d'entrée reçoit les résultats des étapes 0 à 2", "On ne lance les étapes coûteuses qu'après avoir distingué ARRÊT, PAUSE et CONTINUER.", ctl.length && ctl.some(c => E.some(e => e.to === c.id && e.data === "resultat_etape")) ? [] : [{txt: ctl.length ? "Aucun ResultatEtape n'arrive au contrôle d'entrée" : "Pas de brique « Contrôle d'entrée »"}]);
+  const par = byType("parallele");
+  add("La collecte commune arrive au lanceur parallèle", "Les 5 étapes doivent lire la même version des pages, téléchargées une seule fois.", par.length && par.some(p => E.some(e => e.to === p.id && e.data === "collecte") && E.filter(e => e.from === p.id).length >= 2) ? [] : [{txt: par.length ? "Le lanceur parallèle doit recevoir « CollecteCommune » et lancer au moins 2 étapes" : "Pas de brique « Lanceur parallèle »"}]);
+  const syn = byType("synthese"), nIn = syn.length ? Math.max(...syn.map(s => E.filter(e => e.to === s.id && e.data === "resultat_etape").length)) : 0;
+  add("Les étapes 3 à 7 finissent dans la synthèse", "La synthèse a besoin des 5 résultats parallèles (ici : " + nIn + " sur 5).", nIn >= 5 ? [] : [{txt: syn.length ? nIn + " ResultatEtape sur 5 arrivent à la synthèse" : "Pas de brique « Synthèse »"}]);
+  const humans = byType("acheteur");
+  add("Un humain décide à la fin", "Aucun refus automatique : l'acheteur reçoit le projet de décision et répond.", humans.some(h => E.some(e => e.to === h.id && e.data === "projet") && E.some(e => e.from === h.id && e.data === "action")) ? [] : [{txt: "Il faut un acheteur qui reçoit « ProjetDecision » et envoie « ActionAcheteur »"}]);
+  add("Les actions de l'acheteur sont enregistrées", "C'est cette table qui mesure la performance de l'outil en entreprise.", E.some(e => T(e.to) === "db_actions" && e.data === "action") ? [] : [{txt: "Aucune « ActionAcheteur » n'arrive à « Table actions_acheteur »"}]);
+  add("Les règles ne lisent pas directement le web", "Une règle sans appel réseau est rapide à tester et donne toujours le même résultat.", E.filter(e => ["regles", "controle", "synthese", "projet"].includes(T(e.to)) && SOURCE_TYPES.has(T(e.from))).map(e => ({id: e.id, txt: name(e.from) + " → " + name(e.to)})));
+  add("Aucune brique isolée", "Une brique sans flèche n'a pas de rôle dans le flux.", N.filter(n => n.type !== "note" && !E.some(e => e.from === n.id || e.to === n.id)).map(n => ({id: n.id, txt: n.label})));
+  add("Les appels au LLM sont tracés (conseillé)", "Utile pour montrer au jury d'où vient chaque fait.", byType("llm").length && E.some(e => T(e.from) === "llm" && T(e.to) === "langfuse") ? [] : [{txt: "Aucune flèche LLM → Traces LLM"}], true);
+  return list;
+}
+function renderChecks() {
+  const C = $("tab-checks"), list = runChecks(), main = list.filter(c => !c.conseil), ok = main.filter(c => c.ok).length;
+  C.innerHTML = `<h2>Vérifier mon architecture</h2><p class="small">Contrôles automatiques des principes. Ils ne disent pas que tout est juste, seulement que les règles de base sont respectées.</p>
+    <div class="small"><b>${ok} / ${main.length}</b> contrôles respectés</div><div class="progress"><div style="width:${main.length ? ok / main.length * 100 : 0}%"></div></div>` +
+    list.map(c => `<div class="check ${c.ok ? "ok" : "ko"}"><div class="ic">${c.ok ? "✅" : c.conseil ? "💡" : "❌"}</div><div><b>${esc(c.titre)}</b><div class="why">${esc(c.why)}</div>
+      ${c.ok ? "" : `<div class="bad">${c.bad.slice(0, 8).map(b => b.id ? `<a data-goto="${b.id}">${esc(b.txt)}</a>` : esc(b.txt)).join(" ")}${c.bad.length > 8 ? " …" : ""}</div>`}</div></div>`).join("");
+  C.querySelectorAll("[data-goto]").forEach(a => a.onclick = () => {
+    const id = a.dataset.goto, n = nodeById(id), e = edgeById(id);
+    selection = new Set([id]); showTab("learn"); render();
+    const g = n ? {lx: n.x + n.w / 2, ly: n.y + n.h / 2} : edgeGeom(e), r = stage.getBoundingClientRect();
+    stage.scrollTo({left: g.lx * zoom - r.width / 2, top: g.ly * zoom - r.height / 2, behavior: "smooth"});
+  });
+}
+function renderWords() {
+  $("tab-words").innerHTML = `<h2>Mots utiles</h2>` + WORDS.map(([w, d]) => `<div class="word"><b>${esc(w)}</b><span class="small">${esc(d)}</span></div>`).join("") +
+    `<h3>Dictionnaire des données</h3>` + Object.values(DATA).filter(d => d.nom !== DATA.autre.nom).map(d => `<div class="word"><b>${esc(d.nom)}</b><span class="small">${esc(d.desc)}</span></div>`).join("");
+}
+
+/* ---------------- Fichiers ---------------- */
+function download(name, text, type) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2600); }
+document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", e => { if (e.target.closest("[data-close]")) d.close(); }));
+$("btnHelp").onclick = () => $("dlgHelp").showModal();
+$("btnRef").onclick = () => { if (state.nodes.length && !confirm("Remplacer le dessin actuel par le modèle de référence ? (Ctrl+Z pour revenir)")) return; setState(buildReference(), "Modèle de référence chargé."); };
+$("btnNew").onclick = () => { if (state.nodes.length && !confirm("Vider le canevas ? (Ctrl+Z pour revenir)")) return; setState(blank(), "Canevas vide."); };
+$("wRef").onclick = () => { $("dlgWelcome").close(); setState(buildReference(), "Modèle de référence chargé. Essayez l'onglet « Suivre la donnée »."); };
+$("wNew").onclick = () => { $("dlgWelcome").close(); setState(blank()); };
+$("btnOpen").onclick = () => { $("openErr").textContent = ""; $("openText").value = ""; $("dlgOpen").showModal(); };
+$("openFile").onchange = e => { const f = e.target.files[0]; if (f) f.text().then(t => $("openText").value = t); };
+$("openGo").onclick = () => { try { setState(validate(JSON.parse($("openText").value)), "Sauvegarde ouverte."); $("dlgOpen").close(); } catch (err) { $("openErr").textContent = err.message || "JSON illisible."; } };
+$("btnExport").onclick = () => $("dlgExport").showModal();
+$("exJson").onclick = () => download("architecture-supplier.json", JSON.stringify(state, null, 2), "application/json");
+$("exCopy").onclick = () => navigator.clipboard.writeText(JSON.stringify(state, null, 2)).then(() => toast("JSON copié."), () => toast("Copie impossible dans ce navigateur."));
+$("exSvg").onclick = () => {
+  const keep = {selection, playIdx, highlightPhase, zoom, hoverId}; selection = new Set(); hoverId = null; playIdx = -1; highlightPhase = null; zoom = 1; render();
+  const css = `<style>.nl{width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;padding:4px 8px;font:12px/1.2 system-ui,sans-serif;overflow:hidden}.nl b{font-size:12.5px}.nl span{font-size:10.5px;color:#4b5563;margin-top:2px}</style>`;
+  const text = svg.outerHTML.replace(/<defs>/, css + "<defs>");
+  selection = keep.selection; hoverId = keep.hoverId; playIdx = keep.playIdx; highlightPhase = keep.highlightPhase; zoom = keep.zoom; render();
+  download("architecture-supplier.svg", '<?xml version="1.0" encoding="UTF-8"?>\n' + text, "image/svg+xml");
+};
+$("btnSaveHtml").onclick = () => {
+  const json = JSON.stringify(state).replace(/</g, "\\u003c");
+  const html = SOURCE.replace(/(<script id="initialProject" type="application\/json">)[\s\S]*?(<\/script>)/, (m, a, b) => a + json + b);
+  download("lab-architecture-supplier-sauvegarde.html", html, "text/html");
+  toast("Copie HTML téléchargée, avec votre dessin dedans.");
+};
+
+/* ---------------- Démarrage ---------------- */
+(function start() {
+  let loaded = false;
+  try { const s = localStorage.getItem(STORAGE); if (s) { state = validate(JSON.parse(s)); loaded = true; } } catch (e) {}
+  if (!loaded) { try { const emb = JSON.parse($("initialProject").textContent); if (emb) { state = validate(emb); loaded = true; } } catch (e) {} }
+  renderCatalog(); setInstruction(); render(); panels();
+  requestAnimationFrame(fit);
+  if (!loaded) $("dlgWelcome").showModal();
+})();
+</script>
+</body>
+</html>
