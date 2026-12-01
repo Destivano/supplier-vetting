@@ -94,6 +94,7 @@ def entite(resultat: dict, rep: ReponseBrute, *, niveau: str | None, site: str |
             "finances": resultat.get("finances") or {},
             "nombre_etablissements_ouverts": resultat.get("nombre_etablissements_ouverts"),
             "sigle": resultat.get("sigle"),
+            "cedex": siege.get("cedex"),
             "nom_complet": resultat.get("nom_complet"),
         },
         source_registre_id=rep.id,

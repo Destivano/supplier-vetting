@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import logging
 
+from .assistant import construire_assistant
 from .config import reglages
 from .etapes.etape0_identite import entite_pour_candidat, etape0
 from .etapes.etape1_existence import etape1
@@ -26,7 +27,7 @@ def construire_orchestrateur(depot, http, llm):
                          reprise_sanctions=reprise_sanctions,
                          sanctions=ListeSanctions(depot, http), cpv=RechercheCPV(depot),
                          delai_etape_s=reglages.delai_etape_s)
-    return orch, None
+    return orch, construire_assistant(depot, llm)
 
 
 async def _charger_sanctions(orch) -> None:

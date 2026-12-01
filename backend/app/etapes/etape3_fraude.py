@@ -28,9 +28,15 @@ async def etape3(ctx: ContexteEvaluation) -> ResultatEtape:
 
     # Adresse du site : existe-t-il un établissement à ce code postal ?
     etab = None
+    raisons_adresse = []
+    cedex_site = bool(site_info) and "cedex" in f"{site_info.get('adresse') or ''} {site_info.get('ville') or ''}".lower()
     if code_postal_site and e.numero:
-        if e.code_postal == code_postal_site:
+        if code_postal_site in (e.code_postal, (e.registre or {}).get("cedex")):
             etab = True
+        elif cedex_site and e.code_postal[:2] == code_postal_site[:2]:
+            # Un code CEDEX n'est pas un code postal d'établissement : même département suffit.
+            etab = True
+            raisons_adresse.append(f"code CEDEX {code_postal_site} du site, même département que le siège ({e.code_postal})")
         elif e.schema_id == "siren":
             try:
                 etab, rep = await rne.etablissement_au_code_postal(ctx.http, e.numero, code_postal_site)
@@ -70,6 +76,6 @@ async def etape3(ctx: ContexteEvaluation) -> ResultatEtape:
     if e.code_activite:
         indicateurs.append({"nom": "Code d'activité", "valeur": f"{e.code_activite} "
                             f"{e.libelle_activite or libelle_naf(e.code_activite) or ''}".strip()})
-    return ResultatEtape(etape=3, statut=c.statut, regle=c.regle, raisons=c.raisons, alertes=c.alertes,
+    return ResultatEtape(etape=3, statut=c.statut, regle=c.regle, raisons=c.raisons + raisons_adresse, alertes=c.alertes,
                          manque=c.manque, sources=sources,
                          details={"indicateurs": indicateurs + c.indicateurs})
