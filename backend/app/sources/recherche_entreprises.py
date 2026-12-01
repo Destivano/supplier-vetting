@@ -56,6 +56,8 @@ def candidat(resultat: dict, rep: ReponseBrute) -> Candidat:
         ville=siege.get("libelle_commune") or "",
         actif=resultat.get("etat_administratif") == "A",
         source_url=rep.url, source_cache_id=rep.id, recupere_le=rep.recupere_le,
+        categorie=resultat.get("categorie_entreprise") or "",
+        nb_etablissements=resultat.get("nombre_etablissements_ouverts"),
     )
 
 

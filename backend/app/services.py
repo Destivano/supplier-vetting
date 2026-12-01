@@ -9,6 +9,11 @@ from .config import reglages
 from .etapes.etape0_identite import entite_pour_candidat, etape0
 from .etapes.etape1_existence import etape1
 from .etapes.etape2_sanctions import etape2, reprise_sanctions
+from .etapes.etape3_fraude import etape3
+from .etapes.etape4_produits import etape4
+from .etapes.etape5_solidite import etape5
+from .etapes.etape6_evenements import etape6
+from .extraction.cpv import RechercheCPV
 from .orchestrateur import Orchestrateur
 from .sources.sanctions_ue import ListeSanctions
 
@@ -16,17 +21,12 @@ log = logging.getLogger(__name__)
 
 
 def construire_orchestrateur(depot, http, llm):
-    etapes = {0: etape0, 1: etape1, 2: etape2}
+    etapes = {0: etape0, 1: etape1, 2: etape2, 3: etape3, 4: etape4, 5: etape5, 6: etape6}
     orch = Orchestrateur(depot, http, llm, etapes, entite_pour_candidat=entite_pour_candidat,
                          reprise_sanctions=reprise_sanctions,
-                         sanctions=ListeSanctions(depot, http),
+                         sanctions=ListeSanctions(depot, http), cpv=RechercheCPV(depot),
                          delai_etape_s=reglages.delai_etape_s)
     return orch, None
-
-
-async def preparer_donnees(orch, depot, http, cpv: bool = True) -> None:
-    """Données de référence (liste UE, CPV) : utilisé par l'outil en ligne de commande."""
-    return None
 
 
 async def _charger_sanctions(orch) -> None:
@@ -37,4 +37,10 @@ async def _charger_sanctions(orch) -> None:
 
 
 def demarrer_taches_fond(services) -> list[asyncio.Task]:
-    return [asyncio.create_task(_charger_sanctions(services.orchestrateur))]
+    taches = [asyncio.create_task(_charger_sanctions(services.orchestrateur))]
+    if reglages.charger_cpv:
+        taches.append(asyncio.create_task(services.orchestrateur.cpv.charger()))
+    else:
+        services.orchestrateur.cpv.erreur = "désactivée (CHARGER_CPV=false)"
+        services.orchestrateur.cpv.pret.set()
+    return taches

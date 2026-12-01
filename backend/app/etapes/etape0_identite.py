@@ -20,6 +20,7 @@ from ..modeles import (
 from ..regles.etape0 import FaitsSite, faits_site, niveau_candidat, numeros_tiers, similarite_nom, statut_etape0
 from ..sources import gleif, site as site_web
 from ..sources.client_http import SourceIndisponible
+from ..sources.rdap import domaine_enregistrable
 from ..sources.recherche_web import rechercher, sites_candidats
 from . import extraire_et_verifier
 from .registres import REGISTRES, registre_pour
@@ -180,7 +181,11 @@ async def etape0(ctx: ContexteEvaluation) -> ResultatEtape:
     faibles = [c for c in gardes if c.niveau == "D"]
     if any(c.actif for c in faibles):
         faibles = [c for c in faibles if c.actif]
-    faibles.sort(key=lambda c: -similarite_nom(d.nom, c.nom_legal))
+    # À ressemblance égale, les plus grandes entreprises d'abord (un acheteur industriel
+    # cherche rarement une micro-entreprise homonyme).
+    taille = {"GE": 3, "ETI": 2, "PME": 1}
+    faibles.sort(key=lambda c: (-similarite_nom(d.nom, c.nom_legal), -taille.get(c.categorie, 0),
+                                -(c.nb_etablissements or 0)))
     gardes = forts + faibles[:MAX_D]
 
     # 5. GLEIF (LEI) : trace et société mère.
@@ -229,8 +234,10 @@ async def entite_pour_candidat(ctx: ContexteEvaluation, candidat: Candidat,
     registre = REGISTRES[{"siren": "FR", "krs": "PL", "ytunnus": "FI"}[candidat.schema_id]]
     site = candidat.site
     if not site:
-        # Pas de lien prouvé : on garde le site donné par l'acheteur s'il y en a un.
-        site = url_accueil(ctx.demande.site) if ctx.demande.site else None
+        # Pas de lien prouvé : site donné par l'acheteur, sinon site dont le domaine porte le nom.
+        site = url_accueil(ctx.demande.site) if ctx.demande.site else site_par_nom(res0, ctx.demande.nom)
+        if site and not ctx.demande.site:
+            res0.raisons.append(f"site retenu par son nom de domaine, sans preuve de lien : {site}")
     entite, srcs = await registre.entite(ctx, candidat, site=site, domaine=domaine(site))
     res0.sources += srcs
     # GLEIF : LEI et société mère.
@@ -245,6 +252,19 @@ async def entite_pour_candidat(ctx: ContexteEvaluation, candidat: Candidat,
     except SourceIndisponible as e:
         res0.sources.append(SourceUtilisee(nom="GLEIF", url=gleif.URL, erreur=e.raison))
     return entite
+
+
+def site_par_nom(res0: ResultatEtape, nom: str) -> str | None:
+    """Premier site trouvé dont le domaine principal contient le nom (« new.abb.com » pour ABB,
+    mais pas « abb.bonwaygroup.com »)."""
+    n = normaliser_nom(nom).replace(" ", "")
+    for s in res0.details.get("sites", []):
+        if s.get("erreur") or not s.get("domaine"):
+            continue
+        principal = domaine_enregistrable(s["domaine"]).split(".")[0].replace("-", "")
+        if len(n) >= 3 and n in principal:
+            return s["url"]
+    return None
 
 
 def entite_non_verifiable(ctx: ContexteEvaluation, res0: ResultatEtape) -> EntiteRetenue:

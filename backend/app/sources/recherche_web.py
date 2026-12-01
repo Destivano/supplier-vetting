@@ -35,14 +35,17 @@ def est_annuaire(url: str) -> bool:
 
 
 async def rechercher(http: ClientHTTP, requete: str, max_resultats: int = 5,
-                     contenu_brut: bool = False) -> tuple[list[dict], ReponseBrute]:
+                     contenu_brut: bool = False,
+                     domaines: list[str] | None = None) -> tuple[list[dict], ReponseBrute]:
     """Renvoie les résultats [{url, title, content, raw_content?}] et la réponse brute."""
     if not reglages.search_api_key:
         raise SourceIndisponible("recherche_web", "SEARCH_API_KEY manquante")
     corps = {"query": requete, "max_results": max_resultats, "search_depth": "basic",
              "include_raw_content": "text" if contenu_brut else False}
+    if domaines:
+        corps["include_domains"] = [d.split("/")[0] for d in domaines]
     rep = await http.obtenir(
-        "recherche_web", cle_requete(requete, max_resultats, contenu_brut), URL_TAVILY,
+        "recherche_web", cle_requete(requete, max_resultats, contenu_brut, *(domaines or [])), URL_TAVILY,
         methode="POST", corps=corps,
         entetes={"Authorization": f"Bearer {reglages.search_api_key}"}, accepter_404=False)
     resultats = rep.json_contenu().get("results", []) if rep.statut_http == 200 else []

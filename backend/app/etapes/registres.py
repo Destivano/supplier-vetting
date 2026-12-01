@@ -19,10 +19,16 @@ class RegistreFR:
     schema_id = "siren"
 
     async def candidats(self, ctx, nom: str, sites_faits: list[FaitsSite]):
-        resultats, rep = await rne.chercher_nom(ctx.http, nom)
-        sources = [rep.source_utilisee(f"registre FR (recherche « {nom} »)")]
-        cands = [rne.candidat(r, rep) for r in resultats if r.get("siren")]
-        connus = {c.numero for c in cands}
+        cands, sources, connus = [], [], set()
+        # « nom » puis « nom France » : pour un nom court (ABB), la filiale française peut
+        # être loin dans la première liste.
+        for q in (nom, f"{nom} France"):
+            resultats, rep = await rne.chercher_nom(ctx.http, q)
+            sources.append(rep.source_utilisee(f"registre FR (recherche « {q} »)"))
+            for r in resultats:
+                if r.get("siren") and r["siren"] not in connus:
+                    connus.add(r["siren"])
+                    cands.append(rne.candidat(r, rep))
         # Le nom légal lu sur un site (avec son code postal) est aussi cherché dans le registre.
         paires = {(e.nom_legal, e.code_postal) for s in sites_faits for e in s.entites[:3]
                   if e.nom_legal and e.code_postal}

@@ -210,6 +210,8 @@ class Candidat(BaseModel):
     source_cache_id: int | None = None
     recupere_le: datetime | None = None
     site: str | None = None  # site qui a permis le lien (niveaux A et B)
+    categorie: str = ""  # GE, ETI, PME… (registre français)
+    nb_etablissements: int | None = None
 
     @property
     def cle(self) -> str:

@@ -32,3 +32,6 @@ dist/
 .DS_Store
 Thumbs.db
 *.log
+
+# --- Cache local de l outil en ligne de commande ---
+outils/.cache_cpv.json

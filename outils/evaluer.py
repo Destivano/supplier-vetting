@@ -29,7 +29,7 @@ os.chdir(RACINE)  # pour lire .env
 from app.db import DepotMemoire  # noqa: E402
 from app.extraction.llm import ClientLLM  # noqa: E402
 from app.modeles import ActionAcheteur, DemandeEvaluation  # noqa: E402
-from app.services import construire_orchestrateur, preparer_donnees  # noqa: E402
+from app.services import construire_orchestrateur  # noqa: E402
 from app.sources.client_http import ClientHTTP  # noqa: E402
 
 
@@ -53,6 +53,23 @@ async def repondre_pause(depot, ev, resultats) -> bool:
     return True
 
 
+CACHE_CPV = RACINE / "outils" / ".cache_cpv.json"
+
+
+async def preparer_cpv(orch, depot, utile: bool) -> None:
+    """Vecteurs CPV gardés dans un fichier local (sinon 1 à 2 minutes de calcul à chaque lancement)."""
+    if not utile:
+        orch.cpv.erreur = "non chargée (pas de produit demandé)"
+        orch.cpv.pret.set()
+        return
+    if CACHE_CPV.exists():
+        await depot.cpv_inserer([tuple(x) for x in json.loads(CACHE_CPV.read_text(encoding="utf-8"))])
+    await orch.cpv.charger()
+    if not CACHE_CPV.exists() and depot.cpv:
+        CACHE_CPV.write_text(json.dumps([(c, l, [round(float(x), 5) for x in v]) for c, l, v in depot.cpv]),
+                             encoding="utf-8")
+
+
 async def evaluer(args) -> dict:
     depot = DepotMemoire()
     transport = None
@@ -62,7 +79,7 @@ async def evaluer(args) -> dict:
     http = ClientHTTP(depot, transport=transport)
     llm = ClientLLM(http, depot)
     orch, _ = construire_orchestrateur(depot, http, llm)
-    await preparer_donnees(orch, depot, http, cpv=bool(args.produit))
+    await preparer_cpv(orch, depot, bool(args.produit))
     demande = DemandeEvaluation(nom=args.nom, pays=args.pays, site=args.site, produit=args.produit,
                                 montant=args.montant)
     id_ = await depot.evaluation_creer(demande)

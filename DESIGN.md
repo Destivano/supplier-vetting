@@ -503,9 +503,21 @@ docker-compose.yml, .env.example, README.md
 | **Étape 0 : texte lu** | Page de mentions légales : texte principal (trafilatura). Page d'accueil : texte complet, car le SIREN est souvent dans le pied de page. Les liens écrits dans le code JavaScript de la page sont aussi cherchés ; à défaut, `/mentions-legales/` est essayé. |
 | **Projet de décision et NON VÉRIFIABLE** | Une identité NON VÉRIFIABLE compte comme une réserve : le projet est au mieux « Favorable avec réserves ». |
 | **Redémarrage de l'API** | Les évaluations en cours (hors pauses) sont relancées au démarrage ; les étapes déjà finies ne sont pas refaites. |
+| **Étape 0 : grands groupes** | Le registre français est cherché avec « nom » puis « nom France » (pour ABB, la filiale française n'était pas dans les 15 premiers résultats). À ressemblance égale, les candidats D sont triés par taille (GE, ETI, PME, puis nombre d'établissements). |
+| **Étape 0 : candidat choisi sans lien** | Si l'acheteur choisit un candidat sans site prouvé, le site retenu est le premier site trouvé dont le domaine principal contient le nom (ex. `new.abb.com`) ; la raison « sans preuve de lien » est affichée. |
+| **Étape 1** | BODACC en panne → INFORMATION INSUFFISANTE (les procédures ne sont pas vérifiées). Un « plan de redressement » compte comme une procédure en cours ; un jugement de clôture met fin à la procédure. |
+| **Étape 2 : comparaison** | Les personnes sont comparées aux personnes de la liste, les entreprises aux entreprises. Pour les personnes, le patronyme peut manquer d'un côté (« Igor Kakidzyanov » = « Igor Evgenevich Kakidzyanov »). Pendant la pause, le statut est INFORMATION INSUFFISANTE + À EXAMINER ; la réponse de l'acheteur donne le statut final. |
+| **Étape 3 : VIES** | Une erreur de service de VIES (ex. `MS_MAX_CONCURRENT_REQ`, renvoyée avec un code 200) est une panne, pas « non valide » : elle n'est jamais mise en cache et deux nouveaux essais sont faits. |
+| **Étapes 3, 4 et 5 : plusieurs indicateurs** | Chaque étape donne un seul résultat ; le statut est celui de l'indicateur le plus grave (NON SATISFAIT > CONTRADICTOIRE > INFORMATION INSUFFISANTE > DÉCLARÉ > VÉRIFIÉ). Les indicateurs sont tous affichés. |
+| **Étape 4 : type déclaré** | Le LLM recopie la phrase du site (ex. « distributeur indépendant ») ; une règle par mots-clés la classe en « fabricant » ou « distributeur ». Site « distributeur » + code 46 → VÉRIFIÉ. Produit : même groupe CPV = 3 premiers chiffres. |
+| **Étape 4 : embeddings** | Modèle local `paraphrase-multilingual-MiniLM-L12-v2` (fastembed, ONNX, 220 Mo) au lieu d'un e5 : plus léger. Les 9 454 libellés CPV (fichier officiel TED, versionné) sont calculés une fois au premier démarrage (1 à 2 minutes), puis gardés dans pgvector. |
+| **Étape 5** | ISO 9001 est affichée (DÉCLARÉ) sans changer le statut de l'étape. La tranche d'effectif est celle de l'INSEE. La règle « résultat négatif 2 ans » s'applique seulement sans montant, comme prévu. |
+| **Étape 6 : textes des articles** | Le texte des articles est fourni par le moteur de recherche (contenu brut Tavily) au lieu de retélécharger chaque page. Hors France, les 4 requêtes sont en anglais avec le pays. |
+| **Étape 6 : Safety Gate** | Pas d'API publique utilisable : Safety Gate est interrogé par le moteur de recherche, limité au domaine `ec.europa.eu`. |
+| **Libellés NAF** | Fichier officiel de l'INSEE (NAF rév. 2), versionné dans `app/donnees`. |
 
 ### À revoir plus tard
-- Distinguer « VIES indisponible » (panne) de « non valide ».
+- ~~Distinguer « VIES indisponible » (panne) de « non valide ».~~ Fait pendant le code (erreurs de service = panne).
 - Plusieurs sites avec le même SIREN ; site français sans mentions légales.
 - Changements récents au BODACC (dirigeant, adresse) ; cohérence du code NAF.
 - Recherche CPV : garder les 10 codes les plus proches et laisser le LLM choisir.
