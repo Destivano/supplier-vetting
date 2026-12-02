@@ -13,8 +13,8 @@
 //   cr = flèche qui traverse une brique ; lx = flèche qui traverse une étiquette ;
 //   ko = vérifications du lab en rouge.
 // Avec 1, le dessin actuel donne 17 traversées « lx » anciennes (étapes 0 et 1), acceptées.
-// Il a aussi 2 « ko » acceptés : CollecteCommune (le cache joue ce rôle) et « synthèse 1 sur 5 »
-// (une seule flèche depuis resultats_etapes, pas d'étape 7).
+// Il a aussi 2 « ko » acceptés : CollecteCommune (le cache joue ce rôle) et « synthèse 1 sur 4 »
+// (une seule flèche depuis resultats_etapes).
 
 window.__chk = async (file, from) => {
   const j = await fetch('/' + file + '?' + Date.now()).then(r => r.json());

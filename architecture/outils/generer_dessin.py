@@ -12,7 +12,6 @@ Conventions :
 - Dans les notes, « \\n » est un retour à la ligne.
 - Après une modification, vérifier dans le lab avec verifier_dessin.js (aucune flèche ne traverse une brique,
   aucune étiquette ne chevauche une autre étiquette ou une flèche).
-- Ne jamais ajouter d'étape 7 (logistique) : décision de l'utilisateur.
 """
 import json, sys
 

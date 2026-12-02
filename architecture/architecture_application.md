@@ -25,7 +25,7 @@ L'outil interactif [lab-architecture-supplier.html](lab-architecture-supplier.ht
 | Langage du backend | **Python 3.12** | python-stdnum, rapidfuzz et trafilatura sont en Python. |
 | API | **FastAPI** + **Pydantic v2** | Validation automatique des entrées et sorties en JSON. |
 | Appels externes | **httpx** (asynchrone) | Permet de lancer plusieurs appels en même temps. |
-| Parallélisme | **asyncio.gather** | Lance les étapes 3 à 7 en même temps, sans framework d'agents. |
+| Parallélisme | **asyncio.gather** | Lance les étapes 3 à 6 en même temps, sans framework d'agents. |
 | Base de données | **PostgreSQL 16** + **pgvector** | État, cache, preuves, résultats, actions ; recherche CPV. |
 | Validation des numéros | **python-stdnum** | Chiffres de contrôle : SIREN, NIP, Y-tunnus, USCC, VKN… |
 | Comparaison de noms | **rapidfuzz** | Criblage des listes de sanctions. |
@@ -51,8 +51,7 @@ Acheteur → Interface (React) → API (FastAPI) → Orchestrateur (machine d'é
    ├─ Collecte commune      : client HTTP+cache ⇄ site → extracteur de texte
    ├─ Lanceur parallèle (asyncio.gather)
    │     ├─ Étape 3 Fraude      ├─ Étape 4 Produits (+ recherche CPV)
-   │     ├─ Étape 5 Solidité    ├─ Étape 6 Événements négatifs
-   │     └─ Étape 7 Logistique
+   │     └─ Étape 5 Solidité    └─ Étape 6 Événements négatifs
    │     (chaque étape : client HTTP+cache → LLM → vérificateur → règles)
    └─ Synthèse (règle) → Projet de décision → Interface → l'acheteur valide / refuse / modifie
                                                         → table actions_acheteur
@@ -75,9 +74,9 @@ Acheteur → Interface (React) → API (FastAPI) → Orchestrateur (machine d'é
 | `ChoixAcheteur` | entité choisie, ou résultat de la revue des sanctions | Acheteur | Contrôle d'entrée |
 | `ListeSanctions` | source, date, entrées | Client HTTP | Comparateur |
 | `Correspondances` | liste de {nom sur la liste, score} | Comparateur | Règles de l'étape 2 |
-| `CollecteCommune` | pages du site (texte), réponses des registres, date | Collecte | Les 5 étapes parallèles |
+| `CollecteCommune` | pages du site (texte), réponses des registres, date | Collecte | Les 4 étapes parallèles |
 | `CandidatsCPV` | liste de {code, libellé, score} | Recherche CPV | LLM de l'étape 4 |
-| `Synthese` | 8 résultats, alertes, score indicatif | Synthèse | Projet de décision |
+| `Synthese` | 7 résultats, alertes, score indicatif | Synthèse | Projet de décision |
 | `ProjetDecision` | retenir / à examiner / ne pas retenir, raisons | Projet de décision | Interface |
 | `ActionAcheteur` | valider / refuser / modifier, étape, ancien et nouveau statut, commentaire | Acheteur | Table actions_acheteur |
 
@@ -148,9 +147,9 @@ Pour chaque étape, on donne la donnée qui entre, chaque petite opération avec
 - **Opérations :**
   1. **Client HTTP + cache** : il télécharge les pages du site (accueil, produits, à propos, certificats) **une seule fois**.
   2. **Extracteur de texte** : il nettoie chaque page.
-- **Sortie :** `CollecteCommune`. Les 5 étapes suivantes lisent toutes la même version des données.
+- **Sortie :** `CollecteCommune`. Les 4 étapes suivantes lisent toutes la même version des données.
 
-### Étapes 3 à 7 · En parallèle (`asyncio.gather`)
+### Étapes 3 à 6 · En parallèle (`asyncio.gather`)
 
 Chaque étape suit le même modèle :
 1. **Client HTTP + cache** pour les sources propres à l'étape.
@@ -166,10 +165,9 @@ Si une étape échoue (délai dépassé, erreur), son résultat devient INFORMAT
 | 4 · Produits | moteur de recherche ⚠️, outil « trouver un distributeur » ⚠️ ; **recherche CPV** (pgvector) | type de fournisseur, produits, code CPV choisi parmi les candidats | site seul : DÉCLARÉ ; liste du fabricant : VÉRIFIÉ ; code d'activité ↔ CPV : cohérent / incohérent / non concluant |
 | 5 · Solidité | recherche-entreprises (finances, FR), base de certificats ⚠️ | certificats annoncés (norme, numéro, organisme) | certificat dans la base : VÉRIFIÉ ; capacité « à l'évidence » insuffisante : NON SATISFAIT (seuil à fixer) |
 | 6 · Événements négatifs | BODACC, KRS section 6, moteur de recherche (presse) ⚠️ | l'article parle-t-il de la bonne entreprise ? événement, date, citation | procédure au registre : NON SATISFAIT ; article relié : À EXAMINER ; rien : INFORMATION INSUFFISANTE |
-| 7 · Logistique | pays (étape 0), EORI ⚠️ | délais et Incoterms annoncés | hors UE : alerte douane et marquage CE ; annonces : DÉCLARÉ seulement |
 
 ### Synthèse et décision
-- **Entrée :** les 8 `ResultatEtape`.
+- **Entrée :** les 7 `ResultatEtape`.
 - **Opérations :**
   1. **Synthèse** (règle) : elle produit le tableau des étapes, la liste des alertes et un score indicatif non contraignant.
   2. **Projet de décision** (règle) : retenir, à examiner ou ne pas retenir, avec les raisons. Aucun refus automatique.
@@ -226,7 +224,7 @@ L'état est enregistré dans `evaluations.etat` après chaque étape. Après une
 backend/
   app/main.py                 # FastAPI : endpoints
   app/orchestrateur.py        # machine d'états, pauses, reprise
-  app/etapes/                 # e0_identification.py … e7_logistique.py, controle.py, collecte.py, synthese.py
+  app/etapes/                 # e0_identification.py … e6_evenements.py, controle.py, collecte.py, synthese.py
   app/outils/                 # http_cache.py, texte.py, normalisation.py, sanctions.py, cpv.py
   app/ia/                     # extracteur.py (appel au LLM), schemas.py (JSON imposés), verif_citation.py
   app/regles/                 # une fonction par R-code, sans appel réseau
