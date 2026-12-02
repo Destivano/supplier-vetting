@@ -62,6 +62,7 @@ class Depot:
     async def cpv_compter(self) -> int: ...
     async def cpv_inserer(self, lignes: list[tuple[str, str, list[float]]]) -> None: ...
     async def cpv_plus_proche(self, vecteur: list[float]) -> tuple[str, str, float] | None: ...
+    async def cpv_plus_proches(self, vecteur: list[float], n: int = 10) -> list[tuple[str, str, float]]: ...
     async def embedding_lire(self, texte: str) -> list[float] | None: ...
     async def embedding_ecrire(self, texte: str, vecteur: list[float]) -> None: ...
 
@@ -162,14 +163,15 @@ class DepotMemoire(Depot):
         for code, libelle, vec in lignes:
             self.cpv.append((code, libelle, np.asarray(vec, dtype=float)))
 
-    async def cpv_plus_proche(self, vecteur):
-        if not self.cpv:
-            return None
+    async def cpv_plus_proches(self, vecteur, n=10):
         v = np.asarray(vecteur, dtype=float)
         v = v / (np.linalg.norm(v) or 1)
-        meilleur = max(self.cpv, key=lambda c: float(c[2] @ v / (np.linalg.norm(c[2]) or 1)))
-        sim = float(meilleur[2] @ v / (np.linalg.norm(meilleur[2]) or 1))
-        return meilleur[0], meilleur[1], sim
+        sims = [(code, lib, float(vec @ v / (np.linalg.norm(vec) or 1))) for code, lib, vec in self.cpv]
+        return sorted(sims, key=lambda x: -x[2])[:n]
+
+    async def cpv_plus_proche(self, vecteur):
+        proches = await self.cpv_plus_proches(vecteur, 1)
+        return proches[0] if proches else None
 
     async def embedding_lire(self, texte):
         return self.embeddings.get(texte)
@@ -339,12 +341,16 @@ class DepotPostgres(Depot):
                ON CONFLICT (code) DO UPDATE SET libelle=EXCLUDED.libelle, embedding=EXCLUDED.embedding""",
             [(c, l, np.asarray(v, dtype=np.float32)) for c, l, v in lignes])
 
-    async def cpv_plus_proche(self, vecteur):
-        row = await self.pool.fetchrow(
+    async def cpv_plus_proches(self, vecteur, n=10):
+        rows = await self.pool.fetch(
             "SELECT code, libelle, 1 - (embedding <=> $1) AS sim FROM cpv "
-            "WHERE embedding IS NOT NULL ORDER BY embedding <=> $1 LIMIT 1",
-            np.asarray(vecteur, dtype=np.float32))
-        return (row["code"], row["libelle"], float(row["sim"])) if row else None
+            "WHERE embedding IS NOT NULL ORDER BY embedding <=> $1 LIMIT $2",
+            np.asarray(vecteur, dtype=np.float32), n)
+        return [(r["code"], r["libelle"], float(r["sim"])) for r in rows]
+
+    async def cpv_plus_proche(self, vecteur):
+        proches = await self.cpv_plus_proches(vecteur, 1)
+        return proches[0] if proches else None
 
     async def embedding_lire(self, texte):
         row = await self.pool.fetchrow("SELECT embedding FROM embeddings_textes WHERE texte=$1", texte)

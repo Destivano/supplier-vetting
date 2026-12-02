@@ -338,9 +338,12 @@ N("cpv4", "cpv_search", "Recherche CPV (embeddings + pgvector)", "e4", 5000, 680
   "Donne un code CPV :\n"
   "- à chaque famille de produits vérifiée du site ;\n"
   "- au produit recherché par l'acheteur (s'il l'a donné).\n"
-  "Elle prend le code le plus proche par le sens (« variateur de vitesse » ≈ « convertisseur de fréquence »).\n"
+  "1. Elle garde les 10 codes les plus proches par le sens (pgvector).\n"
+  "2. Un seul appel LLM groupé (produit + familles) choisit UN code dans la liste de chaque texte, ou aucun.\n"
+  "3. La règle vérifie que le code choisi est dans la liste ; sinon INFORMATION INSUFFISANTE.\n"
+  "Erreur corrigée : le plus proche de « variateur de vitesse » était « Limiteurs de vitesse ».\n"
   "Les libellés CPV (environ 9 500) sont transformés en vecteurs une seule fois et rangés dans pgvector. Par évaluation, un seul appel groupé calcule les vecteurs des familles et du produit (gardés par texte : pas de nouveau calcul pour le même texte).\n"
-  "À revoir plus tard : garder les 10 codes les plus proches et laisser le LLM choisir.")
+  "À revoir plus tard : le bon code peut manquer dans les 10 plus proches (modèle d'embeddings plus grand).")
 N("rg4", "regles", "Moteur de règles · étape 4 (sans LLM)", "e4", 4490, 1040, notes=
   "Type (toujours) : compare le type déclaré sur le site au code NAF du registre.\n"
   "- site « fabricant » + NAF fabrication (section C) → VÉRIFIÉ\n"
@@ -349,6 +352,7 @@ N("rg4", "regles", "Moteur de règles · étape 4 (sans LLM)", "e4", 4490, 1040,
   "- rien sur le site, NAF fabrication → VÉRIFIÉ (le registre suffit)\n"
   "- ni site ni registre → INFORMATION INSUFFISANTE\n\n"
   "Produit (seulement si l'acheteur l'a donné) : compare les codes CPV.\n"
+  "- code choisi par le LLM absent des 10 plus proches, aucun code, LLM ou recherche CPV indisponible → INFORMATION INSUFFISANTE\n"
   "- même code ou même famille (mêmes premiers chiffres) → produit trouvé, au mieux DÉCLARÉ (seul le site le dit)\n"
   "- aucune famille correspondante → INFORMATION INSUFFISANTE « produit non trouvé sur le site »\n\n"
   "- étape 0 NON VÉRIFIABLE → au mieux DÉCLARÉ\n"

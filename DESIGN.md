@@ -241,7 +241,7 @@ Pour chaque étape : les sources, ce que le LLM extrait, et les règles. Les cas
   - site seul → DÉCLARÉ ;
   - NAF seul → VÉRIFIÉ ;
   - rien → INFORMATION INSUFFISANTE.
-- **Produit** (seulement si l'acheteur l'a donné) : la recherche CPV (embeddings + pgvector) donne un code CPV au produit recherché et à chaque famille du site. La règle compare les codes : même code ou même préfixe → produit trouvé, au mieux DÉCLARÉ ; sinon INFORMATION INSUFFISANTE « non trouvé sur le site ».
+- **Produit** (seulement si l'acheteur l'a donné) : la recherche CPV (embeddings + pgvector) garde les **10 codes CPV les plus proches** du produit recherché et de chaque famille du site. Puis **un seul appel LLM groupé** choisit UN code dans la liste de chaque texte (ou aucun). La règle vérifie que le code choisi est bien dans la liste ; sinon (code hors liste, aucun code, LLM ou recherche CPV indisponible) → INFORMATION INSUFFISANTE. Ensuite, la règle compare les codes : même code ou même groupe (3 premiers chiffres) → produit trouvé, **au mieux DÉCLARÉ** (c'est le site qui l'affirme) ; sinon INFORMATION INSUFFISANTE « non trouvé sur le site ».
 
 ### Étape 5 · Solidité (sans nouvel appel LLM)
 - **Sources** :
@@ -521,13 +521,14 @@ docker-compose.yml, .env.example, README.md
 | **Assistant de correction** | Il lit les résultats de recherche en cache et les candidats du registre de l'étape 0 (sources numérotées). Sa proposition est gardée seulement si la citation existe mot pour mot dans la source citée et contient le nom ou le site proposé. Il ne crée rien : l'acheteur lance la demande corrigée (action `correction` dans `actions_acheteur` de l'ancienne évaluation). |
 | **LLM : 429** | Avant un nouvel essai, on attend le temps indiqué par le fournisseur (`retry-after`, ou `x-ratelimit-reset-tokens` chez Groq), au moins 8 s. |
 | **Command Code (02/12/2026)** | API compatible OpenAI (`/provider/v1/chat/completions`), id `deepseek/deepseek-v4.1-flash` vérifié dans la liste publique `/provider/v1/models`. Le modèle renvoie son raisonnement dans un champ à part (`reasoning_content`) : seul `content` est lu (les balises `<think>` et ```` ```json ```` sont aussi retirées). L'option `reasoning_effort` n'est envoyée qu'à Groq. Même logique pour les deux fournisseurs : JSON validé par Pydantic, un seul nouvel essai, attente sur 429, cache, `traces_llm`. Coût réel calculé avec les prix publics de Command Code hors heures de pointe : 0,15 $ (entrée), 0,60 $ (sortie), 0,003 $ (entrée lue en cache) par million de jetons ; les prix doublent de 01 h à 04 h et de 06 h à 10 h UTC en semaine (non pris en compte). Débit : 5 requêtes par seconde au plus. |
+| **Étape 4 : choix du code CPV (02/12/2026)** | Erreur observée : le code le plus proche de « variateur de vitesse » était « Limiteurs de vitesse ». Correction : les 10 codes les plus proches (pgvector), puis un seul appel LLM groupé (produit + familles du site) choisit un code par texte ; la règle `choix_cpv` garde ce code seulement s'il est dans la liste. Le choix n'est pas une citation : il n'est pas un fait, seulement une étape de la recherche ; le code gardé pour chaque texte (ou « aucun ») est affiché dans les indicateurs. Pour « variateur de vitesse », DeepSeek répond « aucun » (aucun des 10 libellés ne convient) → INFORMATION INSUFFISANTE au lieu d'un faux code. |
 | **Libellés NAF** | Fichier officiel de l'INSEE (NAF rév. 2), versionné dans `app/donnees`. |
 
 ### À revoir plus tard
 - ~~Distinguer « VIES indisponible » (panne) de « non valide ».~~ Fait pendant le code (erreurs de service = panne).
 - Plusieurs sites avec le même SIREN ; site français sans mentions légales.
 - Changements récents au BODACC (dirigeant, adresse) ; cohérence du code NAF.
-- Recherche CPV : garder les 10 codes les plus proches et laisser le LLM choisir.
+- Recherche CPV : le bon code peut manquer dans les 10 plus proches (pour « variateur de vitesse », ni « Convertisseurs » ni « Convertisseur de fréquence » n'y sont) : modèle d'embeddings plus grand, ou libellés anglais.
 - Distributeur agréé par la marque, intermédiaires.
 - Ancienneté des événements négatifs (plus de 5 ans) ; Judilibre ; homonymes dans les rappels.
 - « Je ne sais pas » à l'étape 2 : renvoi au responsable conformité.

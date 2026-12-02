@@ -6,8 +6,12 @@ Type (toujours) : type déclaré sur le site comparé au code d'activité du reg
 - site seul → DÉCLARÉ ;
 - code d'activité seul → VÉRIFIÉ (le registre suffit) ;
 - rien → INFORMATION INSUFFISANTE.
-Produit (si l'acheteur l'a donné) : codes CPV. Même code ou même groupe (3 premiers chiffres)
-→ produit trouvé, au mieux DÉCLARÉ ; sinon INFORMATION INSUFFISANTE « non trouvé sur le site ».
+Produit (si l'acheteur l'a donné) : codes CPV. Pour chaque texte (produit recherché, familles du
+site), le LLM choisit un code parmi les 10 plus proches ; `choix_cpv` garde ce code seulement s'il
+est dans la liste. Produit sans code (recherche CPV ou LLM indisponible, aucun code ne convient,
+code hors liste) → INFORMATION INSUFFISANTE. Même code ou même groupe (3 premiers chiffres) qu'une
+famille du site → produit trouvé, au mieux DÉCLARÉ (seul le site l'affirme) ; sinon INFORMATION
+INSUFFISANTE « non trouvé sur le site ».
 """
 
 from __future__ import annotations
@@ -92,11 +96,30 @@ def meme_famille_cpv(a: str, b: str) -> bool:
     return ca == cb or ca[:CHIFFRES_PREFIXE_CPV] == cb[:CHIFFRES_PREFIXE_CPV]
 
 
+def _chiffres_cpv(code: str) -> str:
+    return re.sub(r"\D", "", code or "")[:8]
+
+
+def choix_cpv(code_choisi: str | None,
+              candidats: list[tuple[str, str, float]]) -> tuple[tuple[str, str] | None, str | None]:
+    """Garde le code choisi par le LLM seulement s'il est dans la liste des codes les plus proches.
+    Renvoie ((code, libellé), None) si accepté, sinon (None, raison)."""
+    if not code_choisi:
+        return None, f"aucun des {len(candidats)} codes CPV les plus proches ne décrit ce produit"
+    cible = _chiffres_cpv(code_choisi)
+    for code, libelle, _ in candidats:
+        if len(cible) == 8 and _chiffres_cpv(code) == cible:
+            return (code, libelle), None
+    return None, f"code CPV {code_choisi} rejeté : absent de la liste des {len(candidats)} codes les plus proches"
+
+
 def regle_produit(code_produit: tuple[str, str] | None,
-                  familles: list[tuple[str, str, str]]) -> ConclusionType:
-    """code_produit : (code, libellé) ; familles : [(famille du site, code, libellé)]."""
+                  familles: list[tuple[str, str, str]], absence: str | None = None) -> ConclusionType:
+    """code_produit : (code, libellé) ; familles : [(famille du site, code, libellé)] ;
+    absence : pourquoi le produit recherché n'a pas de code."""
     if code_produit is None:
-        return ConclusionType(Statut.INFO_INSUFFISANTE, "R4.8", "recherche CPV indisponible")
+        return ConclusionType(Statut.INFO_INSUFFISANTE, "R4.8",
+                              f"produit recherché sans code CPV : {absence or 'recherche CPV indisponible'}")
     code, libelle = code_produit
     for famille, c, l in familles:
         if meme_famille_cpv(code, c):

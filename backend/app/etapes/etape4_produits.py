@@ -13,7 +13,8 @@ from ..extraction.texte import MOTS_LIENS_PRODUITS, choisir_liens, liens, url_ac
 from ..modeles import FaitVerifie, ResultatEtape, SourceUtilisee, Statut
 from ..referentiels import libelle_naf
 from ..regles import combiner
-from ..regles.etape4 import categorie_type, regle_produit, regle_type
+from ..extraction.cpv import LLMIndisponible, choisir_codes
+from ..regles.etape4 import categorie_type, choix_cpv, regle_produit, regle_type
 from ..sources import site as site_web
 from . import extraire_et_verifier
 
@@ -81,19 +82,35 @@ async def etape4(ctx: ContexteEvaluation) -> ResultatEtape:
 
     regle = t.regle
     if ctx.demande.produit:
-        codes = {}
-        if ctx.cpv is not None:
-            codes = await ctx.cpv.codes([ctx.demande.produit] + familles)
-        cp = codes.get(ctx.demande.produit.strip())
-        p = regle_produit((cp[0], cp[1]) if cp else None,
-                          [(f, codes[f][0], codes[f][1]) for f in familles if f in codes])
+        produit = ctx.demande.produit.strip()
+        candidats = await ctx.cpv.candidats([produit] + familles) if ctx.cpv is not None else {}
+        codes: dict[str, tuple[str, str]] = {}  # texte → code accepté par la règle
+        absence = None
+        if produit not in candidats:
+            absence = "recherche CPV indisponible"
+        else:
+            try:
+                choix = await choisir_codes(ctx.llm, candidats, evaluation_id=ctx.evaluation_id)
+            except LLMIndisponible as err:
+                choix = None
+                absence = f"choix du code CPV impossible (LLM : {err})"
+            if choix is not None:
+                for texte, liste in candidats.items():
+                    code, raison = choix_cpv(choix.get(texte), liste)
+                    if code:
+                        codes[texte] = code
+                    elif texte == produit:
+                        absence = raison
+                indicateurs.append({"nom": "Codes CPV (choisis parmi les 10 plus proches)", "valeur": " ; ".join(
+                    f"{t} → {codes[t][0]} {codes[t][1]}" if t in codes else f"{t} → aucun" for t in candidats)})
+        p = regle_produit(codes.get(produit), [(f, *codes[f.strip()]) for f in familles if f.strip() in codes], absence)
         statuts.append(p.statut)
         raisons.append(p.raison)
         indicateurs.append({"nom": f"Produit recherché : {ctx.demande.produit}", "valeur": p.raison,
                             "statut": p.statut.value, "regle": p.regle})
         if p.statut == Statut.INFO_INSUFFISANTE:
             manque.append(p.raison)
-        if cp:
+        if produit in candidats:
             sources.append(SourceUtilisee(nom="Nomenclature CPV 2008 (TED)", url="https://ted.europa.eu/documents/d/ted/cpv_2008_xls"))
     statut = combiner(statuts)
     if statut != t.statut:
