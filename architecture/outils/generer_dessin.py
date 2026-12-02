@@ -110,6 +110,7 @@ N("rg0", "regles", "Moteur de règles · étape 0", "e0", 700, 1210, notes=
   "- un seul candidat de niveau A/B → IDENTIFIÉ\n"
   "- plusieurs candidats possibles (ex. Rexel) → AMBIGU\n"
   "- une trace mais aucune preuve officielle (registre étranger non accessible, SIREN au chiffre de contrôle faux) → NON VÉRIFIABLE\n"
+  "- le registre refuse le nom, trop court (3 lettres minimum par mot, ex. « ST ») → INTROUVABLE (R0.5), même avec une trace web : corriger la demande avec le nom légal complet\n"
   "- aucun candidat dans aucune source (réponse « 0 résultat ») → INTROUVABLE\n\n"
   "Le ResultatEtape contient : statut, code de la règle (R0.x), faits utilisés, ce qui manque, sources et dates. "
   "C'est lui qui explique le statut à l'acheteur : pas besoin d'un LLM pour l'expliquer.")
@@ -117,7 +118,7 @@ N("rg0", "regles", "Moteur de règles · étape 0", "e0", 700, 1210, notes=
 N("c0_ok", "note", "IDENTIFIÉ → l'orchestrateur lance l'étape 1", "e0", 60, 1345, 220, 80)
 N("c0_amb", "note", "AMBIGU (ex. Rexel) → PAUSE : l'acheteur choisit parmi les candidats", "e0", 300, 1345, 220, 80)
 N("c0_nv", "note", "NON VÉRIFIABLE → on continue, plafond DÉCLARÉ pour toute la suite", "e0", 540, 1345, 220, 80)
-N("c0_int", "note", "INTROUVABLE → ARRÊT, la raison est affichée", "e0", 780, 1345, 210, 80)
+N("c0_int", "note", "INTROUVABLE (ou nom trop court) → ARRÊT, raison affichée", "e0", 780, 1345, 210, 80)
 N("c0_panne", "note", "Panne (429/503/délai) → nouveaux essais, puis cache daté ou « registre indisponible ». 404 = 0 résultat, pas une panne.", "e0", 60, 1440, 460, 80)
 N("c0_401", "note", "401 (clé d'API refusée) → alerte à l'administrateur : toutes les évaluations sont touchées.", "e0", 540, 1440, 450, 80)
 

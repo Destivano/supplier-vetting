@@ -236,6 +236,10 @@ def niveau_candidat(candidat: Candidat, sites: list[FaitsSite], tiers: set[str],
     return None, [], None
 
 
+RAISON_NOM_TROP_COURT = ("nom trop court pour le registre (3 lettres minimum par mot) : corrigez la demande "
+                         "avec le nom légal complet, par exemple STMicroelectronics au lieu de ST")
+
+
 @dataclass
 class ConclusionEtape0:
     statut: Statut
@@ -246,11 +250,13 @@ class ConclusionEtape0:
 
 
 def statut_etape0(candidats: list[Candidat], registre_accessible: bool, traces: list[str],
-                  numeros_invalides: list[str]) -> ConclusionEtape0:
+                  numeros_invalides: list[str], nom_trop_court: bool = False) -> ConclusionEtape0:
     """Règles de l'étape 0.
 
     - un seul candidat de niveau A ou B → IDENTIFIÉ ;
     - plusieurs candidats possibles → AMBIGU (l'acheteur choisit) ;
+    - R0.5 : le registre a refusé le nom (trop court) et aucun candidat → INTROUVABLE, même avec
+      une trace web (l'acheteur corrige la demande avec le nom légal complet) ;
     - une trace mais aucune preuve officielle → NON VÉRIFIABLE (plafond DÉCLARÉ) ;
     - aucun candidat nulle part → INTROUVABLE.
     """
@@ -273,6 +279,9 @@ def statut_etape0(candidats: list[Candidat], registre_accessible: bool, traces: 
             raisons + [f"{len(candidats)} candidat(s) au nom proche dans le registre, sans lien prouvé "
                        "avec un site : l'acheteur choisit"],
             ["aucun site ne confirme l'identifiant officiel"])
+    if nom_trop_court:
+        return ConclusionEtape0(Statut.INTROUVABLE, "R0.5", raisons + [RAISON_NOM_TROP_COURT],
+                                ["nom légal complet du fournisseur"])
     if traces:
         manque = (["registre officiel du pays non accessible"] if not registre_accessible
                   else ["aucune entrée du registre ne correspond"])

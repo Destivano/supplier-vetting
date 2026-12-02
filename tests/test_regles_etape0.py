@@ -112,3 +112,20 @@ def test_site_tiers_avec_son_propre_siren_ignore():
     site = FaitsSite(url="https://www.welcometothejungle.com/",
                      identifiants=[Identifiant("siren", "802162628", True)])
     assert niveau_candidat(jungle, [site], set(), "Rexel")[0] is None
+
+
+def test_statut_nom_trop_court_introuvable_meme_avec_une_trace():
+    """R0.5 : cas réel « st » (FR) — le registre refuse le nom ; un site sans rapport
+    (abbreviationfinder.org) ne doit pas donner NON VÉRIFIABLE."""
+    from app.regles.etape0 import RAISON_NOM_TROP_COURT
+    r = statut_etape0([], True, ["site https://www.abbreviationfinder.org/"], [], nom_trop_court=True)
+    assert (r.statut, r.regle) == (Statut.INTROUVABLE, "R0.5")
+    assert RAISON_NOM_TROP_COURT in r.raisons
+    assert RAISON_NOM_TROP_COURT.startswith("nom trop court pour le registre (3 lettres minimum par mot) : "
+                                            "corrigez la demande avec le nom légal complet")
+    assert "registre officiel du pays non accessible" not in r.manque
+
+
+def test_statut_pays_sans_registre_avec_trace_reste_non_verifiable():
+    r = statut_etape0([], False, ["site https://mooredcs.com"], [], nom_trop_court=False)
+    assert (r.statut, r.regle) == (Statut.NON_VERIFIABLE, "R0.3")

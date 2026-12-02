@@ -39,10 +39,6 @@ MOTS_UTILES = ["siren", "siret", "rcs", "r.c.s", "tva", "vat", "krs", "nip", "re
 MOTIF_IDENTIFIANT = re.compile(
     r"siren|siret|r\.?c\.?s|tva|vat|krs|nip|regon|y-tunnus|business id|\d{3}\s?\d{3}\s?\d{3}", re.I)
 MAX_D = 8
-MESSAGE_NOM_TROP_COURT = ("nom trop court pour le registre (3 lettres minimum par mot) : tapez le nom légal "
-                          "complet, par exemple STMicroelectronics au lieu de ST")
-
-
 def nom_trop_court(e: SourceIndisponible) -> bool:
     """Le registre français refuse le nom (HTTP 400 « 3 caractères minimum ») : ce n'est pas une panne."""
     return e.statut_http == 400 and "3 caractères minimum" in (e.corps or "")
@@ -164,6 +160,7 @@ async def etape0(ctx: ContexteEvaluation) -> ResultatEtape:
     candidats: list[Candidat] = []
     tiers_registre: set[str] = set()
     registre_accessible = code_registre is not None
+    nom_court = False
     if code_registre:
         registre = REGISTRES[code_registre]
         try:
@@ -172,11 +169,13 @@ async def etape0(ctx: ContexteEvaluation) -> ResultatEtape:
             sources += srcs
             manque += notes
         except SourceIndisponible as e:
-            registre_accessible = False
-            sources.append(SourceUtilisee(nom=registre.nom, url="", erreur=e.raison))
-            if nom_trop_court(e):
-                manque.append(MESSAGE_NOM_TROP_COURT)
+            if nom_trop_court(e):  # le registre répond, mais refuse le nom : ce n'est pas une panne
+                nom_court = True
+                sources.append(SourceUtilisee(nom=registre.nom, url="", statut_http=400,
+                                              erreur="nom refusé : 3 lettres minimum par mot"))
             else:
+                sources.append(SourceUtilisee(nom=registre.nom, url="", erreur=e.raison))
+                registre_accessible = False
                 manque.append(f"{registre.nom} indisponible ({e.raison})")
     else:
         manque.append(f"pas de registre officiel accessible pour le pays « {NOMS_PAYS.get(d.pays, d.pays)} »")
@@ -215,7 +214,7 @@ async def etape0(ctx: ContexteEvaluation) -> ResultatEtape:
     traces = [f"site {s['url']}" for s in resumes_sites if s["nom_present"] or s["identifiants"]]
     traces += [f"GLEIF {g['nom']} (LEI {g['lei']})" for g in gleif_proches]
 
-    concl = statut_etape0(gardes, registre_accessible, traces, numeros_invalides)
+    concl = statut_etape0(gardes, registre_accessible, traces, numeros_invalides, nom_trop_court=nom_court)
 
     details = {
         "registre": REGISTRES[code_registre].nom if code_registre else None,

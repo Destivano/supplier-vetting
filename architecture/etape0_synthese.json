@@ -274,7 +274,7 @@
       "y": 1510,
       "w": 176,
       "h": 62,
-      "notes": "Règles :\n- un seul candidat de niveau A/B → IDENTIFIÉ\n- plusieurs candidats possibles (ex. Rexel) → AMBIGU\n- une trace mais aucune preuve officielle (registre étranger non accessible, SIREN au chiffre de contrôle faux) → NON VÉRIFIABLE\n- aucun candidat dans aucune source (réponse « 0 résultat ») → INTROUVABLE\n\nLe ResultatEtape contient : statut, code de la règle (R0.x), faits utilisés, ce qui manque, sources et dates. C'est lui qui explique le statut à l'acheteur : pas besoin d'un LLM pour l'expliquer.",
+      "notes": "Règles :\n- un seul candidat de niveau A/B → IDENTIFIÉ\n- plusieurs candidats possibles (ex. Rexel) → AMBIGU\n- une trace mais aucune preuve officielle (registre étranger non accessible, SIREN au chiffre de contrôle faux) → NON VÉRIFIABLE\n- le registre refuse le nom, trop court (3 lettres minimum par mot, ex. « ST ») → INTROUVABLE (R0.5), même avec une trace web : corriger la demande avec le nom légal complet\n- aucun candidat dans aucune source (réponse « 0 résultat ») → INTROUVABLE\n\nLe ResultatEtape contient : statut, code de la règle (R0.x), faits utilisés, ce qui manque, sources et dates. C'est lui qui explique le statut à l'acheteur : pas besoin d'un LLM pour l'expliquer.",
       "groupId": ""
     },
     {
@@ -316,7 +316,7 @@
     {
       "id": "c0_int",
       "type": "note",
-      "label": "INTROUVABLE → ARRÊT, la raison est affichée",
+      "label": "INTROUVABLE (ou nom trop court) → ARRÊT, raison affichée",
       "phase": "e0",
       "x": 780,
       "y": 1645,

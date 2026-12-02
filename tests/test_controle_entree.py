@@ -41,3 +41,10 @@ def test_controle_entree(resultats, choix, decision, type_pause, plafond):
     assert d.type_pause == type_pause
     assert d.plafond == plafond
     assert d.raison
+
+
+def test_nom_trop_court_arret_avec_la_raison_a_suivre():
+    r0 = ResultatEtape(etape=0, statut=Statut.INTROUVABLE, regle="R0.5",
+                       raisons=["nom trop court pour le registre (3 lettres minimum par mot) : corrigez la demande"])
+    d = controle_entree({0: r0})
+    assert d.decision == "ARRET" and d.raison.startswith("nom trop court pour le registre")

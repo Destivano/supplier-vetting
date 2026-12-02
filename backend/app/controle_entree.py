@@ -16,6 +16,8 @@ def controle_entree(resultats: dict[int, ResultatEtape], choix: dict | None = No
     r0 = resultats.get(0)
     if r0 is not None:
         if r0.statut == Statut.INTROUVABLE:
+            if r0.regle == "R0.5" and r0.raisons:  # nom refusé par le registre : dire quoi faire
+                return DecisionControle(decision="ARRET", raison=r0.raisons[-1])
             return DecisionControle(decision="ARRET", raison="entreprise introuvable (étape 0)")
         if r0.statut == Statut.AMBIGU:
             c = choix.get("identification")
