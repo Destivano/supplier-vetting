@@ -19,3 +19,4 @@ Une ligne par commit (date, phase, contenu).
 | 02/12/2026 | B1 | Fins de ligne : .gitattributes (LF partout), fichiers renormalisés (aucun changement de contenu) |
 | 02/12/2026 | B2 | Étape 6 : nouveau cas « rattaché au groupe » (société mère GLEIF ou nom sans « France ») → alerte À EXAMINER, jamais NON SATISFAIT ; filtre avant LLM élargi au nom du groupe ; dessin mis à jour |
 | 02/12/2026 | B3a | tests/test_api.py : routes FastAPI (créer, lire, examen obligatoire avant Valider, statut inchangé, Arrêté, Modifier, pauses AMBIGU, demande corrigée) |
+| 02/12/2026 | B3b | tests/test_base_postgres.py (marqueur postgres, base supplier_test) : schéma appliqué deux fois, actions_acheteur ajout seulement, sources_cache, cpv_plus_proche ; port 127.0.0.1:5433 |
