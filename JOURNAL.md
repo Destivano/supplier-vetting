@@ -25,3 +25,4 @@ Une ligne par commit (date, phase, contenu).
 | 02/12/2026 | B5 | Tout relancé avec DeepSeek : 6 fournisseurs de démo (choix de l'acheteur pour les AMBIGU), comparaison « un seul appel » sur 6 fournisseurs ; corrigés : code postal étranger envoyé au registre FR (ABB), délai LLM 120 s (choix CPV coupé) ; RAPPORT.md avant/après |
 | 02/12/2026 | Nettoyage | Plus aucune mention de l'étape 7 : ancien document d'architecture, outil du lab (modèle de référence et vérifications : étapes 3 à 6), commentaires du générateur et du vérificateur du dessin |
 | 02/12/2026 | Livrables | NOTE.md : note de synthèse (périmètre, critères, architecture, compromis, résultats, limites) ; README : lien vers la note, durée et coût avec DeepSeek |
+| 02/12/2026 | Interface | Synthèse : les cartes des étapes ne se chevauchent plus (2 colonnes au plus, tableaux contenus dans leur carte, retour à la ligne des valeurs longues) |

@@ -70,8 +70,9 @@ textarea { width: 100%; min-height: 54px; margin: 8px 0; box-sizing: border-box;
 .b-res { background: #fff8e1; border-color: #e8cf73; }
 .b-app { background: #fdeee0; border-color: #f0c08f; }
 .b-arr { background: #fbe4e4; border-color: #eaa9a9; }
-.grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; }
-.grille .carte { margin: 0; }
+.grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 12px; align-items: start; }
+.grille .carte { margin: 0; min-width: 0; overflow-x: auto; }
+.tableau.indicateurs td, .tableau.indicateurs th { overflow-wrap: anywhere; vertical-align: top; }
 .point { background: #fffbea; border: 1px solid #f0e2a8; border-radius: 6px; padding: 7px 9px; margin: 6px 0; font-size: 0.9rem; }
 .point.examine { background: #f4f8f4; border-color: #cfe3d3; }
 .point button { margin-top: 6px; padding: 4px 10px; font-size: 0.85rem; }
