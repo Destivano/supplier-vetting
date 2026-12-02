@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api.js";
-import { ListeFaits, ListeSources, Raisons, Statut, TitreEtape, dateFr } from "./Resultat.jsx";
+import { ListeFaits, ListeSources, Preuves, Raisons, Statut, TitreEtape, dateFr } from "./Resultat.jsx";
 
 // Bandeau : projet de décision + nombre de points à examiner.
 export function Bandeau({ ev }) {
@@ -30,6 +30,7 @@ function PointExamen({ ev, point, onFait }) {
     return (
       <div className="point examine">
         <span className="statut s-a-examiner">{point.type}</span> {point.message}
+        <div className="source-point">Source : <Preuves preuves={point.preuves} /></div>
         <div className="petit">✓ Examiné par {action.acheteur_id} le {dateFr(action.cree_le)}
           {action.commentaire && <> — « {action.commentaire} »</>}</div>
       </div>
@@ -43,6 +44,7 @@ function PointExamen({ ev, point, onFait }) {
     <div className="point">
       <span className="statut s-a-examiner">{point.type}</span> {point.message}
       {point.regle && <span className="petit"> (règle {point.regle})</span>}
+      <div className="source-point">Source : <Preuves preuves={point.preuves} /></div>
       {ev.projet && (ouvert ? (
         <div>
           <textarea placeholder="Commentaire (facultatif)" value={commentaire} onChange={(e) => setCommentaire(e.target.value)} />
@@ -59,7 +61,7 @@ function Tableau({ lignes }) {
   if (!lignes || lignes.length === 0) return null;
   return (
     <table className="tableau indicateurs">
-      <thead><tr><th>Indicateur</th><th>Valeur</th><th>Statut</th><th>Règle</th></tr></thead>
+      <thead><tr><th>Indicateur</th><th>Valeur</th><th>Statut</th><th>Règle</th><th>Source</th></tr></thead>
       <tbody>
         {lignes.map((l, i) => (
           <tr key={i}>
@@ -67,6 +69,7 @@ function Tableau({ lignes }) {
             <td>{l.valeur}{l.source && <div className="petit">{l.source}</div>}</td>
             <td>{l.statut && <Statut statut={l.statut} alertes={l.alerte ? [1] : []} />}</td>
             <td className="petit">{l.regle}</td>
+            <td className="col-source"><Preuves preuves={l.preuves} /></td>
           </tr>
         ))}
       </tbody>
@@ -76,6 +79,15 @@ function Tableau({ lignes }) {
 
 function DetailsEtape({ r }) {
   const d = r.details || {};
+  if (r.etape === 0 && d.entite && d.indicateurs) {
+    return (
+      <>
+        <Tableau lignes={d.indicateurs} />
+        {d.nb_faits_extraits > 0 && <p className="petit">{d.nb_faits_extraits} faits extraits par le LLM,
+          {" "}{d.nb_citations_rejetees} rejetés par le vérificateur de citation</p>}
+      </>
+    );
+  }
   if (r.etape === 0 && d.entite) {
     const e = d.entite;
     return (
@@ -95,8 +107,11 @@ function DetailsEtape({ r }) {
   }
   if (r.etape === 2) {
     return (
-      <p className="petit">Liste UE du {d.date_liste} · {(d.noms_compares || []).length} nom(s) comparé(s) ·
-        {" "}{d.perimetre}</p>
+      <>
+        <Tableau lignes={d.indicateurs} />
+        <p className="petit">Liste UE du {d.date_liste} · {(d.noms_compares || []).length} nom(s) comparé(s) ·
+          {" "}{d.perimetre}</p>
+      </>
     );
   }
   return (
@@ -104,22 +119,22 @@ function DetailsEtape({ r }) {
       <Tableau lignes={d.indicateurs} />
       {d.evenements && d.evenements.length > 0 && (
         <div className="bloc"><strong>Événements rattachés au fournisseur :</strong>
-          <ul>{d.evenements.map((x, i) => <li key={i}>{x.type} · {x.date || "date inconnue"} · {x.raison} · <a href={x.url} target="_blank" rel="noreferrer">source</a></li>)}</ul>
+          <ul>{d.evenements.map((x, i) => <li key={i}>{x.type} · {x.date || "date inconnue"} · {x.raison}<Preuves preuves={x.preuves} /></li>)}</ul>
         </div>
       )}
       {d.evenements_groupe && d.evenements_groupe.length > 0 && (
         <div className="bloc"><strong>Événements visant le groupe (société mère) :</strong>
-          <ul>{d.evenements_groupe.map((x, i) => <li key={i}>{x.type} · {x.date || "date inconnue"} · {x.raison} · <a href={x.url} target="_blank" rel="noreferrer">source</a></li>)}</ul>
+          <ul>{d.evenements_groupe.map((x, i) => <li key={i}>{x.type} · {x.date || "date inconnue"} · {x.raison}<Preuves preuves={x.preuves} /></li>)}</ul>
         </div>
       )}
       {d.non_rattaches && d.non_rattaches.length > 0 && (
         <details className="bloc"><summary>Articles non rattachés (homonymes possibles) : {d.non_rattaches.length}</summary>
-          <ul>{d.non_rattaches.map((x, i) => <li key={i}>{x.titre || x.url} · <a href={x.url} target="_blank" rel="noreferrer">source</a></li>)}</ul>
+          <ul>{d.non_rattaches.map((x, i) => <li key={i}>{x.titre || x.url} · {x.raison}<Preuves preuves={x.preuves} /></li>)}</ul>
         </details>
       )}
       {d.ecartes && d.ecartes.length > 0 && (
         <details className="bloc"><summary>Articles écartés : {d.ecartes.length}</summary>
-          <ul>{d.ecartes.map((x, i) => <li key={i}>{x.raison} · <a href={x.url} target="_blank" rel="noreferrer">source</a></li>)}</ul>
+          <ul>{d.ecartes.map((x, i) => <li key={i}>{x.titre || x.url} · {x.raison}<Preuves preuves={x.preuves} /></li>)}</ul>
         </details>
       )}
     </>
@@ -134,7 +149,8 @@ export function CarteEtape({ ev, r, onFait }) {
       <p><Statut statut={r.statut} alertes={r.alertes} /> <span className="petit">règle {r.regle}
         {r.duree_ms != null && ` · ${(r.duree_ms / 1000).toFixed(1)} s`}</span></p>
       {points.map((p) => <PointExamen key={p.cle} ev={ev} point={p} onFait={onFait} />)}
-      {!ev.projet && r.alertes.map((a) => <div key={a.code} className="point"><span className="statut s-a-examiner">À EXAMINER</span> {a.message}</div>)}
+      {!ev.projet && r.alertes.map((a) => <div key={a.code} className="point"><span className="statut s-a-examiner">À EXAMINER</span> {a.message}
+        <div className="source-point">Source : <Preuves preuves={a.preuves} /></div></div>)}
       <Raisons r={r} />
       <DetailsEtape r={r} />
       <ListeFaits faits={r.faits} />

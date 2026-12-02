@@ -92,3 +92,7 @@ textarea { width: 100%; min-height: 54px; margin: 8px 0; box-sizing: border-box;
 h4 { margin: 10px 0 4px; font-size: 0.92rem; }
 .brut mark { background: #ffe066; padding: 1px 0; }
 .trouve { background: #fff8d6; border: 1px solid #f0d97a; border-radius: 6px; padding: 6px 9px; font-size: 0.9rem; }
+.preuves { font-size: 0.82rem; display: grid; gap: 2px; }
+.preuves a { white-space: nowrap; }
+.col-source { min-width: 120px; }
+.source-point { font-size: 0.85rem; margin-top: 4px; display: flex; gap: 6px; align-items: baseline; }

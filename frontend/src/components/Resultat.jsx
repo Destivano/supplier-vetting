@@ -6,6 +6,39 @@ export function dateFr(d) {
   return new Date(d).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
 }
 
+export function jourFr(d) {
+  return d ? new Date(d).toLocaleDateString("fr-FR") : "";
+}
+
+// Lien vers la copie enregistrée, surlignée à la phrase citée ou au champ JSON.
+export function lienCopie(p) {
+  const q = new URLSearchParams();
+  if (p.citation) q.set("citation", p.citation);
+  if (p.champ_json) q.set("champ", p.champ_json);
+  const suite = q.toString();
+  return `/contenu/${p.source_cache_id}` + (suite ? `?${suite}` : "");
+}
+
+// Colonne « Source » : pour chaque preuve, « Ouvrir ↗ » (page d'origine surlignée ou page officielle)
+// et « Copie du jj/mm/aaaa » (la copie enregistrée, qui fait foi).
+export function Preuves({ preuves }) {
+  if (!preuves || preuves.length === 0) return <span className="petit">—</span>;
+  return (
+    <div className="preuves">
+      {preuves.map((p, i) => (
+        <div key={i} title={p.citation ? `« ${p.citation} »` : p.champ_json ? `champ ${p.champ_json}` : p.url}>
+          {p.libelle && preuves.length > 1 && <span className="petit">{p.libelle} : </span>}
+          {p.ouvrir && <a href={p.ouvrir} target="_blank" rel="noreferrer">Ouvrir ↗</a>}
+          {p.ouvrir && p.source_cache_id && " · "}
+          {p.source_cache_id && (
+            <a href={lienCopie(p)} target="_blank" rel="noreferrer">Copie du {jourFr(p.recupere_le)}</a>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function Statut({ statut, alertes }) {
   const cls = (statut || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, "-");
   return (
@@ -40,10 +73,10 @@ export function ListeFaits({ faits }) {
         {faits.map((f, i) => (
           <li key={i}>
             <strong>{f.champ}</strong> = « {f.valeur} »
-            <blockquote>« {f.citation} »</blockquote>
+            <blockquote>« {f.passage || f.citation} »</blockquote>
             <span className="petit">
-              <a href={f.url} target="_blank" rel="noreferrer">{f.url}</a> · récupéré le {dateFr(f.recupere_le)}
-              {f.source_cache_id && <> · <a href={`/contenu/${f.source_cache_id}`} target="_blank" rel="noreferrer">contenu enregistré</a></>}
+              {f.url} · récupéré le {dateFr(f.recupere_le)}
+              <Preuves preuves={f.preuve ? [f.preuve] : []} />
             </span>
           </li>
         ))}

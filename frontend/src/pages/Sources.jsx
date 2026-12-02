@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../api.js";
 import { NOMS_ETAPES } from "../components/Frise.jsx";
-import { dateFr } from "../components/Resultat.jsx";
+import { Preuves, dateFr } from "../components/Resultat.jsx";
 
 // Écran « Sources » : toutes les sources de l'évaluation, avec URL, date, citations exactes.
 export default function Sources() {
@@ -29,10 +29,10 @@ export default function Sources() {
                   <tbody>
                     {faits.map((f, i) => (
                       <tr key={i}>
-                        <td>{f.champ}</td><td>{f.valeur}</td><td><em>« {f.citation} »</em></td>
-                        <td className="petit"><a href={f.url} target="_blank" rel="noreferrer">{f.url}</a><br />
+                        <td>{f.champ}</td><td>{f.valeur}</td><td><em>« {f.passage || f.citation} »</em></td>
+                        <td className="petit">{f.url}<br />
                           {dateFr(f.recupere_le)} · modèle {f.modele} · prompt {f.version_prompt}
-                          {f.source_cache_id && <> · <Link to={`/contenu/${f.source_cache_id}`}>contenu enregistré</Link></>}</td>
+                          <Preuves preuves={f.preuve ? [f.preuve] : []} /></td>
                       </tr>
                     ))}
                   </tbody>

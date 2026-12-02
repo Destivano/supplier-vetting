@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api } from "../api.js";
-import { Raisons, ListeSources } from "./Resultat.jsx";
+import { Preuves, Raisons, ListeSources } from "./Resultat.jsx";
 
 // Écrans de pause : seulement trois cas (étape 0 AMBIGU, étape 1 procédure collective,
 // étape 2 correspondance de sanction).
@@ -25,7 +25,7 @@ export function PauseIdentification({ ev, onFait }) {
       <p><strong>AMBIGU</strong> (règle {r0.regle}). Choisissez l'entreprise que vous voulez évaluer.</p>
       <Raisons r={r0} />
       <table className="tableau">
-        <thead><tr><th></th><th>Niveau de preuve</th><th>Nom légal</th><th>Numéro</th><th>Adresse</th><th>État</th><th>Pourquoi</th></tr></thead>
+        <thead><tr><th></th><th>Niveau de preuve</th><th>Nom légal</th><th>Numéro</th><th>Adresse</th><th>État</th><th>Pourquoi</th><th>Source</th></tr></thead>
         <tbody>
           {candidats.map((c) => {
             const cle = `${c.schema_id}:${c.numero}`;
@@ -38,12 +38,13 @@ export function PauseIdentification({ ev, onFait }) {
                 <td>{c.adresse}</td>
                 <td>{c.actif === false ? "cessée" : c.actif ? "active" : "?"}</td>
                 <td className="petit">{(c.raisons || []).join(" ; ")}</td>
+                <td className="col-source" onClick={(e) => e.stopPropagation()}><Preuves preuves={c.preuves} /></td>
               </tr>
             );
           })}
           <tr className={choix === "aucun" ? "choisi" : ""} onClick={() => setChoix("aucun")}>
             <td><input type="radio" checked={choix === "aucun"} onChange={() => setChoix("aucun")} /></td>
-            <td colSpan={6}>Aucune de ces entreprises (l'évaluation s'arrête ; vous pourrez corriger la demande)</td>
+            <td colSpan={7}>Aucune de ces entreprises (l'évaluation s'arrête ; vous pourrez corriger la demande)</td>
           </tr>
         </tbody>
       </table>
@@ -72,6 +73,7 @@ export function PauseExistence({ ev, onFait }) {
       <h2>Pause · Étape 1 : procédure collective en cours</h2>
       <p><strong>{r1.statut} + À EXAMINER</strong> (règle {r1.regle}).</p>
       <Raisons r={r1} />
+      {r1.alertes.map((a) => <p key={a.code}>{a.message} · Source : <Preuves preuves={a.preuves} /></p>)}
       <textarea placeholder="Commentaire (facultatif)" value={commentaire} onChange={(e) => setCommentaire(e.target.value)} />
       {erreur && <p className="erreur">{erreur}</p>}
       <div className="boutons">
@@ -116,6 +118,7 @@ export function PauseSanctions({ ev, onFait }) {
               <tr><td>Nationalité</td><td>{c.nationalite_fournisseur || "—"}</td><td>{(c.nationalite_liste || []).join(", ") || "—"}</td></tr>
               <tr><td>Alias</td><td>—</td><td className="petit">{(c.alias || []).slice(0, 8).join(" ; ")}</td></tr>
               <tr><td>Règlement</td><td>—</td><td>{c.reglement || "—"}</td></tr>
+              <tr><td>Source</td><td>—</td><td><Preuves preuves={c.preuves} /></td></tr>
             </tbody>
           </table>
           <div className="boutons">
