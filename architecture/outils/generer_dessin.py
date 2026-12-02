@@ -537,7 +537,8 @@ N("projetF", "projet", "Projet de décision (règles)", "synth", 1400, 1520, not
   "Ex. Câbles Martin (domaine récent, comptes confidentiels) → Favorable avec réserves.")
 N("uiF", "ui", "Interface · écran de synthèse", "synth", 1720, 1520, notes=
   "En haut : bandeau avec le projet de décision et le nombre de points à examiner.\n"
-  "Puis les étapes 0, 1 et 2 l'une sous l'autre, et les étapes 3 à 6 côte à côte. Chaque statut avec sa règle, ses preuves et la date de chaque source.\n\n"
+  "Puis les étapes 0, 1 et 2 l'une sous l'autre, et les étapes 3 à 6 côte à côte. Chaque statut avec sa règle, ses preuves et la date de chaque source.\n"
+  "Colonne « Source » sur chaque ligne (indicateur, point à examiner, candidat, correspondance, événement) : « Ouvrir ↗ » (page d'origine surlignée à la phrase exacte, ou page officielle pour une API) et « Copie du jj/mm/aaaa » (copie de sources_cache surlignée à la phrase, au champ JSON ou à la ligne CSV ; elle fait foi).\n\n"
   "Bouton « J'ai examiné » (+ commentaire facultatif) sur chaque À EXAMINER, CONTRADICTOIRE et NON SATISFAIT. « Valider » reste grisé tant qu'un point n'est pas examiné.\n"
   "Décision : Valider / Refuser / Modifier (autre décision ou condition, ex. « commande limitée à 50 000 € »). Commentaire facultatif.\n"
   "Liens : « Corriger la demande » et « Proposer une correction » (assistant IA).")

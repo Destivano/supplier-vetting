@@ -322,6 +322,17 @@ def copie_surlignee(rep: ReponseBrute, citation: str | None = None, champ: str |
     return res
 
 
+def completer_preuves(res) -> None:
+    """Une ligne avec un statut mais sans preuve (souvent « rien trouvé », INFORMATION INSUFFISANTE)
+    renvoie aux copies enregistrées des sources consultées par l'étape : c'est là qu'on a cherché."""
+    consultees = [Preuve(libelle=f"{s.nom} (consultée)", source_cache_id=s.source_cache_id, url=s.url,
+                         recupere_le=s.recupere_le).model_dump(mode="json")
+                  for s in res.sources if s.source_cache_id][:4]
+    for i in (res.details or {}).get("indicateurs", []) or []:
+        if i.get("statut") and not i.get("preuves"):
+            i["preuves"] = consultees
+
+
 def preuves_dump(*preuves: Preuve | None) -> list[dict]:
     return [p.model_dump(mode="json") for p in preuves if p is not None]
 

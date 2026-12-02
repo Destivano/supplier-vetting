@@ -214,7 +214,7 @@ async def choix(id_: int, c: Choix):
     elif c.type == "existence":
         if c.continuer is None:
             raise HTTPException(422, "réponse attendue : continuer oui ou non")
-        affiche["alertes"] = [a.model_dump() for a in r.alertes]
+        affiche["alertes"] = [a.model_dump(mode="json") for a in r.alertes]
         valeur["continuer"] = c.continuer
     else:
         corr = r.details.get("correspondances", [])

@@ -7,6 +7,7 @@ on relit les faits vérifiés du site (étape 0).
 from __future__ import annotations
 
 from ..contexte import ContexteEvaluation
+from ..extraction.texte import domaine
 from ..modeles import Preuve, ResultatEtape, SourceUtilisee
 from ..preuves import VIES_FORMULAIRE, LecteurPreuves, chemin_json, lien_officiel, preuve_de_fait, preuves_dump
 from ..referentiels import libelle_naf
@@ -94,8 +95,9 @@ async def etape3(ctx: ContexteEvaluation) -> ResultatEtape:
         return await lecteur.champ(e.source_registre_id, None, valeur, dans=dans, lien=lien, libelle=libelle)
 
     preuves: dict[str, list] = {}
-    s_site = next((x for x in (r0.sources if r0 else []) if x.source_cache_id and e.site
-                   and x.url.rstrip("/") == e.site.rstrip("/")), None)
+    srcs0 = [x for x in (r0.sources if r0 else []) if x.source_cache_id and e.site and x.nom.startswith("site")]
+    s_site = next((x for x in srcs0 if x.url.rstrip("/") == e.site.rstrip("/")), None) or next(
+        (x for x in srcs0 if domaine(x.url) == domaine(e.site)), None)
     preuves["Site retenu"] = [Preuve(source_cache_id=s_site.source_cache_id if s_site else None, url=e.site or "",
                                      recupere_le=s_site.recupere_le if s_site else None, ouvrir=e.site)] if e.site else []
     if e.code_activite:

@@ -93,3 +93,18 @@ async def test_cpv_plus_proche_avec_trois_vecteurs(depot):
         assert [p[0] for p in proches] == [codes[1], codes[0]]
     finally:
         await depot.pool.execute("DELETE FROM cpv WHERE code = ANY($1::text[])", codes)
+
+
+async def test_resultat_avec_preuves_datees_ecrit_puis_relu(depot):
+    """Erreur observée le 02/12/2026 (Rexel France, étape 6) : une alerte avec une preuve datée
+    n'était pas sérialisable en JSON (DataError) → étape en panne."""
+    from app.modeles import Alerte, Preuve, ResultatEtape, Statut
+    id_ = await depot.evaluation_creer(DemandeEvaluation(nom="Rexel France", pays="FR"))
+    preuve = Preuve(source_cache_id=1, url="https://www.rexel.com/fr/article", citation="amende",
+                    recupere_le=datetime(2026, 12, 2, 10, tzinfo=timezone.utc), ouvrir="https://www.rexel.com/fr/article")
+    res = ResultatEtape(etape=6, statut=Statut.VERIFIE, regle="R6.7", alertes=[
+        Alerte(code="evenement_groupe_1", regle="R6.7", message="amende", preuves=[preuve])],
+        details={"indicateurs": [{"nom": "Événement", "preuves": [preuve.model_dump(mode="json")]}]})
+    await depot.resultat_ecrire(id_, res)
+    relu = (await depot.resultats_lire(id_))[6]
+    assert relu.alertes[0].preuves[0].recupere_le == preuve.recupere_le

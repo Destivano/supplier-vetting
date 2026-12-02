@@ -75,8 +75,16 @@ Les durées de cache, les limites de débit et les seuils des règles sont dans 
    (continuer ou non), correspondance avec la liste UE des sanctions (« même personne ? »).
 4. **Synthèse** : projet de décision, statut de chaque étape avec sa règle et ses preuves.
    « J'ai examiné » sur chaque point à examiner, puis **Valider / Refuser / Modifier**.
-5. **Sources** : toutes les sources, dates, citations exactes et contenus enregistrés.
-6. **Corriger la demande** (ou « Proposer une correction » par l'assistant IA) : nouvelle évaluation
+5. **Vérifier chaque ligne** : la colonne **Source** de chaque tableau (et de chaque point à
+   examiner, candidat, correspondance, événement) a deux liens :
+   - **Ouvrir ↗** : la page d'origine, surlignée à la phrase exacte (ex. « SIRET : 197 500 036
+     00029 » sur les mentions légales d'ENSTA Paris), ou la page officielle quand la source est une API
+     (formulaire VIES pour refaire la vérification, fiche YTJ, annonce du BODACC…) ;
+   - **Copie du jj/mm/aaaa** : la copie enregistrée par l'outil, surlignée au bon endroit (la ligne
+     `"isValid": true` de la réponse VIES, la phrase de l'article, la ligne de la liste UE). C'est
+     elle qui fait foi : la page en ligne peut avoir changé.
+6. **Sources** : toutes les sources, dates, citations exactes et contenus enregistrés.
+7. **Corriger la demande** (ou « Proposer une correction » par l'assistant IA) : nouvelle évaluation
    reliée à l'ancienne. **Historique** : toutes les évaluations, regroupées par correction.
 
 Durée typique d'une évaluation complète : environ 1 min 30 (34 à 130 s), pour 0,005 à 0,016 $ avec

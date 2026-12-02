@@ -300,8 +300,15 @@ async def preuves_candidats(ctx: ContexteEvaluation, candidats: list[Candidat],
 
 
 def _source(res0: ResultatEtape, debut: str, url: str | None = None) -> SourceUtilisee | None:
-    return next((s for s in res0.sources if s.nom.startswith(debut) and s.source_cache_id
-                 and (url is None or s.url.rstrip("/") == url.rstrip("/"))), None)
+    """Source enregistrée dont le nom commence par `debut` ; avec une URL : même adresse, sinon même
+    domaine (le site peut rediriger : etngroup.com → etngroup.com/fr/)."""
+    def ok(s, meme_adresse):
+        if not (s.nom.startswith(debut) and s.source_cache_id):
+            return False
+        if url is None:
+            return True
+        return s.url.rstrip("/") == url.rstrip("/") if meme_adresse else domaine(s.url) == domaine(url)
+    return next((s for s in res0.sources if ok(s, True)), None) or next((s for s in res0.sources if ok(s, False)), None)
 
 
 def _gleif(lei: str | None) -> str | None:

@@ -276,7 +276,7 @@ class DepotPostgres(Depot):
                  alertes=EXCLUDED.alertes, regle=EXCLUDED.regle, raisons=EXCLUDED.raisons,
                  manque=EXCLUDED.manque, faits_ids=EXCLUDED.faits_ids, resultat=EXCLUDED.resultat,
                  version_regles=EXCLUDED.version_regles, duree_ms=EXCLUDED.duree_ms, cree_le=now()""",
-            evaluation_id, res.etape, res.statut.value, [a.model_dump() for a in res.alertes],
+            evaluation_id, res.etape, res.statut.value, [a.model_dump(mode="json") for a in res.alertes],
             res.regle, res.raisons, res.manque, faits_ids, res.model_dump(mode="json"),
             res.version_regles, res.duree_ms)
 

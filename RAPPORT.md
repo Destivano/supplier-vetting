@@ -96,10 +96,10 @@ inventée, pas de limite par jour, pas de 400 « JSON non produit ».
 
 ## 3. Tests ciblés
 
-`python -m pytest -q` : **175 tests** (environ 1 min). **170** tournent toujours sans réseau ; les 5
-autres sont ignorés si leur cible ne répond pas : 4 tests `postgres` (vraie base) et 1 test `smoke`
+`python -m pytest -q` : **195 tests** (environ 1 min 30). **189** tournent toujours sans réseau ; les 6
+autres sont ignorés si leur cible ne répond pas : 5 tests `postgres` (vraie base) et 1 test `smoke`
 (application lancée). Le script `outils/smoke.ps1` lance l'application (`docker compose up -d
---build`), attend `/sante`, lance ces 5 tests et construit l'interface : **tout est vert** le 02/12/2026.
+--build`), attend `/sante`, lance ces 6 tests et construit l'interface : **tout est vert** le 02/12/2026.
 
 | Fichier | Ce qui est testé |
 |---|---|
@@ -116,8 +116,10 @@ autres sont ignorés si leur cible ne répond pas : 4 tests `postgres` (vraie ba
 | `test_registres_etrangers.py` | KRS, PRH, comptes iXBRL sur des réponses réelles ; **code postal étranger ignoré par le registre FR** (erreur d'ABB) |
 | `test_etape6_safety_gate.py` (nouveau) | Safety Gate par le même chemin que la presse (LLM simulé) : **« Couleur : orange » pour Orange → aucune alerte** ; « Fabricant : Orange SA », Paris → rattaché, À EXAMINER ; « Marque : Orange » → rattaché (marque identique) ; « Marque : Orangina » → non rattaché ; au plus 10 alertes lues ; règle `rattacher()` avec marque et fabricant (7 cas) |
 | `test_assistant.py` | proposition vérifiée, citation inventée rejetée ; réflexion et résumé du raisonnement renvoyés, même quand la proposition est rejetée |
-| `test_integration.py` | **rejeu** sans réseau, deux fois, avec les **statuts attendus vérifiés à la main** : Etngroup, Int Technics et Rexel France (parcours complets enregistrés avec DeepSeek le 02/12) + scénario « LLM en panne » |
-| `test_base_postgres.py` (nouveau, `postgres`) | schéma appliqué deux fois ; `actions_acheteur` : INSERT accepté, UPDATE et DELETE refusés par le déclencheur ; `sources_cache` écrit puis relu ; `cpv_plus_proche` avec pgvector |
+| `test_preuves.py` (nouveau) | `lien_fragment` : accents, « - », « , » et « & » encodés, citation longue → « début,fin », ancre retirée ; **passage original retrouvé** (apostrophe typographique « ’ », tiret « – », retour à la ligne) ; le vérificateur garde ce passage et sa preuve ; chemins JSON ; liens officiels ; copie surlignée : ligne du champ JSON, texte d'un article dans un champ, page HTML affichée en texte (jamais le HTML), ligne CSV de l'entrée, fenêtre autour du passage dans un gros texte ; ligne « rien trouvé » → sources consultées |
+| `test_etape3_preuves.py` (nouveau) | l'exemple de l'utilisateur (ENSTA Paris) : « TVA (VIES) » → copie VIES, champ `valid` ; « Identifiant du site » → phrase du SIRET surlignée sur le site + même numéro dans le registre ; date du domaine → événement RDAP ; chaque chemin JSON existe dans la réponse enregistrée |
+| `test_integration.py` | **rejeu** sans réseau, deux fois, avec les **statuts attendus vérifiés à la main** : Etngroup, Int Technics et Rexel France (parcours complets enregistrés avec DeepSeek le 02/12) + scénario « LLM en panne » ; **chaque ligne qui a un statut, chaque alerte, chaque fait et chaque candidat a une preuve**, et chaque preuve se retrouve dans sa copie enregistrée (chemin JSON, phrase, ligne CSV) |
+| `test_base_postgres.py` (nouveau, `postgres`) | schéma appliqué deux fois ; `actions_acheteur` : INSERT accepté, UPDATE et DELETE refusés par le déclencheur ; `sources_cache` écrit puis relu ; `cpv_plus_proche` avec pgvector ; résultat avec des preuves datées écrit puis relu (erreur n° 9) |
 | `test_smoke.py` (nouveau, `smoke`) | `GET /sante` → 200, l'API et la base répondent |
 
 **Ce qui n'est pas testé automatiquement** :
@@ -132,7 +134,7 @@ autres sont ignorés si leur cible ne répond pas : 4 tests `postgres` (vraie ba
 
 ## 4. Erreurs et limites observées
 
-Huit erreurs ont été trouvées en relisant les résultats réels ; **sept sont corrigées** (la n° 3 en partie).
+Neuf erreurs ont été trouvées en relisant les résultats réels ; **huit sont corrigées** (la n° 3 en partie).
 
 1. **Un site tiers pris pour le fournisseur (corrigé le 01/12)**. Pour « Rexel », une page d'offres
    d'emploi (welcometothejungle.com) donnait le SIREN de l'éditeur du site → IDENTIFIÉ à tort.
@@ -187,6 +189,38 @@ Huit erreurs ont été trouvées en relisant les résultats réels ; **sept sont
 
    La recherche Safety Gate ne renvoie pas les mêmes alertes d'un jour à l'autre (et le texte
    complet est maintenant demandé) : c'est pourquoi les 3 alertes d'avant ont aussi été rejouées.
+
+9. **Étape en panne à l'écriture dans PostgreSQL (nouveau, corrigé le 02/12)**. Après l'ajout des
+   preuves, l'étape 6 de Rexel France tombait en panne (`DataError`) : les alertes étaient écrites
+   avec `json.dumps`, qui ne sait pas écrire la date d'une preuve. Les tests utilisaient le dépôt en
+   mémoire, qui n'écrit pas de JSON : ils ne le voyaient pas. Correction : alertes écrites en mode
+   JSON ; un test `postgres` reproduit le cas (il échoue sans la correction).
+
+### Preuves sur chaque ligne : vérification réelle (02/12/2026, Docker, DeepSeek)
+
+| Cas demandé | Ligne | Copie enregistrée | « Ouvrir ↗ » |
+|---|---|---|---|
+| ENSTA Paris (site ensta-paris.fr), étape 3 | TVA (VIES) : valide | réponse VIES, ligne `"isValid": true,` surlignée | formulaire VIES (refaire la vérification) |
+| ENSTA Paris, étape 3 | Identifiant du site | mentions légales, « SIRET : 197 500 036 00029 » surligné | `ensta.fr/mentions-legales#:~:text=SIRET%20%3A%20197%20500%20036%2000029` |
+| Etngroup, étape 0 | Nom légal lu sur le site | « ETN – Électrotechnique de Normandie » surligné | `etngroup.com/fr/mentions-legales/#:~:text=ETN%20%E2%80%93%20%C3%89lectrotechnique…` |
+| Rexel France, étape 6 | 6 articles sur l'amende du groupe | dans la réponse du moteur de recherche, la phrase surlignée (ex. « Rexel a été condamnée à une amende d'un montant de 124 millions d'euros ») | l'article, avec le fragment de texte |
+
+Sur les 4 évaluations réelles (ENSTA Paris, Etngroup, Rexel France ×2), **aucune ligne avec un statut
+n'est sans preuve**. Les 3 phrases ci-dessus sont bien présentes sur les pages en ligne (vérifié par
+une lecture automatique du texte de la page). Je n'ai pas pu regarder le surlignage dans un vrai
+navigateur : à vérifier à la main.
+
+Limites :
+- **Page modifiée** : si la phrase n'est plus sur la page, le navigateur ouvre la page en haut, sans
+  surlignage. La copie enregistrée montre toujours ce que l'outil a vu, et quand.
+- **Navigateur** : le fragment `#:~:text=` marche dans Chrome, Edge et Safari (et Firefox récent).
+- **API sans page publique** : liste UE (pas de page par entrée), KRS (seulement l'API) : la copie
+  enregistrée est la seule preuve consultable ; pour la France, « Ouvrir » montre la réponse de l'API
+  du registre, car la fiche annuaire-entreprises refuse les vérifications automatiques (HTTP 403).
+- **Lignes calculées** (niveau de preuve, capacité pour la commande) : elles renvoient aux preuves
+  des valeurs utilisées (ex. « CA lu dans les comptes »), pas à une phrase.
+- **Sans site retenu** (« ENSTA Paris » sans site : NON VÉRIFIABLE, site de l'office du tourisme
+  retenu par erreur) : les lignes « rien trouvé » renvoient aux sources consultées.
 
 Limites importantes :
 - **Coût et dépendance au LLM payant** : sans crédits Command Code (et sans clé Groq dans `.env`),

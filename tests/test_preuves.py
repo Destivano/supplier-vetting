@@ -151,3 +151,17 @@ def test_copie_texte_long_fenetre_autour_du_passage():
     long = "x " * 200_000 + "SIREN : 670 500 412" + " y" * 1000
     a = copie_surlignee(_rep("<p>a</p>", texte_nettoye=long), citation="670 500 412")
     assert a["tronque"] and _surligne(a) == "670 500 412" and len(a["texte"]) < 10_000
+
+
+def test_ligne_rien_trouve_renvoie_aux_sources_consultees():
+    from app.modeles import ResultatEtape, SourceUtilisee, Statut
+    from app.preuves import completer_preuves
+    r = ResultatEtape(etape=5, statut=Statut.INFO_INSUFFISANTE, sources=[
+        SourceUtilisee(nom="registre", url="https://r", source_cache_id=4),
+        SourceUtilisee(nom="en panne", url="https://p", erreur="HTTP 500")],
+        details={"indicateurs": [{"nom": "Effectif", "valeur": "inconnu", "statut": "INFORMATION INSUFFISANTE"},
+                                 {"nom": "Note", "valeur": "affichée"}]})
+    completer_preuves(r)
+    lignes = r.details["indicateurs"]
+    assert [p["source_cache_id"] for p in lignes[0]["preuves"]] == [4]
+    assert "preuves" not in lignes[1]  # sans statut : rien à prouver

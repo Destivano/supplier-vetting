@@ -22,6 +22,7 @@ from .lanceur import lancer_paralleles
 from .modeles import (
     Candidat, DemandeEvaluation, EntiteRetenue, Etat, ResultatEtape, Statut,
 )
+from .preuves import completer_preuves
 from .projet_decision import projet_decision
 from .regles import plafonner
 from .synthese import synthese
@@ -102,6 +103,7 @@ class Orchestrateur:
                 res.statut = plafonner(res.statut, ctx.plafond)
                 if avant != res.statut:
                     res.raisons.append("plafond DÉCLARÉ appliqué : identité non vérifiable (étape 0)")
+            completer_preuves(res)
             ctx.resultats[res.etape] = res
             await self.depot.resultat_ecrire(evaluation_id, res)
             await marquer(res.etape, "finie")
