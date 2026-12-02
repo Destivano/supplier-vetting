@@ -48,3 +48,29 @@ async def test_assistant_citation_inventee_rejetee():
                                                        "citation": "Rexel France, filiale certifiée"}))
     p = await a(EV, {0: r0()})
     assert "demande" not in p and "rejetée" in p["message"]
+
+
+async def test_assistant_reflechit_puis_resume_son_raisonnement():
+    a = construire_assistant(DepotMemoire(), FauxLLM({
+        "reflexion": "« Rexel » désigne un groupe ; le registre donne REXEL FRANCE en France.",
+        "nom": "Rexel France", "pays": "FR", "site": None, "source": 1,
+        "citation": "REXEL FRANCE — SIREN 309304616",
+        "resume": "La demande « Rexel » vise le groupe. Le registre montre la filiale française."}))
+    p = await a(EV, {0: r0()})
+    assert p["demande"]["nom"] == "Rexel France"
+    assert p["resume"].startswith("La demande « Rexel »") and "groupe" in p["reflexion"]
+
+
+async def test_resume_garde_meme_si_la_proposition_est_rejetee():
+    a = construire_assistant(DepotMemoire(), FauxLLM({
+        "reflexion": "…", "nom": "Rexel France", "pays": "FR", "source": 1,
+        "citation": "Rexel France, filiale certifiée", "resume": "Je propose la filiale française."}))
+    p = await a(EV, {0: r0()})
+    assert "demande" not in p and "rejetée" in p["message"]
+    assert p["resume"] == "Je propose la filiale française."
+
+
+async def test_sans_raisonnement_les_champs_sont_vides():
+    a = construire_assistant(DepotMemoire(), FauxLLM({"aucune": True}))
+    p = await a(EV, {0: r0()})
+    assert p["resume"] is None and p["reflexion"] is None

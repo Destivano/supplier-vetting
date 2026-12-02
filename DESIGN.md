@@ -162,7 +162,7 @@ Acheteur → Interface (React) → API (FastAPI) → Orchestrateur (machine d'é
 | **Moteur de règles (un par étape)** | Faits + réponses des sources → ResultatEtape. Fonctions pures, testées. | non |
 | **Synthèse** | Lit les 7 ResultatEtape et range les statuts, les points à examiner et ce qui manque. | non |
 | **Projet de décision** | Table de la section 3 ; texte fait de phrases fixes remplies par les règles. | non |
-| **Assistant IA de correction** | Propose `{nom, pays, site}` avec la citation de sa source. Il passe par le vérificateur. Il ne propose jamais de statut ni de décision. | **oui** |
+| **Assistant IA de correction** | Propose `{nom, pays, site}` avec la citation de sa source. Il passe par le vérificateur. Il réfléchit d'abord par écrit, puis résume son raisonnement pour l'acheteur (explication non vérifiée). Il ne propose jamais de statut ni de décision. | **oui** |
 
 ### Les états d'une évaluation
 
@@ -528,6 +528,7 @@ docker-compose.yml, .env.example, README.md
 | **Smoke test (02/12/2026)** | `GET /sante` vérifie aussi la base (`SELECT 1`) : 503 si elle ne répond pas. Script `outils/smoke.ps1` (Windows PowerShell, comme la machine de développement) : `docker compose up -d --build`, attente de `/sante`, `pytest -m "smoke or postgres"`, `npm run build`. |
 | **Étape 0 : registre FR, recherches secondaires (02/12/2026)** | Erreur observée sur ABB : un site tiers belge donnait le code postal « 1170 » ; la recherche « nom légal + code postal » répondait HTTP 400 et toute la recherche était perdue (NON VÉRIFIABLE à tort). Seuls les codes postaux français (5 chiffres) sont envoyés, et l'échec d'une recherche secondaire (nom légal + code postal, SIREN lu sur un site) devient une note au lieu d'effacer les candidats. |
 | **Délai du LLM (02/12/2026)** | Délai de lecture de 120 s pour les sources LLM (25 s pour les autres). Erreur observée : le choix CPV groupé de DeepSeek (8 familles × 10 codes) était coupé à 25 s (ReadTimeout) → INFORMATION INSUFFISANTE, ou réussite après plusieurs essais (étape 4 d'Etngroup : 166 s). |
+| **Raisonnement de l'assistant (02/12/2026, demande de l'utilisateur)** | La consigne de l'assistant (version `assistant-v2`) demande trois temps, dans l'ordre des clés JSON : `reflexion` (il réfléchit d'abord : pourquoi la demande ne suffit pas, quelles sources garder ou écarter), puis la proposition, puis `resume` (2 à 4 phrases pour l'acheteur). L'écran affiche le résumé, et la réflexion complète dans un bloc dépliable, avec la mention « explication, non vérifiée ». Ce texte ne change ni la proposition ni sa vérification ; il est gardé aussi quand la proposition est rejetée. Le raisonnement interne de DeepSeek (`reasoning_content`) reste ignoré. |
 | **Libellés NAF** | Fichier officiel de l'INSEE (NAF rév. 2), versionné dans `app/donnees`. |
 
 ### À revoir plus tard

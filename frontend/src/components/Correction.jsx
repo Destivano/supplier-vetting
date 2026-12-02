@@ -50,6 +50,17 @@ export default function Correction({ ev }) {
               <br /><span className="petit">Source : <a href={proposition.source_url} target="_blank" rel="noreferrer">{proposition.source_url}</a>
                 {" "}— « {proposition.citation} » (citation vérifiée mot pour mot)</span></p>
           )}
+          {proposition.resume && (
+            <div className="raisonnement">
+              <p><strong>Raisonnement de l'assistant</strong> <span className="petit">(explication, non vérifiée)</span><br />{proposition.resume}</p>
+              {proposition.reflexion && (
+                <details>
+                  <summary className="petit">Voir la réflexion complète</summary>
+                  <p className="petit reflexion">{proposition.reflexion}</p>
+                </details>
+              )}
+            </div>
+          )}
           <p className="petit">La proposition ne valide rien : vous la lancez vous-même, et toutes les étapes sont refaites.</p>
         </div>
       )}

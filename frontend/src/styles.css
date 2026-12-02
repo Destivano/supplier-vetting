@@ -85,6 +85,8 @@ textarea { width: 100%; min-height: 54px; margin: 8px 0; box-sizing: border-box;
 .formulaire-inline { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin: 8px 0; }
 .formulaire-inline label { display: grid; gap: 3px; font-size: 0.88rem; }
 .proposition { background: #f4f6fb; padding: 8px 10px; border-radius: 6px; margin: 8px 0; }
+.raisonnement { border-left: 3px solid #b8c4dd; padding-left: 10px; margin: 8px 0; }
+.raisonnement .reflexion { white-space: pre-wrap; }
 .reliee td { background: #fafbfc; }
 .mesures { margin: 4px 0 10px; }
 h4 { margin: 10px 0 4px; font-size: 0.92rem; }
