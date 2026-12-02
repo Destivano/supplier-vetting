@@ -95,3 +95,59 @@ def test_liens_officiels():
     assert lien_officiel("ytunnus", "2719467-7") == "https://tietopalvelu.ytj.fi/yritys/2719467-7"
     assert lien_officiel("krs", "0000349516").startswith("https://api-krs.ms.gov.pl/api/krs/OdpisAktualny/0000349516")
     assert lien_officiel(None, None) is None
+
+
+# --- Copie enregistrée surlignée -------------------------------------------------------------
+
+from app.extraction.texte import texte_principal  # noqa: E402
+from app.preuves import copie_surlignee, position_champ_json  # noqa: E402
+
+
+def _rep(contenu, texte_nettoye=None, source="x"):
+    return ReponseBrute(id=1, source=source, cle="k", url="https://x", statut_http=200,
+                        recupere_le=datetime(2026, 12, 2, tzinfo=timezone.utc), hash="h", contenu=contenu,
+                        texte_nettoye=texte_nettoye)
+
+
+def _surligne(a):
+    d, f = a["surlignage"]
+    return a["texte"][d:f]
+
+
+def test_copie_json_ligne_du_champ_surlignee():
+    a = copie_surlignee(_rep('{"isValid": true, "requestDate": "2026-12-02", "valid": true, "name": "ENSTA"}'),
+                        champ="valid")
+    assert a["format"] == "json" and _surligne(a) == '  "valid": true,'
+    texte, pos = position_champ_json(RNE, "results.1.siege.code_postal")
+    assert texte[pos[0]:pos[1]].strip() == '"code_postal": "76800"'
+
+
+def test_copie_texte_d_un_article_dans_un_champ_json():
+    rep = _rep('{"results": [{"url": "a", "raw_content": "Le 30 octobre 2024, l’Autorité a sanctionné Rexel."}]}')
+    a = copie_surlignee(rep, citation="l'Autorité a sanctionné Rexel", champ="results.0.raw_content")
+    assert a["format"] == "texte" and _surligne(a) == "l’Autorité a sanctionné Rexel"
+
+
+def test_copie_page_html_texte_extrait_jamais_le_html():
+    html = "<html><body><script>alert(1)</script><p>" + PAGE.replace("\n", "</p><p>") + "</p></body></html>"
+    a = copie_surlignee(_rep(html, texte_nettoye=PAGE), citation="SIREN : 670 500 412", texte_principal=texte_principal)
+    assert _surligne(a) == "SIREN : 670 500 412" and "<script>" not in a["texte"]
+    absent = copie_surlignee(_rep(html, texte_nettoye=PAGE), citation="phrase disparue", texte_principal=texte_principal)
+    assert absent["trouve"] is False and absent["surlignage"] is None and "<" not in absent["texte"]
+
+
+def test_copie_csv_ligne_de_l_entree_surlignee():
+    csv_ue = ("fileGenerationDate;Entity_LogicalId;NameAlias_WholeName\n"
+              + "".join(f"2026-12-01;{i};Nom {i}\n" for i in range(1, 30))
+              + "2026-12-01;13;ACME Trading\n")
+    a = copie_surlignee(_rep(csv_ue, source="sanctions_ue"), citation="ACME Trading", champ="Entity_LogicalId=13")
+    assert a["format"] == "csv" and _surligne(a) == "2026-12-01;13;ACME Trading"
+    assert a["texte"].startswith("fileGenerationDate;")
+    sans_citation = copie_surlignee(_rep(csv_ue), champ="Entity_LogicalId=13")
+    assert _surligne(sans_citation) == "2026-12-01;13;Nom 13"
+
+
+def test_copie_texte_long_fenetre_autour_du_passage():
+    long = "x " * 200_000 + "SIREN : 670 500 412" + " y" * 1000
+    a = copie_surlignee(_rep("<p>a</p>", texte_nettoye=long), citation="670 500 412")
+    assert a["tronque"] and _surligne(a) == "670 500 412" and len(a["texte"]) < 10_000

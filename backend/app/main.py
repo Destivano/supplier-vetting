@@ -18,7 +18,9 @@ from pydantic import BaseModel
 from .config import reglages
 from .db import DepotPostgres
 from .extraction.llm import SOURCES_LLM, ClientLLM, fournisseur
+from .extraction.texte import texte_principal
 from .modeles import ActionAcheteur, DemandeEvaluation, Etat
+from .preuves import copie_surlignee
 from .services import construire_orchestrateur, demarrer_taches_fond
 from .sources.client_http import ClientHTTP
 
@@ -166,7 +168,8 @@ async def sources(id_: int):
 
 
 @app.get("/sources/{id_}")
-async def source(id_: int):
+async def source(id_: int, citation: str | None = None, champ: str | None = None):
+    """Copie enregistrée d'une source. citation / champ : la partie à surligner (une preuve)."""
     rep = await services.depot.cache_par_id(id_)
     if not rep or rep.source in SOURCES_LLM:
         raise HTTPException(404, "source inconnue")
@@ -175,9 +178,10 @@ async def source(id_: int):
         contenu = json.dumps(json.loads(contenu), ensure_ascii=False, indent=2)
     except ValueError:
         pass
+    affichage = copie_surlignee(rep, citation=citation, champ=champ, texte_principal=texte_principal)
     return {"id": rep.id, "source": rep.source, "url": rep.url, "statut_http": rep.statut_http,
             "recupere_le": rep.recupere_le, "hash": rep.hash, "texte_nettoye": rep.texte_nettoye,
-            "contenu": contenu[:300_000], "tronque": len(contenu) > 300_000}
+            "contenu": contenu[:300_000], "tronque": len(contenu) > 300_000, "affichage": affichage}
 
 
 class Choix(BaseModel):

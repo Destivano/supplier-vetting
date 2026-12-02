@@ -186,6 +186,142 @@ def preuve_json(rep: ReponseBrute, obj: Any, cle: str, valeur: Any = None, dans:
                   ouvrir=lien)
 
 
+# ---------------------------------------------------------------------------
+# Copie enregistrée surlignée (écran « Copie enregistrée »)
+# ---------------------------------------------------------------------------
+
+MAX_AFFICHAGE = 300_000
+FENETRE = 3_000  # caractères gardés autour du passage quand le texte est trop long
+SENTINELLE = "@@SURLIGNE-ICI@@"
+
+
+def _ligne(texte: str, numero: int) -> tuple[int, int]:
+    """Début et fin (caractères) de la ligne n° `numero` (0 = première)."""
+    debut = 0
+    for _ in range(numero):
+        debut = texte.index("\n", debut) + 1
+    fin = texte.find("\n", debut)
+    return debut, len(texte) if fin < 0 else fin
+
+
+def position_champ_json(obj: Any, chemin: str) -> tuple[str, tuple[int, int] | None]:
+    """JSON indenté + position de la ligne du champ (on remplace la valeur par une marque, on
+    cherche sa ligne, puis on surligne cette même ligne dans le JSON d'origine)."""
+    texte = json.dumps(obj, ensure_ascii=False, indent=2)
+    morceaux = _morceaux(chemin)
+    try:
+        valeur_chemin(obj, chemin)
+    except KeyError:
+        return texte, None
+    if not morceaux:
+        return texte, None
+    copie = json.loads(json.dumps(obj))
+    parent = valeur_chemin(copie, ".".join(morceaux[:-1]))
+    parent[int(morceaux[-1]) if isinstance(parent, list) else morceaux[-1]] = SENTINELLE
+    marque = json.dumps(copie, ensure_ascii=False, indent=2)
+    numero = marque[: marque.index(SENTINELLE)].count("\n")
+    return texte, _ligne(texte, numero)
+
+
+def _fenetre(texte: str, pos: tuple[int, int] | None) -> tuple[str, tuple[int, int] | None, bool]:
+    """Texte trop long : on garde une fenêtre autour du passage (positions recalculées)."""
+    if len(texte) <= MAX_AFFICHAGE:
+        return texte, pos, False
+    if pos is None:
+        return texte[:MAX_AFFICHAGE], None, True
+    debut = max(0, pos[0] - FENETRE)
+    fin = min(len(texte), pos[1] + FENETRE)
+    return texte[debut:fin], (pos[0] - debut, pos[1] - debut), True
+
+
+def _ligne_csv(contenu: str, citation: str | None, champ: str) -> tuple[str, tuple[int, int] | None]:
+    """CSV (liste UE, RappelConso) : en-tête + lignes autour de l'entrée « colonne=valeur »."""
+    import csv
+    colonne, valeur = champ.split("=", 1)
+    lignes = contenu.lstrip("﻿").splitlines()
+    if not lignes:
+        return "", None
+    entete = next(csv.reader([lignes[0]], delimiter=";"))
+    if colonne not in entete:
+        return "\n".join(lignes[:50]), None
+    k = entete.index(colonne)
+    cible = None
+    for i, ligne in enumerate(lignes[1:], start=1):
+        if valeur not in ligne:
+            continue
+        try:
+            champs = next(csv.reader([ligne], delimiter=";"))
+        except (csv.Error, StopIteration):
+            continue
+        if len(champs) > k and champs[k] == valeur and (cible is None or (citation and citation in ligne)):
+            cible = i
+            if not citation or citation in ligne:
+                break
+    if cible is None:
+        return "\n".join(lignes[:50]), None
+    gardees = [lignes[0]] + lignes[max(1, cible - 5): cible + 6]
+    texte = "\n".join(gardees)
+    return texte, _ligne(texte, gardees.index(lignes[cible], 1))
+
+
+def copie_surlignee(rep: ReponseBrute, citation: str | None = None, champ: str | None = None,
+                    texte_principal=None) -> dict:
+    """Ce que montre l'écran « Copie enregistrée » : le contenu à afficher et la partie surlignée.
+
+    - JSON → indenté, la ligne du champ surlignée (ou, pour un texte rangé dans un champ, ce texte
+      avec la phrase citée surlignée) ;
+    - page HTML → le TEXTE extrait (jamais le HTML), la phrase citée surlignée ;
+    - CSV → la ligne de l'entrée surlignée.
+    """
+    contenu = rep.contenu or ""
+    try:
+        obj = json.loads(contenu)
+    except ValueError:
+        obj = None
+    res: dict = {"format": "texte", "titre": None, "texte": "", "surlignage": None, "tronque": False}
+    if obj is not None:
+        if champ and citation:
+            try:
+                v = valeur_chemin(obj, champ)
+            except KeyError:
+                v = None
+            if isinstance(v, str):
+                texte, pos = v, trouver_position(citation, v)
+                res["titre"] = f"texte du champ « {champ} » de la réponse enregistrée"
+            else:
+                texte, pos = position_champ_json(obj, champ)
+                res["format"] = "json"
+        elif champ:
+            texte, pos = position_champ_json(obj, champ)
+            res["format"] = "json"
+        else:
+            texte = json.dumps(obj, ensure_ascii=False, indent=2)
+            pos = trouver_position(citation, texte) if citation else None
+            res["format"] = "json"
+    elif champ and "=" in champ:
+        texte, pos = _ligne_csv(contenu, citation, champ)
+        res["format"] = "csv"
+        res["titre"] = "en-tête et lignes autour de l'entrée (fichier complet : voir le contenu brut)"
+    else:
+        candidats = [("texte extrait de la page", rep.texte_nettoye)]
+        if texte_principal is not None:
+            candidats.append(("texte principal de la page", texte_principal(contenu)))
+        texte, pos = rep.texte_nettoye or "", None
+        for titre, t in candidats:
+            if t and citation and (p := trouver_position(citation, t)):
+                texte, pos, res["titre"] = t, p, titre
+                break
+        if pos is None and citation and (p := trouver_position(citation, contenu)):
+            # Passage seulement dans le fichier brut (ex. un membre iXBRL dans un XML) : affiché en texte.
+            texte, pos, res["titre"] = contenu, p, "contenu brut (affiché comme texte)"
+        if not texte:
+            texte = (texte_principal(contenu) if texte_principal else "") or contenu
+    texte, pos, tronque = _fenetre(texte, pos)
+    res.update(texte=texte, surlignage=list(pos) if pos else None, tronque=tronque,
+               trouve=pos is not None if (citation or champ) else None)
+    return res
+
+
 def preuves_dump(*preuves: Preuve | None) -> list[dict]:
     return [p.model_dump(mode="json") for p in preuves if p is not None]
 

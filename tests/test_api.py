@@ -197,3 +197,19 @@ async def test_demande_corrigee_reliee_a_l_ancienne(api):
     # Parent inconnu → 404
     r = await client.post("/evaluations", json={"nom": "X", "pays": "FR", "parent_id": 9999})
     assert r.status_code == 404
+
+
+async def test_copie_enregistree_surlignee(api):
+    from app.modeles import ReponseBrute
+    from datetime import datetime, timezone
+    client = api(etapes())
+    rep = await main.services.depot.cache_ecrire(ReponseBrute(
+        source="vies", cle="k", url="https://ec.europa.eu/taxation_customs/vies/rest-api/ms/FR/vat/63197513214",
+        statut_http=200, recupere_le=datetime(2026, 12, 2, tzinfo=timezone.utc), hash="h",
+        contenu='{"isValid": true, "valid": true, "name": "ENSTA"}'))
+    r = await client.get(f"/sources/{rep.id}", params={"champ": "valid"})
+    assert r.status_code == 200
+    a = r.json()["affichage"]
+    d, f = a["surlignage"]
+    assert a["format"] == "json" and a["texte"][d:f] == '  "valid": true,' and a["trouve"] is True
+    assert (await client.get("/sources/999")).status_code == 404

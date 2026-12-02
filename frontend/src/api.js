@@ -21,7 +21,13 @@ export const api = {
   lister: (nom) => appel("GET", "/evaluations" + (nom ? `?nom=${encodeURIComponent(nom)}` : "")),
   lire: (id) => appel("GET", `/evaluations/${id}`),
   sources: (id) => appel("GET", `/evaluations/${id}/sources`),
-  source: (id) => appel("GET", `/sources/${id}`),
+  source: (id, surlignage = {}) => {
+    const q = new URLSearchParams();
+    if (surlignage.citation) q.set("citation", surlignage.citation);
+    if (surlignage.champ) q.set("champ", surlignage.champ);
+    const suite = q.toString();
+    return appel("GET", `/sources/${id}` + (suite ? `?${suite}` : ""));
+  },
   choix: (id, corps) => appel("POST", `/evaluations/${id}/choix`, corps),
   examen: (id, corps) => appel("POST", `/evaluations/${id}/examen`, corps),
   decision: (id, corps) => appel("POST", `/evaluations/${id}/decision`, corps),

@@ -21,7 +21,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .tableau { width: 100%; border-collapse: collapse; background: #fff; margin-top: 10px; }
 .tableau th, .tableau td { text-align: left; padding: 7px 9px; border-bottom: 1px solid #e3e7ec; font-size: 0.92rem; }
 .filtre { width: 280px; }
-.brut { background: #fff; padding: 12px; border: 1px solid #d9dee4; overflow: auto; font-size: 0.8rem; }
+.brut { background: #fff; padding: 12px; border: 1px solid #d9dee4; overflow: auto; font-size: 0.8rem; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 75vh; }
 .petit { font-size: 0.82rem; color: #56616e; }
 small { font-weight: normal; color: #56616e; }
 .frise { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; list-style: none; padding: 0; margin: 14px 0; }
@@ -90,3 +90,5 @@ textarea { width: 100%; min-height: 54px; margin: 8px 0; box-sizing: border-box;
 .reliee td { background: #fafbfc; }
 .mesures { margin: 4px 0 10px; }
 h4 { margin: 10px 0 4px; font-size: 0.92rem; }
+.brut mark { background: #ffe066; padding: 1px 0; }
+.trouve { background: #fff8d6; border: 1px solid #f0d97a; border-radius: 6px; padding: 6px 9px; font-size: 0.9rem; }
