@@ -2,13 +2,15 @@
 LLM…) et on doit obtenir les statuts attendus, et les mêmes à chaque fois. Aucun réseau.
 
 Parcours complets, enregistrés le 02/12/2026 avec `outils/evaluer.py --enregistrer` et le LLM
-Command Code (deepseek/deepseek-v4.1-flash). Statuts vérifiés à la main avant d'être écrits ici :
+Command Code (deepseek/deepseek-v4.1-flash), réenregistrés le même jour après la consigne « e6-v2 »
+(Safety Gate lu par le LLM ; champs marque et fabricant). Statuts vérifiés à la main avant d'être écrits ici :
 - Etngroup (France) : niveau B (nom légal + code postal du site = registre) → IDENTIFIÉ ; site
   « distributeur » + code 46.69A → VÉRIFIÉ ; aucun événement → « Favorable ».
 - Int Technics (Pologne) : le site affiche le KRS 0000349516 → niveau A ; finances
   INFORMATION INSUFFISANTE (comptes polonais sans accès automatique gratuit) → « Favorable avec réserves ».
 - Rexel France (France, site rexel.fr) : niveau A ; amende de l'Autorité de la concurrence
-  (30/10/2024) visant le groupe Rexel → « rattaché au groupe » (R6.7), alerte À EXAMINER.
+  (30/10/2024) visant le groupe Rexel → « rattaché au groupe » (R6.7) : 5 articles sur cette même
+  amende (rexel.com, autoritedelaconcurrence.fr, tedmag, distributionlawcenter, Yahoo), 5 alertes À EXAMINER.
 Scénario « LLM en panne » : Int Technics enregistré le 01/12/2026 sans aucune réponse du LLM.
 Sans le KRS lu sur le site, le candidat vient d'un annuaire (niveau C) → AMBIGU → pause ; les
 étapes qui ont besoin du LLM donnent INFORMATION INSUFFISANTE, jamais une conclusion négative.
@@ -82,7 +84,7 @@ V = "VÉRIFIÉ"
       4: (V, "R4.4", 0), 5: ("INFORMATION INSUFFISANTE", "R5.0", 0), 6: (V, "R6.0", 0)}),
     ("rexel_france.json.gz", "Rexel France", "FR", "rexel.fr", "fr:siren:309304616", "Favorable avec réserves",
      {0: ("IDENTIFIÉ", "R0.1", 0), 1: (V, "R1.1", 0), 2: (V, "R2.1", 0), 3: (V, "R3.0", 0),
-      4: (V, "R4.4", 0), 5: (V, "R5.0", 0), 6: (V, "R6.7", 2)}),
+      4: (V, "R4.4", 0), 5: (V, "R5.0", 0), 6: (V, "R6.7", 5)}),
 ])
 async def test_parcours_complets_statuts_attendus(fichier, nom, pays, site, entite, projet, attendus, monkeypatch):
     premier = await evaluer(fichier, nom, pays, monkeypatch, site)

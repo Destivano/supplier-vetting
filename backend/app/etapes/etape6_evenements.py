@@ -2,8 +2,12 @@
 
 Sources : moteur de recherche (4 requêtes, 10 résultats chacune), RappelConso (fichier complet du
 jour), Safety Gate (UE) par le moteur de recherche limité à son domaine.
-Filtre avant le LLM : URL en double, annuaires, articles sans le nom normalisé ; au plus 10 articles.
-Le LLM extrait les faits de chaque article ; il ne dit jamais si c'est la même entreprise.
+Filtre avant le LLM : URL en double, annuaires, textes sans le nom normalisé ; au plus 10 articles
+et 10 alertes Safety Gate.
+Articles ET alertes Safety Gate suivent le même chemin : le LLM extrait les faits cités (entreprise,
+fabricant, marque, ville…), le vérificateur les contrôle, la règle rattacher() décide. Le LLM ne dit
+jamais si c'est la même entreprise. Un simple mot trouvé dans le texte (« orange » couleur du
+produit) ne crée jamais d'alerte.
 """
 
 from __future__ import annotations
@@ -21,9 +25,13 @@ from ..sources.client_http import SourceIndisponible, empreinte
 from ..sources.recherche_web import est_annuaire, rechercher
 from . import extraire_et_verifier
 
-VERSION_PROMPT = "e6-v1"
-CONSIGNE = """Le texte est un article. Informations à extraire, seulement si elles sont écrites :
-- nom_entreprise : nom de l'entreprise concernée par l'événement
+VERSION_PROMPT = "e6-v2"
+CONSIGNE = """Le texte est un article ou une alerte sur un produit. Informations à extraire, seulement si elles sont écrites :
+- nom_entreprise : nom d'une ENTREPRISE concernée par l'événement (fabricant, vendeur, importateur,
+  entreprise condamnée…). Jamais une couleur, un fruit, un matériau ou un mot courant
+  (exemple : « couleur : orange » → rien à extraire pour nom_entreprise)
+- marque : marque du produit concerné
+- fabricant : fabricant ou importateur du produit concerné
 - ville : ville de cette entreprise
 - siren : numéro SIREN ou SIRET de cette entreprise
 - dirigeant : nom d'un dirigeant de cette entreprise
@@ -33,6 +41,7 @@ Ne dis jamais si c'est la même entreprise qu'une autre. Une entrée par informa
 MOTS_FR = ("condamnation", "fraude", "litige", "rappel produit")
 MOTS_EN = ("conviction", "fraud", "lawsuit", "recall")
 MAX_ARTICLES = 10
+MAX_SAFETY_GATE = 10
 
 
 async def etape6(ctx: ContexteEvaluation) -> ResultatEtape:
@@ -89,12 +98,17 @@ async def etape6(ctx: ContexteEvaluation) -> ResultatEtape:
         articles.append((r, texte))
     articles = articles[:MAX_ARTICLES]
 
-    # 3. LLM extracteur + vérificateur, puis règle de rattachement.
+    # 3. LLM extracteur + vérificateur, puis règle de rattachement (presse et Safety Gate).
     ident = Identite(numero=e.numero if e.schema_id == "siren" else None, noms=noms, ville=e.ville or None,
                      dirigeants=[x.nom_complet for x in e.dirigeants if x.type == "physique"],
                      groupe=groupe_noms)
     evenements, groupe, non_rattaches, ecartes, faits_tous, rejetes = [], [], [], [], [], []
-    for r, texte in articles:
+    panne_llm = False
+
+    async def lire(r: dict, texte: str, type_defaut: str | None = None, prefixe: str = "") -> None:
+        """Un texte → faits vérifiés → rattacher(). type_defaut : type si aucun n'est extrait
+        (une alerte Safety Gate est toujours une alerte produit)."""
+        nonlocal panne_llm, rejetes, faits_tous
         extrait = passages(texte, noms + groupe_noms, reglages.llm_max_caracteres, contexte=400)
         page = TextePage(url=r["url"], hash=empreinte(extrait), texte=extrait)
         gardes, rej, erreur = await extraire_et_verifier(ctx, consigne=CONSIGNE,
@@ -102,22 +116,30 @@ async def etape6(ctx: ContexteEvaluation) -> ResultatEtape:
         if erreur:
             if "JSON invalide" in erreur:
                 ignores["lus_sans_faits"] = ignores.get("lus_sans_faits", 0) + 1
-                continue
+                return
             pannes.append(f"LLM ({erreur})")
-            break
+            panne_llm = True
+            return
         rejetes += rej
         faits_tous += gardes
         par_champ: dict[str, list[str]] = {}
         for f in gardes:
             par_champ.setdefault(f.champ, []).append(f.valeur)
         types = [t for t in (type_evenement(v) for v in par_champ.get("type_evenement", [])) if t]
+        if not types and type_defaut:
+            types = [type_defaut]
         if not types:
-            continue  # l'article ne décrit pas d'événement négatif
+            return  # le texte ne décrit pas d'événement négatif
         decision, raison = rattacher(par_champ, ident)
         info = {"url": r["url"], "titre": r.get("title"), "type": types[0],
-                "date": (par_champ.get("date") or [None])[0], "raison": raison}
+                "date": (par_champ.get("date") or [None])[0], "raison": prefixe + raison}
         {"rattache": evenements, "groupe": groupe, "ecarte": ecartes,
          "non_rattache": non_rattaches}[decision].append(info)
+
+    for r, texte in articles:
+        if panne_llm:
+            break
+        await lire(r, texte)
 
     # 4. RappelConso : marque = nom du fournisseur.
     try:
@@ -130,21 +152,29 @@ async def etape6(ctx: ContexteEvaluation) -> ResultatEtape:
     except SourceIndisponible as err:
         pannes.append(f"RappelConso ({err.raison})")
 
-    # 5. Safety Gate (UE) : pas d'API publique, recherche limitée à son domaine.
+    # 5. Safety Gate (UE) : pas d'API publique, recherche limitée à son domaine. Les alertes qui
+    # contiennent le nom passent par le LLM, le vérificateur et rattacher(), comme la presse.
+    alertes_sg = []
     try:
-        res, rep = await rechercher(ctx.http, f'"{d.nom}" Safety Gate alert', 10,
+        res, rep = await rechercher(ctx.http, f'"{d.nom}" Safety Gate alert', 10, contenu_brut=True,
                                     domaines=["ec.europa.eu/safety-gate-alerts"])
         sources.append(rep.source_utilisee("Safety Gate (UE) via le moteur de recherche"))
         consultees.append("Safety Gate")
         for r in res:
-            if "safety-gate" in r.get("url", "") and any(nom_present(n, r.get("content", "") + " " + r.get("title", "")) for n in noms):
-                evenements.append({"url": r["url"], "titre": r.get("title"), "type": "rappel", "date": None,
-                                   "raison": "Safety Gate : alerte qui cite le nom du fournisseur"})
+            texte = f"{r.get('title') or ''}\n{r.get('raw_content') or r.get('content') or ''}".strip()
+            if "safety-gate" in r.get("url", "") and any(nom_present(n, texte) for n in noms + groupe_noms):
+                alertes_sg.append((r, texte))
     except SourceIndisponible as err:
         pannes.append(f"Safety Gate ({err.raison})")
+    alertes_sg = alertes_sg[:MAX_SAFETY_GATE]
+    for r, texte in alertes_sg:
+        if panne_llm:
+            break
+        await lire(r, texte, type_defaut="rappel", prefixe="Safety Gate : ")
 
     c = regle_etape6(evenements, consultees, pannes, ctx.aujourdhui.strftime("%d/%m/%Y"), groupe)
-    raisons = c.raisons + [f"{len(articles)} article(s) lus par le LLM ; ignorés avant le LLM : "
+    raisons = c.raisons + [f"{len(articles)} article(s) et {len(alertes_sg)} alerte(s) Safety Gate lus par le LLM ; "
+                           f"ignorés avant le LLM : "
                            f"{ignores['annuaire']} annuaire(s), {ignores['sans_le_nom']} sans le nom"]
     if non_rattaches:
         raisons.append(f"{len(non_rattaches)} article(s) non rattaché(s) (homonymes possibles), sans alerte")

@@ -7,7 +7,11 @@ Rattachement : faits de chaque article comparés à l'identité de l'étape 0.
 - l'article vise le GROUPE (sans le SIREN de l'entité) : le nom cité est celui de la société mère
   (GLEIF) ou le nom du groupe (le nom de l'entité sans « France » : « Rexel » pour « Rexel France »)
   → « rattaché au groupe » : affiché avec l'alerte À EXAMINER, jamais NON SATISFAIT ;
-- nom seul → « articles non rattachés (homonymes possibles) », sans alerte.
+- nom seul → « articles non rattachés (homonymes possibles) », sans alerte ;
+- le « fabricant » (ou importateur) d'un produit est traité comme le nom de l'entreprise ;
+- marque ou fabricant IDENTIQUE au nom du fournisseur après normalisation (comme RappelConso) →
+  rattaché, « homonyme possible : à vérifier » (À EXAMINER) ; un nom seulement proche ne suffit pas ;
+- aucun nom d'entreprise extrait → pas de rattachement, pas d'alerte.
 Statut : un événement rattaché (à l'entité ou au groupe) → À EXAMINER ; rien → VÉRIFIÉ + sources
 consultées ; une source en panne → INFORMATION INSUFFISANTE.
 """
@@ -89,20 +93,23 @@ def rattacher(faits: dict[str, list[str]], ident: Identite) -> tuple[str, str]:
         if ident.numero in sirens:
             return "rattache", f"même SIREN ({ident.numero})"
         return "ecarte", f"SIREN différent ({', '.join(sorted(sirens))})"
-    noms = faits.get("nom_entreprise", [])
+    noms = faits.get("nom_entreprise", []) + faits.get("fabricant", [])
     groupe = next((n for n in noms if _vise_le_groupe(n, ident)), None)
     nom_ok = any(_proche(n, x) for n in noms for x in ident.noms if not _vise_le_groupe(n, ident))
-    if not nom_ok:
-        if groupe:
-            return "groupe", f"l'article vise le groupe « {groupe} » (société mère), pas l'entité elle-même"
-        return "non_rattache", "nom de l'entreprise non cité"
-    if ident.ville and any(normaliser_nom(v) == normaliser_nom(ident.ville) for v in faits.get("ville", [])):
-        return "rattache", f"même nom et même ville ({ident.ville})"
-    if any(_proche(d, x, 90) for d in faits.get("dirigeant", []) for x in ident.dirigeants):
-        return "rattache", "même nom et même dirigeant"
+    if nom_ok:
+        if ident.ville and any(normaliser_nom(v) == normaliser_nom(ident.ville) for v in faits.get("ville", [])):
+            return "rattache", f"même nom et même ville ({ident.ville})"
+        if any(_proche(d, x, 90) for d in faits.get("dirigeant", []) for x in ident.dirigeants):
+            return "rattache", "même nom et même dirigeant"
+    cibles = {normaliser_nom(x) for x in ident.noms if len(normaliser_nom(x)) >= 3}
+    for champ in ("marque", "fabricant"):
+        if any(normaliser_nom(v) in cibles for v in faits.get(champ, [])):
+            return "rattache", f"{champ} identique au nom du fournisseur (homonyme possible : à vérifier)"
     if groupe:
         return "groupe", f"l'article vise le groupe « {groupe} » (société mère), pas l'entité elle-même"
-    return "non_rattache", "nom seul (homonyme possible)"
+    if nom_ok:
+        return "non_rattache", "nom seul (homonyme possible)"
+    return "non_rattache", "nom de l'entreprise non cité"
 
 
 @dataclass
