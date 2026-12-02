@@ -10,8 +10,9 @@ une recherche web et un LLM. L'acheteur reçoit un **projet de décision expliqu
 - **Aucun refus automatique** : Favorable / Favorable avec réserves / À approfondir / Arrêté.
 - **Chaque conclusion garde sa preuve** : URL, date de récupération, citation exacte, règle, contenu enregistré.
 
-Documents : [DESIGN.md](DESIGN.md) (conception et décisions), [RAPPORT.md](RAPPORT.md) (résultats,
-tests, limites), [JOURNAL.md](JOURNAL.md) (une ligne par commit).
+Documents : [NOTE.md](NOTE.md) (note de synthèse : périmètre, critères, architecture, compromis),
+[DESIGN.md](DESIGN.md) (conception et décisions), [RAPPORT.md](RAPPORT.md) (résultats, tests,
+limites), [JOURNAL.md](JOURNAL.md) (une ligne par commit).
 
 ## Lancer l'application
 
@@ -78,7 +79,9 @@ Les durées de cache, les limites de débit et les seuils des règles sont dans 
 6. **Corriger la demande** (ou « Proposer une correction » par l'assistant IA) : nouvelle évaluation
    reliée à l'ancienne. **Historique** : toutes les évaluations, regroupées par correction.
 
-Durée typique d'une évaluation complète : 1 à 3 minutes. Avec Groq gratuit, la limite est de
+Durée typique d'une évaluation complète : environ 1 min 30 (34 à 130 s), pour 0,005 à 0,016 $ avec
+Command Code (DeepSeek V4.1 Flash). Une deuxième évaluation du même fournisseur est bien plus rapide
+grâce au cache. Si vous utilisez Groq gratuit à la place (`LLM_FOURNISSEUR=groq`), la limite est de
 8 000 jetons par minute et 200 000 par jour (environ 10 évaluations par jour).
 
 ## Développer et tester
