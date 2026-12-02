@@ -445,7 +445,7 @@ N("z_e6", "zone", "Étape 6 · Événements négatifs (condamnation, fraude, lit
 N("http6", "fetcher", "Client HTTP + cache", "e6", 7410, 520, notes=
   "1. Moteur de recherche : 4 requêtes « nom » + condamnation, + fraude, + litige, + rappel (avec le pays hors France), 10 premiers résultats par requête. Les URL en double et les annuaires sont écartés avant le téléchargement. Résultats et articles gardés 7 jours.\n"
   "2. RappelConso (données ouvertes, France) : le fichier complet est téléchargé une fois par jour pour toutes les évaluations, puis on y cherche le fournisseur (marque ou entreprise citée). Pas d'appel par fournisseur.\n"
-  "3. Safety Gate (UE) : recherche par nom, réponse gardée 7 jours.\n"
+  "3. Safety Gate (UE) : recherche par nom limitée à son domaine, réponse gardée 7 jours. Les alertes qui contiennent le nom vont à l'extracteur de texte puis au LLM, comme les articles (au plus 10).\n"
   "4. Transmet au moteur de règles les rappels trouvés et l'identité de l'étape 0 (SIREN, nom, ville, dirigeants).\n"
   "Pas de recherche de procédure collective ici : déjà faite à l'étape 1 (BODACC), pas de doublon.\n"
   "Panne ou pas de réponse → noté pour le moteur de règles (INFORMATION INSUFFISANTE).")
@@ -455,11 +455,12 @@ N("sg6", "registres", "Safety Gate (alertes produits, UE)", "e6", 7920, 630, 230
 N("txt6", "extract_html", "Extracteur de texte", "e6", 7410, 650, notes=
   "Nettoie chaque article (sans menus ni publicités), puis filtre avant le LLM :\n"
   "- le texte ne contient pas le nom du fournisseur (après normalisation) → article ignoré : il ne parle pas de lui\n"
-  "- sinon → envoyé au LLM, au plus 10 articles par évaluation, dans l'ordre du moteur de recherche (nombre à ajuster avec les mesures de coût)\n"
+  "- sinon → envoyé au LLM, au plus 10 articles et 10 alertes Safety Gate par évaluation, dans l'ordre du moteur de recherche (nombre à ajuster avec les mesures de coût)\n"
   "Ce filtre ne décide rien sur le fournisseur : il évite de payer le LLM pour des pages hors sujet. Les articles ignorés sont comptés dans le résultat.")
 N("llm6", "llm", "LLM extracteur", "e6", 7410, 780,
-  notes="Lit chaque article et renvoie des faits {champ, valeur, citation exacte, url} :\n"
-  "- nom de l'entreprise citée, ville, SIREN, nom du dirigeant\n"
+  notes="Lit chaque article et chaque alerte Safety Gate, et renvoie des faits {champ, valeur, citation exacte, url} :\n"
+  "- nom de l'entreprise citée (seulement une entreprise : jamais une couleur, un fruit ou un mot courant, ex. « couleur : orange »), ville, SIREN, nom du dirigeant\n"
+  "- marque et fabricant (ou importateur) du produit\n"
   "- date de l'événement\n"
   "- type : condamnation, fraude, litige, rappel\n"
   "Il ne dit jamais si c'est la même entreprise et ne donne jamais de statut. Ses appels vont aussi dans Traces LLM (flèche non dessinée pour garder le dessin lisible). Même cache LLM qu'à l'étape 0 : un article déjà lu n'est pas relu.")
@@ -472,7 +473,10 @@ N("rg6", "regles", "Moteur de règles · étape 6 (sans LLM)", "e6", 7410, 1040,
   "- nom + même ville ou même dirigeant → événement rattaché\n"
   "- l'article vise le GROUPE (société mère GLEIF, ou nom sans « France » : « Rexel » pour « Rexel France »), sans le SIREN de l'entité → « rattaché au groupe » : affiché avec l'alerte À EXAMINER « événement visant le groupe (société mère) », jamais NON SATISFAIT\n"
   "- nom seul → pas d'alerte : « articles non rattachés (homonymes possibles) »\n"
-  "Rappels (RappelConso, Safety Gate) : marque ou entreprise = nom du fournisseur → rattaché.\n\n"
+  "- fabricant du produit → traité comme le nom de l'entreprise\n"
+  "- marque ou fabricant IDENTIQUE au nom du fournisseur → rattaché « homonyme possible : à vérifier » (un nom seulement proche ne suffit pas)\n"
+  "- aucun nom d'entreprise extrait → pas d'alerte (un mot trouvé dans le texte ne suffit jamais)\n"
+  "RappelConso : marque = nom du fournisseur → rattaché.\n\n"
   "Statut de l'étape :\n"
   "- au moins un événement rattaché → À EXAMINER, avec type, date et source de chacun\n"
   "- rien trouvé → VÉRIFIÉ + « aucun événement trouvé dans : RappelConso, Safety Gate, 40 résultats de recherche, le … »\n"
@@ -485,7 +489,7 @@ c6 = [
   ("c6_hom", "Nom seul → pas d'alerte : listé dans « articles non rattachés (homonymes possibles) »"),
   ("c6_autre", "SIREN différent → article écarté, la raison est gardée"),
   ("c6_groupe", "« Le groupe Rexel condamné » pour Rexel France → rattaché au groupe : À EXAMINER « événement visant le groupe »"),
-  ("c6_rappel", "Rappel de produit (RappelConso, Safety Gate) au nom du fournisseur → À EXAMINER"),
+  ("c6_rappel", "Rappel de produit (RappelConso ; Safety Gate : marque ou fabricant identique au nom) → À EXAMINER ; « couleur : orange » → rien"),
   ("c6_rien", "Rien trouvé → VÉRIFIÉ : « aucun événement dans RappelConso, Safety Gate, 40 résultats, le 01/12/2026 »"),
   ("c6_panne", "Recherche ou source en panne → INFORMATION INSUFFISANTE (pas VÉRIFIÉ)"),
   ("c6_fin", "Pas de pause. À la fin : « J'ai examiné » + commentaire → actions_acheteur. Le statut reste À EXAMINER"),

@@ -262,17 +262,20 @@ Pour chaque étape : les sources, ce que le LLM extrait, et les règles. Les cas
 - **Sources** :
   - moteur de recherche : 4 requêtes « nom » + condamnation, fraude, litige et rappel, avec 10 résultats chacune ;
   - RappelConso : fichier complet téléchargé une fois par jour ;
-  - Safety Gate (UE).
+  - Safety Gate (UE), par le moteur de recherche limité à son domaine.
 
   Les procédures collectives ne sont pas cherchées ici : l'étape 1 le fait déjà.
-- **Filtre avant le LLM** : on ignore les URL en double, les annuaires et les articles qui ne contiennent pas le nom normalisé. Au plus 10 articles vont au LLM.
-- **LLM** : il extrait de chaque article le nom cité, la ville, le SIREN, le dirigeant, la date et le type d'événement. Il ne dit jamais si c'est la même entreprise.
+- **Filtre avant le LLM** : on ignore les URL en double, les annuaires et les textes qui ne contiennent pas le nom normalisé. Au plus 10 articles et 10 alertes Safety Gate vont au LLM.
+- **LLM** : articles et alertes Safety Gate suivent le même chemin (LLM → vérificateur → règle). Le LLM extrait de chaque texte le nom de l'entreprise (seulement une **entreprise** : fabricant, vendeur, importateur, entreprise condamnée ; jamais une couleur, un fruit, un matériau ou un mot courant), la **marque** et le **fabricant** du produit, la ville, le SIREN, le dirigeant, la date et le type d'événement. Il ne dit jamais si c'est la même entreprise. Un simple mot trouvé dans le texte ne crée jamais d'alerte. Une alerte Safety Gate sans type extrait compte comme un rappel de produit.
 - **Règle de rattachement** :
   - même SIREN → rattaché ;
   - SIREN différent → écarté (raison gardée) ;
   - nom + même ville ou même dirigeant → rattaché ;
   - l'article vise le **groupe**, sans le SIREN de l'entité : le nom cité est celui de la société mère (GLEIF) ou le nom du groupe (le nom de l'entité sans « France », ex. « Rexel » pour « Rexel France ») → **rattaché au groupe** : l'événement est affiché avec l'alerte À EXAMINER « événement visant le groupe (société mère) ». Jamais NON SATISFAIT pour ce seul cas ;
-  - nom seul → « articles non rattachés (homonymes possibles) », sans alerte.
+  - nom seul → « articles non rattachés (homonymes possibles) », sans alerte ;
+  - le **fabricant** (ou importateur) est traité comme le nom de l'entreprise (mêmes cas) ;
+  - **marque ou fabricant identique** au nom du fournisseur après normalisation (comme RappelConso) → rattaché, raison « marque identique au nom du fournisseur (homonyme possible : à vérifier) », alerte À EXAMINER. Un nom seulement proche (« Orangina » pour « Orange ») ne suffit pas ;
+  - aucun nom d'entreprise extrait → pas de rattachement, pas d'alerte.
 - **Statut** :
   - au moins un événement rattaché (à l'entité ou au groupe) → À EXAMINER, avec la date et la source ;
   - rien → VÉRIFIÉ + la liste des sources consultées ;
@@ -529,6 +532,7 @@ docker-compose.yml, .env.example, README.md
 | **Étape 0 : registre FR, recherches secondaires (02/12/2026)** | Erreur observée sur ABB : un site tiers belge donnait le code postal « 1170 » ; la recherche « nom légal + code postal » répondait HTTP 400 et toute la recherche était perdue (NON VÉRIFIABLE à tort). Seuls les codes postaux français (5 chiffres) sont envoyés, et l'échec d'une recherche secondaire (nom légal + code postal, SIREN lu sur un site) devient une note au lieu d'effacer les candidats. |
 | **Délai du LLM (02/12/2026)** | Délai de lecture de 120 s pour les sources LLM (25 s pour les autres). Erreur observée : le choix CPV groupé de DeepSeek (8 familles × 10 codes) était coupé à 25 s (ReadTimeout) → INFORMATION INSUFFISANTE, ou réussite après plusieurs essais (étape 4 d'Etngroup : 166 s). |
 | **Raisonnement de l'assistant (02/12/2026, demande de l'utilisateur)** | La consigne de l'assistant (version `assistant-v2`) demande trois temps, dans l'ordre des clés JSON : `reflexion` (il réfléchit d'abord : pourquoi la demande ne suffit pas, quelles sources garder ou écarter), puis la proposition, puis `resume` (2 à 4 phrases pour l'acheteur). L'écran affiche le résumé, et la réflexion complète dans un bloc dépliable, avec la mention « explication, non vérifiée ». Ce texte ne change ni la proposition ni sa vérification ; il est gardé aussi quand la proposition est rejetée. Le raisonnement interne de DeepSeek (`reasoning_content`) reste ignoré. |
+| **Étape 6 : Safety Gate lu par le LLM (02/12/2026)** | Erreur observée sur « Orange » : 3 alertes Safety Gate (hochet orange et vert, projectiles à ventouse orange, poisson orange) étaient rattachées à la société Orange, car une alerte était gardée dès que le nom était trouvé dans le texte. Désormais, les alertes qui contiennent le nom passent par le LLM, le vérificateur et `rattacher()`, comme la presse (au plus 10). Consigne `e6-v2` : nom d'entreprise seulement pour une entreprise ; nouveaux champs `marque` et `fabricant`. Règle : fabricant = nom d'entreprise ; marque ou fabricant identique au nom → rattaché « à vérifier ». Les 3 parcours enregistrés ont été réenregistrés (nouvelle clé du cache LLM). |
 | **Libellés NAF** | Fichier officiel de l'INSEE (NAF rév. 2), versionné dans `app/donnees`. |
 
 ### À revoir plus tard
@@ -538,5 +542,6 @@ docker-compose.yml, .env.example, README.md
 - Recherche CPV : le bon code peut manquer dans les 10 plus proches (pour « variateur de vitesse », ni « Convertisseurs » ni « Convertisseur de fréquence » n'y sont) : modèle d'embeddings plus grand, ou libellés anglais.
 - Distributeur agréé par la marque, intermédiaires.
 - Ancienneté des événements négatifs (plus de 5 ans) ; Judilibre ; homonymes dans les rappels.
+- RappelConso compare la marque exactement, sans le LLM : une marque homonyme du fournisseur (une marque « Orange » d'un autre fabricant) reste possible, signalée À EXAMINER.
 - « Je ne sais pas » à l'étape 2 : renvoi au responsable conformité.
 - Seuils (rapidfuzz 85, 12 mois, 20 %) : à ajuster avec les actions des acheteurs.

@@ -96,7 +96,7 @@ inventée, pas de limite par jour, pas de 400 « JSON non produit ».
 
 ## 3. Tests ciblés
 
-`python -m pytest -q` : **159 tests** (environ 1 min). **154** tournent toujours sans réseau ; les 5
+`python -m pytest -q` : **175 tests** (environ 1 min). **170** tournent toujours sans réseau ; les 5
 autres sont ignorés si leur cible ne répond pas : 4 tests `postgres` (vraie base) et 1 test `smoke`
 (application lancée). Le script `outils/smoke.ps1` lance l'application (`docker compose up -d
 --build`), attend `/sante`, lance ces 5 tests et construit l'interface : **tout est vert** le 02/12/2026.
@@ -114,6 +114,8 @@ autres sont ignorés si leur cible ne répond pas : 4 tests `postgres` (vraie ba
 | `test_api.py` (nouveau) | routes FastAPI (ASGITransport, sans PostgreSQL) : créer et lire ; **Valider → 409 tant qu'un point À EXAMINER, CONTRADICTOIRE ou NON SATISFAIT n'est pas examiné**, puis 200 ; statut identique avant et après l'examen ; « Arrêté » : Valider 409, Refuser 200 ; Modifier sans condition → 422 ; clé d'examen inconnue → 422 ; pause AMBIGU (candidat, « aucun ») ; demande corrigée reliée à l'ancienne |
 | `test_client_http.py` | cache, panne, 404, 429, 401 ; LLM : cache et traces, JSON invalide et 400 → un seul nouvel essai ; **Command Code** (MockTransport) : succès avec raisonnement ignoré et coût réel, 429, JSON invalide, sans clé |
 | `test_registres_etrangers.py` | KRS, PRH, comptes iXBRL sur des réponses réelles ; **code postal étranger ignoré par le registre FR** (erreur d'ABB) |
+| `test_etape6_safety_gate.py` (nouveau) | Safety Gate par le même chemin que la presse (LLM simulé) : **« Couleur : orange » pour Orange → aucune alerte** ; « Fabricant : Orange SA », Paris → rattaché, À EXAMINER ; « Marque : Orange » → rattaché (marque identique) ; « Marque : Orangina » → non rattaché ; au plus 10 alertes lues ; règle `rattacher()` avec marque et fabricant (7 cas) |
+| `test_assistant.py` | proposition vérifiée, citation inventée rejetée ; réflexion et résumé du raisonnement renvoyés, même quand la proposition est rejetée |
 | `test_integration.py` | **rejeu** sans réseau, deux fois, avec les **statuts attendus vérifiés à la main** : Etngroup, Int Technics et Rexel France (parcours complets enregistrés avec DeepSeek le 02/12) + scénario « LLM en panne » |
 | `test_base_postgres.py` (nouveau, `postgres`) | schéma appliqué deux fois ; `actions_acheteur` : INSERT accepté, UPDATE et DELETE refusés par le déclencheur ; `sources_cache` écrit puis relu ; `cpv_plus_proche` avec pgvector |
 | `test_smoke.py` (nouveau, `smoke`) | `GET /sante` → 200, l'API et la base répondent |
@@ -130,7 +132,7 @@ autres sont ignorés si leur cible ne répond pas : 4 tests `postgres` (vraie ba
 
 ## 4. Erreurs et limites observées
 
-Sept erreurs ont été trouvées en relisant les résultats réels ; **six sont corrigées**.
+Huit erreurs ont été trouvées en relisant les résultats réels ; **sept sont corrigées** (la n° 3 en partie).
 
 1. **Un site tiers pris pour le fournisseur (corrigé le 01/12)**. Pour « Rexel », une page d'offres
    d'emploi (welcometothejungle.com) donnait le SIREN de l'éditeur du site → IDENTIFIÉ à tort.
@@ -152,7 +154,8 @@ Sept erreurs ont été trouvées en relisant les résultats réels ; **six sont 
    la concurrence contre Rexel était rangée parmi les homonymes possibles, sans alerte, pour Rexel
    France. Correction : nouveau cas « rattaché au groupe » (société mère GLEIF, ou nom sans
    « France ») → alerte À EXAMINER « événement visant le groupe (société mère) », jamais NON
-   SATISFAIT. Résultat réel : les 2 articles sont maintenant signalés pour Rexel France.
+   SATISFAIT. Résultat réel : les articles sur cette amende sont maintenant signalés pour Rexel France
+   (2 articles, puis 5 depuis la consigne « e6-v2 », tous sur la même amende du 30/10/2024).
    **Limite** : si l'acheteur tape « Rexel » (et non « Rexel France »), « Rexel » est le nom demandé
    lui-même : les articles restent « non rattachés (homonymes possibles) ».
 6. **Code postal étranger envoyé au registre français (nouveau, corrigé le 02/12)**. Pour ABB, un
@@ -165,6 +168,25 @@ Sept erreurs ont été trouvées en relisant les résultats réels ; **six sont 
 7. **Appel LLM coupé par le délai du client HTTP (nouveau, corrigé le 02/12)**. Le choix CPV groupé
    de DeepSeek dépassait 25 s (ReadTimeout) : produit « choix du code CPV impossible » dans
    l'application Docker. Délai des sources LLM passé à 120 s (voir § 6).
+
+8. **« orange », couleur du produit, pris pour la société Orange (nouveau, corrigé le 02/12)**. Pour
+   « Orange » (France), l'étape 6 donnait 3 alertes Safety Gate sur des produits sans rapport : un
+   hochet orange et vert (alerte 38090), des projectiles à ventouse orange, un poisson orange. Cause :
+   une alerte Safety Gate était gardée dès que le mot « orange » était dans le texte, sans LLM, sans
+   vérificateur et sans règle de rattachement. Correction : Safety Gate passe par le même chemin que
+   la presse (LLM → vérificateur → `rattacher()`) ; la consigne dit que « couleur : orange » n'est
+   pas un nom d'entreprise ; nouveaux champs marque et fabricant, rattachés seulement si identiques
+   au nom du fournisseur (« à vérifier »).
+
+   | Orange (France), étape 6 | Avant | Après |
+   |---|---|---|
+   | Alertes Safety Gate | 3 (produits de couleur orange) | **0** |
+   | Statut de l'étape 6 | VÉRIFIÉ + À EXAMINER (R6.5) | VÉRIFIÉ, rien trouvé (R6.0) |
+   | Mêmes 3 alertes rejouées dans le nouveau code (DeepSeek) | — | lues par le LLM, aucun nom d'entreprise extrait → non rattachées, sans alerte |
+   | Nouvelle évaluation réelle (Docker, n° 15) | — | 2 alertes lues (dont un jouet de marque Small Foot vendu par Rakuten France) → non rattachées |
+
+   La recherche Safety Gate ne renvoie pas les mêmes alertes d'un jour à l'autre (et le texte
+   complet est maintenant demandé) : c'est pourquoi les 3 alertes d'avant ont aussi été rejouées.
 
 Limites importantes :
 - **Coût et dépendance au LLM payant** : sans crédits Command Code (et sans clé Groq dans `.env`),
