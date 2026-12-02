@@ -51,11 +51,12 @@ STATUTS_A_REESSAYER = {429, 500, 502, 503, 504}
 class SourceIndisponible(Exception):
     """Panne d'une source (après les essais) : ce n'est pas un fait sur le fournisseur."""
 
-    def __init__(self, source: str, raison: str, statut_http: int | None = None):
+    def __init__(self, source: str, raison: str, statut_http: int | None = None, corps: str = ""):
         super().__init__(f"{source} indisponible : {raison}")
         self.source = source
         self.raison = raison
         self.statut_http = statut_http
+        self.corps = corps  # début de la réponse d'erreur (ex. HTTP 400 : la raison donnée par l'API)
 
 
 class ReponseInvalide(Exception):
@@ -184,7 +185,7 @@ class ClientHTTP:
                 await asyncio.sleep(min(self._attente(rep, essai), self.attente_max_s))
                 continue
             # Autre code (400, 410…) : pas de nouvel essai.
-            raise SourceIndisponible(source, f"HTTP {statut}", statut)
+            raise SourceIndisponible(source, f"HTTP {statut}", statut, corps=rep.text[:500])
         raise SourceIndisponible(source, derniere_erreur, statut)
 
 

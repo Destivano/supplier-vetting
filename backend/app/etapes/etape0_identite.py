@@ -39,6 +39,13 @@ MOTS_UTILES = ["siren", "siret", "rcs", "r.c.s", "tva", "vat", "krs", "nip", "re
 MOTIF_IDENTIFIANT = re.compile(
     r"siren|siret|r\.?c\.?s|tva|vat|krs|nip|regon|y-tunnus|business id|\d{3}\s?\d{3}\s?\d{3}", re.I)
 MAX_D = 8
+MESSAGE_NOM_TROP_COURT = ("nom trop court pour le registre (3 lettres minimum par mot) : tapez le nom légal "
+                          "complet, par exemple STMicroelectronics au lieu de ST")
+
+
+def nom_trop_court(e: SourceIndisponible) -> bool:
+    """Le registre français refuse le nom (HTTP 400 « 3 caractères minimum ») : ce n'est pas une panne."""
+    return e.statut_http == 400 and "3 caractères minimum" in (e.corps or "")
 
 
 async def analyser_site(ctx: ContexteEvaluation, url: str) -> dict:
@@ -167,7 +174,10 @@ async def etape0(ctx: ContexteEvaluation) -> ResultatEtape:
         except SourceIndisponible as e:
             registre_accessible = False
             sources.append(SourceUtilisee(nom=registre.nom, url="", erreur=e.raison))
-            manque.append(f"{registre.nom} indisponible ({e.raison})")
+            if nom_trop_court(e):
+                manque.append(MESSAGE_NOM_TROP_COURT)
+            else:
+                manque.append(f"{registre.nom} indisponible ({e.raison})")
     else:
         manque.append(f"pas de registre officiel accessible pour le pays « {NOMS_PAYS.get(d.pays, d.pays)} »")
 
