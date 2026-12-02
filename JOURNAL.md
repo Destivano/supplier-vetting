@@ -18,3 +18,4 @@ Une ligne par commit (date, phase, contenu).
 | 02/12/2026 | B1 | Recherche CPV corrigée : 10 codes les plus proches, un appel LLM groupé choisit, la règle vérifie que le code est dans la liste (« variateur de vitesse » ne donne plus « Limiteurs de vitesse ») |
 | 02/12/2026 | B1 | Fins de ligne : .gitattributes (LF partout), fichiers renormalisés (aucun changement de contenu) |
 | 02/12/2026 | B2 | Étape 6 : nouveau cas « rattaché au groupe » (société mère GLEIF ou nom sans « France ») → alerte À EXAMINER, jamais NON SATISFAIT ; filtre avant LLM élargi au nom du groupe ; dessin mis à jour |
+| 02/12/2026 | B3a | tests/test_api.py : routes FastAPI (créer, lire, examen obligatoire avant Valider, statut inchangé, Arrêté, Modifier, pauses AMBIGU, demande corrigée) |
