@@ -159,15 +159,16 @@ N("rg1", "regles", "Moteur de règles · étape 1 (sans LLM)", "e1", 1530, 700, 
   "Pas de LLM : les données sont déjà des champs (etatAdministratif, familleavis, jugement).\n"
   "- active + aucune procédure → VÉRIFIÉ\n"
   "- cessée → NON SATISFAIT\n"
+  "- liquidation judiciaire en cours → NON SATISFAIT (comme une entreprise cessée)\n"
   "- active + redressement judiciaire → VÉRIFIÉ + alerte À EXAMINER\n"
   "- étape 0 NON VÉRIFIABLE → au mieux DÉCLARÉ\n"
-  "- le site dit « actif » mais le registre dit « cessée » → le registre fait foi (à confirmer)")
+  "- le site répond (il semble actif) mais le registre dit « cessée » → le registre fait foi")
 N("c1_ok", "note", "Active, aucune procédure → VÉRIFIÉ → l'orchestrateur lance l'étape 2", "e1", 1540, 840, 340, 70)
 N("c1_ces", "note", "Cessée → NON SATISFAIT → ARRÊT, la raison est affichée", "e1", 1900, 840, 340, 70)
 N("c1_red", "note", "Active + redressement → VÉRIFIÉ + alerte À EXAMINER → PAUSE : l'acheteur décide", "e1", 1540, 925, 340, 70)
 N("c1_nv", "note", "Étape 0 NON VÉRIFIABLE → au mieux DÉCLARÉ", "e1", 1900, 925, 340, 70)
-N("c1_site", "note", "Site « actif » mais registre « cessée » → le registre fait foi (à confirmer)", "e1", 1540, 1010, 340, 70)
-N("c1_liq", "note", "Liquidation judiciaire en cours : statut à décider", "e1", 1900, 1010, 340, 70)
+N("c1_site", "note", "Site « actif » mais registre « cessée » → le registre fait foi", "e1", 1540, 1010, 340, 70)
+N("c1_liq", "note", "Liquidation judiciaire en cours → NON SATISFAIT → ARRÊT (comme cessée)", "e1", 1900, 1010, 340, 70)
 
 # ---------------- Flèches : entrée et étape 0 ----------------
 E("acheteur", "ui", "demande")

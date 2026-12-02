@@ -19,6 +19,13 @@ def test_cessee_non_satisfait():
     assert regle_etape1("cessee", [], registre=R).statut == Statut.NON_SATISFAIT
 
 
+def test_site_en_ligne_mais_registre_cessee_le_registre_fait_foi():
+    # Le site répond (il semble actif), mais le registre dit « cessée » : le registre l'emporte.
+    c = regle_etape1("cessee", [], registre=R, site_en_ligne=True)
+    assert c.statut == Statut.NON_SATISFAIT and c.regle == "R1.2"
+    assert "le registre fait foi" in c.raisons[0]
+
+
 def test_redressement_alerte_et_pause():
     c = regle_etape1("active", [avis("Jugement d'ouverture d'une procédure de redressement judiciaire")], registre=R)
     assert c.statut == Statut.VERIFIE and c.alertes[0].code == "procedure_collective"

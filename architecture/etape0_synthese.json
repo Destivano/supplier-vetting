@@ -466,7 +466,7 @@
       "y": 1000,
       "w": 176,
       "h": 62,
-      "notes": "Pas de LLM : les données sont déjà des champs (etatAdministratif, familleavis, jugement).\n- active + aucune procédure → VÉRIFIÉ\n- cessée → NON SATISFAIT\n- active + redressement judiciaire → VÉRIFIÉ + alerte À EXAMINER\n- étape 0 NON VÉRIFIABLE → au mieux DÉCLARÉ\n- le site dit « actif » mais le registre dit « cessée » → le registre fait foi (à confirmer)",
+      "notes": "Pas de LLM : les données sont déjà des champs (etatAdministratif, familleavis, jugement).\n- active + aucune procédure → VÉRIFIÉ\n- cessée → NON SATISFAIT\n- liquidation judiciaire en cours → NON SATISFAIT (comme une entreprise cessée)\n- active + redressement judiciaire → VÉRIFIÉ + alerte À EXAMINER\n- étape 0 NON VÉRIFIABLE → au mieux DÉCLARÉ\n- le site répond (il semble actif) mais le registre dit « cessée » → le registre fait foi",
       "groupId": ""
     },
     {
@@ -520,7 +520,7 @@
     {
       "id": "c1_site",
       "type": "note",
-      "label": "Site « actif » mais registre « cessée » → le registre fait foi (à confirmer)",
+      "label": "Site « actif » mais registre « cessée » → le registre fait foi",
       "phase": "e1",
       "x": 1540,
       "y": 1310,
@@ -532,7 +532,7 @@
     {
       "id": "c1_liq",
       "type": "note",
-      "label": "Liquidation judiciaire en cours : statut à décider",
+      "label": "Liquidation judiciaire en cours → NON SATISFAIT → ARRÊT (comme cessée)",
       "phase": "e1",
       "x": 1900,
       "y": 1310,

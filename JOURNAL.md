@@ -27,3 +27,4 @@ Une ligne par commit (date, phase, contenu).
 | 02/12/2026 | Livrables | NOTE.md : note de synthèse (périmètre, critères, architecture, compromis, résultats, limites) ; README : lien vers la note, durée et coût avec DeepSeek |
 | 02/12/2026 | Interface | Synthèse : les cartes des étapes ne se chevauchent plus (2 colonnes au plus, tableaux contenus dans leur carte, retour à la ligne des valeurs longues) |
 | 02/12/2026 | Assistant IA | L'assistant de correction réfléchit d'abord (« reflexion »), propose, puis résume son raisonnement (« resume ») ; affiché sous la proposition (réflexion complète dépliable) ; 3 tests ; essayé avec DeepSeek sur Rexel et Orange |
+| 02/12/2026 | Étape 1 | Test « le registre fait foi » (site en ligne + registre cessé → NON SATISFAIT) ; notes du dessin de l'étape 1 sans « à confirmer » ni « statut à décider » (liquidation = cessée) |
