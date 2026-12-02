@@ -16,3 +16,4 @@ Une ligne par commit (date, phase, contenu).
 | 01/12/2026 | 8 | RAPPORT.md (résultats, tests, erreurs observées, comparaison avec un seul appel LLM, temps et jetons, suite) |
 | 02/12/2026 | B0 | Nouveau LLM : Command Code (deepseek/deepseek-v4.1-flash) par défaut, Groq en second fournisseur (LLM_FOURNISSEUR) ; raisonnement ignoré, coût réel au prix public ; tests MockTransport |
 | 02/12/2026 | B1 | Recherche CPV corrigée : 10 codes les plus proches, un appel LLM groupé choisit, la règle vérifie que le code est dans la liste (« variateur de vitesse » ne donne plus « Limiteurs de vitesse ») |
+| 02/12/2026 | B1 | Fins de ligne : .gitattributes (LF partout), fichiers renormalisés (aucun changement de contenu) |
