@@ -36,6 +36,8 @@ EXTRAIT_RAPPELCONSO = ("numero_fiche;date_publication;libelle;marque_produit;cat
 
 
 async def evaluer(fichier: str, nom: str, pays: str, monkeypatch, site: str | None = None) -> dict:
+    # Le cache de Rexel France vient de Groq (gpt-oss-120b) : on rejoue avec le même fournisseur.
+    fournisseur_llm = "groq" if fichier.endswith(".jsonl.gz") else "commandcode"
     monkeypatch.setattr(reglages, "search_api_key", "cle-de-test")
     depot = DepotMemoire()
     maintenant = None
@@ -54,7 +56,7 @@ async def evaluer(fichier: str, nom: str, pays: str, monkeypatch, site: str | No
             URL_RAPPELCONSO: (200, EXTRAIT_RAPPELCONSO),
         })
     http = ClientHTTP(depot, transport=transport, attente_base_s=0, attente_max_s=0, maintenant=maintenant)
-    llm = ClientLLM(http, depot, cle_api="cle-de-test")
+    llm = ClientLLM(http, depot, cle_api="cle-de-test", fournisseur_llm=fournisseur_llm)
     orch, _ = construire_orchestrateur(depot, http, llm)
     orch.aujourdhui = lambda: date(2026, 12, 1)
     orch.cpv.erreur = "non utilisée"

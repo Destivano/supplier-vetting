@@ -363,7 +363,7 @@ Chaque source a une **limite de débit** (ex. environ 7 requêtes par seconde po
 ### Le LLM
 - **Cache** : même texte (hash) + même version du prompt + même modèle → on reprend les faits enregistrés, sans nouvel appel.
 - Le LLM reçoit le texte nettoyé, jamais le HTML.
-- **Fournisseur** : Groq, modèle `openai/gpt-oss-120b` (offre gratuite, avec des limites de débit ; voir section 12).
+- **Fournisseur** : Command Code, modèle `deepseek/deepseek-v4.1-flash` (payant, depuis le 02/12/2026) ; Groq, modèle `openai/gpt-oss-120b` (offre gratuite), reste disponible avec `LLM_FOURNISSEUR=groq` (voir section 12).
 - **Appels prévus par évaluation** : étape 0 (mentions légales, au plus 5 sites), étape 4 (3 à 5 pages, qui servent aussi à l'étape 5), étape 6 (au plus 10 articles), et l'assistant seulement à la demande.
 - **Coût et temps** : `traces_llm` enregistre les jetons, le coût et la durée de chaque appel. Le temps de chaque étape est enregistré dans `resultats_etapes`. Les chiffres du rendu seront **mesurés**, pas estimés.
 
@@ -471,7 +471,7 @@ docker-compose.yml, .env.example, README.md
 
 | Sujet | Décision |
 |---|---|
-| **LLM** | **Groq** (offre gratuite), modèle **`openai/gpt-oss-120b`**. Sortie en JSON, validée par Pydantic ; si le JSON est invalide, un seul nouvel essai, puis l'étape continue sans ces faits (INFORMATION INSUFFISANTE). Le client LLM est isolé dans `extraction/llm.py` : changer de fournisseur ne touche pas le reste du code. |
+| **LLM** | **Command Code**, modèle **`deepseek/deepseek-v4.1-flash`** (changé le 02/12/2026 par l'utilisateur ; crédits payants). **Groq** (offre gratuite), modèle `openai/gpt-oss-120b`, reste le second fournisseur (`LLM_FOURNISSEUR=groq`). Sortie en JSON, validée par Pydantic ; si le JSON est invalide, un seul nouvel essai, puis l'étape continue sans ces faits (INFORMATION INSUFFISANTE). Le client LLM est isolé dans `extraction/llm.py` : changer de fournisseur ne touche pas le reste du code. |
 | **API de recherche web** | Tester 2 API sur les 10 fournisseurs de l'énoncé. Critères : le bon site parmi les 5 premiers résultats, le coût par requête, la limite de débit. |
 | **Embeddings pour la recherche CPV** | Un modèle multilingue local (famille e5, par exemple) : pas d'appel payant, et les libellés CPV ne sont calculés qu'une fois. |
 | **Traces LLM** | La table `traces_llm` d'abord ; Langfuse en option. |
@@ -480,7 +480,7 @@ docker-compose.yml, .env.example, README.md
 | **Pays « inconnu »** (ex. GroupABM) | Recherche web avec le nom seul, puis le registre français si le site trouvé est en France ; sinon NON VÉRIFIABLE. |
 | **Liquidation judiciaire en cours** (étape 1) | Même traitement qu'une entreprise cessée : NON SATISFAIT → arrêt, avec la raison affichée. |
 
-**Conséquences de l'offre gratuite de Groq :**
+**Conséquences de l'offre gratuite de Groq (choix du 01/12, remplacé le 02/12 par Command Code) :**
 - elle a des **limites de débit** (requêtes et jetons par minute et par jour). Groq est donc traité comme une source du client HTTP : limite de débit, nouvelles tentatives sur 429. Le cache LLM et le filtre de l'étape 6 deviennent encore plus importants ;
 - le **coût réel** est de 0 €. Le rendu donnera quand même les jetons par évaluation, et le coût qu'on aurait avec l'offre payante.
 
@@ -490,7 +490,7 @@ docker-compose.yml, .env.example, README.md
 |---|---|
 | **Recherche web** | Tavily (clé dans `.env`). Le client est isolé dans `sources/recherche_web.py`. |
 | **Groq : limite gratuite** | 8 000 jetons par minute. Le texte envoyé au LLM est limité à 5 000 caractères (`LLM_MAX_CARACTERES`), et les pages d'accueil ne vont au LLM que si elles contiennent un identifiant possible. |
-| **Cache LLM** | La réponse brute de Groq est gardée dans `sources_cache` (source `groq`, clé = modèle + version du prompt + hash du texte, sans limite de durée). La table `faits` garde les faits vérifiés de chaque évaluation. Ainsi, une page sans aucun fait n'est pas relue non plus. |
+| **Cache LLM** | La réponse brute du LLM est gardée dans `sources_cache` (source `commandcode` ou `groq`, clé = modèle + version du prompt + hash du texte, sans limite de durée). La table `faits` garde les faits vérifiés de chaque évaluation. Ainsi, une page sans aucun fait n'est pas relue non plus. |
 | **`actions_acheteur`** | Ajout seulement : un déclencheur SQL refuse tout UPDATE et tout DELETE. |
 | **Table `evaluations`** | Colonnes en plus : `plafond`, `progression` (état de chaque étape pour la frise), `pause`, `arret`, `synthese`, `projet`, `erreur`. |
 | **Plafond DÉCLARÉ** | Appliqué au même endroit pour toutes les étapes, par l'orchestrateur, quand il enregistre un résultat (la raison est ajoutée au résultat). |
@@ -519,7 +519,8 @@ docker-compose.yml, .env.example, README.md
 | **Hors France : adresse du site** | Un code postal du site différent du siège n'est pas une contradiction : les autres établissements ne sont pas consultables (signal non vérifié). |
 | **Étape 3 : code CEDEX** | Erreur observée : le site de Rexel France affiche « 75838 Paris Cedex 17 », qui n'est pas le code postal d'un établissement → CONTRADICTOIRE à tort. Correction : le code CEDEX du registre est accepté, et une adresse CEDEX du site dans le même département que le siège n'est pas une contradiction. |
 | **Assistant de correction** | Il lit les résultats de recherche en cache et les candidats du registre de l'étape 0 (sources numérotées). Sa proposition est gardée seulement si la citation existe mot pour mot dans la source citée et contient le nom ou le site proposé. Il ne crée rien : l'acheteur lance la demande corrigée (action `correction` dans `actions_acheteur` de l'ancienne évaluation). |
-| **Groq : 429** | Avant un nouvel essai, on attend le temps indiqué par Groq (`retry-after` ou `x-ratelimit-reset-tokens`), au moins 8 s. |
+| **LLM : 429** | Avant un nouvel essai, on attend le temps indiqué par le fournisseur (`retry-after`, ou `x-ratelimit-reset-tokens` chez Groq), au moins 8 s. |
+| **Command Code (02/12/2026)** | API compatible OpenAI (`/provider/v1/chat/completions`), id `deepseek/deepseek-v4.1-flash` vérifié dans la liste publique `/provider/v1/models`. Le modèle renvoie son raisonnement dans un champ à part (`reasoning_content`) : seul `content` est lu (les balises `<think>` et ```` ```json ```` sont aussi retirées). L'option `reasoning_effort` n'est envoyée qu'à Groq. Même logique pour les deux fournisseurs : JSON validé par Pydantic, un seul nouvel essai, attente sur 429, cache, `traces_llm`. Coût réel calculé avec les prix publics de Command Code hors heures de pointe : 0,15 $ (entrée), 0,60 $ (sortie), 0,003 $ (entrée lue en cache) par million de jetons ; les prix doublent de 01 h à 04 h et de 06 h à 10 h UTC en semaine (non pris en compte). Débit : 5 requêtes par seconde au plus. |
 | **Libellés NAF** | Fichier officiel de l'INSEE (NAF rév. 2), versionné dans `app/donnees`. |
 
 ### À revoir plus tard

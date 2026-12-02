@@ -15,12 +15,13 @@ tests, limites), [JOURNAL.md](JOURNAL.md) (une ligne par commit).
 
 ## Lancer l'application
 
-Prérequis : Docker Desktop (avec Docker Compose), une connexion internet, et deux clés gratuites :
-- Groq (LLM `openai/gpt-oss-120b`) : <https://console.groq.com/keys>
-- Tavily (recherche web) : <https://app.tavily.com>
+Prérequis : Docker Desktop (avec Docker Compose), une connexion internet, et deux clés :
+- Command Code (LLM `deepseek/deepseek-v4.1-flash`, payant) : <https://commandcode.ai>
+  — ou, à la place, Groq (LLM `openai/gpt-oss-120b`, gratuit mais limité) : <https://console.groq.com/keys>
+- Tavily (recherche web, offre gratuite) : <https://app.tavily.com>
 
 ```bash
-cp .env.example .env        # puis remplir GROQ_API_KEY et SEARCH_API_KEY
+cp .env.example .env        # puis remplir COMMANDCODE_API_KEY (ou GROQ_API_KEY) et SEARCH_API_KEY
 docker compose up -d --build
 ```
 
@@ -49,8 +50,11 @@ Toute la configuration est dans `.env` (jamais commité ; modèle : [.env.exampl
 
 | Variable | Rôle | Défaut |
 |---|---|---|
-| `GROQ_API_KEY` | clé du LLM (Groq, offre gratuite) | — (obligatoire pour les étapes avec LLM) |
-| `GROQ_MODELE` | modèle | `openai/gpt-oss-120b` |
+| `LLM_FOURNISSEUR` | fournisseur du LLM : `commandcode` ou `groq` | `commandcode` |
+| `COMMANDCODE_API_KEY` | clé Command Code | — (obligatoire pour les étapes avec LLM si `commandcode`) |
+| `COMMANDCODE_MODELE` | modèle Command Code | `deepseek/deepseek-v4.1-flash` |
+| `GROQ_API_KEY` | clé Groq (second fournisseur) | — |
+| `GROQ_MODELE` | modèle Groq | `openai/gpt-oss-120b` |
 | `SEARCH_PROVIDER` / `SEARCH_API_KEY` | moteur de recherche web | `tavily` / — |
 | `LLM_MAX_CARACTERES` | taille maximale d'un texte envoyé au LLM | `5000` |
 | `DELAI_ETAPE_S` | délai maximal d'une étape 3 à 6 (au-delà : INFORMATION INSUFFISANTE) | `600` |
@@ -74,8 +78,8 @@ Les durées de cache, les limites de débit et les seuils des règles sont dans 
 6. **Corriger la demande** (ou « Proposer une correction » par l'assistant IA) : nouvelle évaluation
    reliée à l'ancienne. **Historique** : toutes les évaluations, regroupées par correction.
 
-Durée typique d'une évaluation complète : 1 à 3 minutes (limitée surtout par la limite gratuite de
-Groq, 8 000 jetons par minute).
+Durée typique d'une évaluation complète : 1 à 3 minutes. Avec Groq gratuit, la limite est de
+8 000 jetons par minute et 200 000 par jour (environ 10 évaluations par jour).
 
 ## Développer et tester
 
@@ -106,7 +110,7 @@ backend/app/
   etapes/                 étapes 0 à 6 (une fonction async par étape) + registres par pays
   regles/                 règles des étapes (fonctions pures, testées)
   sources/                client HTTP + cache, registres, BODACC, liste UE, VIES, RDAP, GLEIF, Tavily…
-  extraction/             texte (trafilatura), LLM (Groq), vérificateur de citation, normaliseur, CPV
+  extraction/             texte (trafilatura), LLM (Command Code ou Groq), vérificateur de citation, normaliseur, CPV
   synthese.py, projet_decision.py, assistant.py
   schema.sql, db.py       tables PostgreSQL (et dépôt en mémoire pour les tests)
 frontend/                 React + Vite

@@ -17,7 +17,7 @@ from pydantic import BaseModel
 
 from .config import reglages
 from .db import DepotPostgres
-from .extraction.llm import ClientLLM
+from .extraction.llm import SOURCES_LLM, ClientLLM, fournisseur
 from .modeles import ActionAcheteur, DemandeEvaluation, Etat
 from .services import construire_orchestrateur, demarrer_taches_fond
 from .sources.client_http import ClientHTTP
@@ -79,7 +79,7 @@ def _public(resultat) -> dict:
 
 @app.get("/sante")
 async def sante():
-    return {"ok": True, "llm_configure": bool(reglages.groq_api_key),
+    return {"ok": True, "llm_fournisseur": fournisseur().nom, "llm_configure": bool(fournisseur().cle_api),
             "recherche_configuree": bool(reglages.search_api_key),
             "cpv_pret": bool(services.orchestrateur and services.orchestrateur.cpv
                              and services.orchestrateur.cpv.pret.is_set())}
@@ -165,7 +165,7 @@ async def sources(id_: int):
 @app.get("/sources/{id_}")
 async def source(id_: int):
     rep = await services.depot.cache_par_id(id_)
-    if not rep or rep.source == "groq":
+    if not rep or rep.source in SOURCES_LLM:
         raise HTTPException(404, "source inconnue")
     contenu = rep.contenu
     try:

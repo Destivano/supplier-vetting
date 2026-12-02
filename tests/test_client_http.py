@@ -155,3 +155,77 @@ def test_attente_apres_429_groq():
     assert c._attente(httpx.Response(429, headers={"retry-after": "7"}), 0) == 7
     assert c._attente(httpx.Response(429), 0) == 8  # au moins 8 s sans en-tête
     assert c._attente(httpx.Response(503), 2) == 4
+
+
+# --- Command Code (DeepSeek V4.1 Flash), fournisseur LLM par défaut ---------------------------
+
+def reponse_commandcode(contenu, raisonnement="Je cherche le SIREN…", entree=1000, sortie=200, en_cache=0):
+    return json.dumps({
+        "model": "deepseek/deepseek-v4.1-flash",
+        "choices": [{"message": {"role": "assistant", "content": contenu,
+                                 "reasoning_content": raisonnement}, "finish_reason": "stop"}],
+        "usage": {"prompt_tokens": entree, "completion_tokens": sortie,
+                  "prompt_tokens_details": {"cached_tokens": en_cache}}})
+
+
+FAITS_ETN = json.dumps({"faits": [{"champ": "siren", "valeur": "670500412",
+                                   "citation": "RCS Rouen 670 500 412"}]})
+PAGE_ETN = TextePage(url="https://etn.test", hash="h1", texte="RCS Rouen 670 500 412")
+
+
+def llm_commandcode(c, depot, cle="k"):
+    return ClientLLM(c, depot, cle_api=cle, fournisseur_llm="commandcode")
+
+
+async def test_commandcode_succes_raisonnement_ignore_et_cout_reel():
+    depot = DepotMemoire()
+    # Réponse avec un raisonnement à part ET des balises <think> + ```json dans le contenu.
+    contenu = "<think>je réfléchis</think>\n```json\n" + FAITS_ETN + "\n```"
+    c, appels = client(depot, [(200, reponse_commandcode(contenu, entree=1000, sortie=200, en_cache=400))])
+    llm = llm_commandcode(c, depot)
+    assert llm.modele == "deepseek/deepseek-v4.1-flash" and "commandcode.ai" in llm.url
+    faits = await llm.extraire(consigne="c", version_prompt="v1", texte=PAGE_ETN, evaluation_id=1, etape=0)
+    assert faits[0].valeur == "670500412" and faits[0].url == "https://etn.test"
+    assert "reasoning_effort" not in llm._corps("s", "u")  # option propre à Groq
+    t = depot.traces[0]
+    assert (t["jetons_entree"], t["jetons_sortie"]) == (1000, 200)
+    # 600 jetons × 0,15 $ + 400 en cache × 0,003 $ + 200 × 0,60 $ (par million)
+    assert t["cout"] == pytest.approx((600 * 0.15 + 400 * 0.003 + 200 * 0.60) / 1e6)
+    await llm.extraire(consigne="c", version_prompt="v1", texte=PAGE_ETN, evaluation_id=1, etape=0)
+    assert len(appels) == 1  # cache LLM
+    assert depot.cache[0].source == "commandcode"
+
+
+async def test_commandcode_429_attente_puis_nouvel_essai():
+    depot = DepotMemoire()
+    c, appels = client(depot, [(429, "trop de requêtes", {"retry-after": "0"}),
+                               (200, reponse_commandcode(FAITS_ETN))])
+    faits = await llm_commandcode(c, depot).extraire(consigne="c", version_prompt="v", texte=PAGE_ETN,
+                                                     evaluation_id=None, etape=0)
+    assert len(faits) == 1 and len(appels) == 2
+
+
+async def test_commandcode_json_invalide_un_seul_nouvel_essai():
+    depot = DepotMemoire()
+    c, appels = client(depot, [(200, reponse_commandcode("Voici les faits : SIREN 670500412"))])
+    with pytest.raises(LLMIndisponible):
+        await llm_commandcode(c, depot).extraire(consigne="c", version_prompt="v", texte=PAGE_ETN,
+                                                 evaluation_id=None, etape=0)
+    assert len(appels) == 2 and depot.traces == []
+
+
+async def test_commandcode_sans_cle():
+    depot = DepotMemoire()
+    c, appels = client(depot, [(200, "")])
+    with pytest.raises(LLMIndisponible, match="COMMANDCODE_API_KEY"):
+        await llm_commandcode(c, depot, cle="").extraire(consigne="c", version_prompt="v", texte=PAGE_ETN,
+                                                         evaluation_id=None, etape=0)
+    assert appels == []
+
+
+async def test_commandcode_completer_json():
+    depot = DepotMemoire()
+    c, _ = client(depot, [(200, reponse_commandcode('{"code": "31682530"}'))])
+    rep = await llm_commandcode(c, depot).completer_json(consigne="c", message="m", version_prompt="v",
+                                                         evaluation_id=None, etape=4)
+    assert rep == {"code": "31682530"}

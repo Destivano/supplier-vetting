@@ -32,12 +32,12 @@ DUREES: dict[str, timedelta | None] = {
     "bodacc": 24 * H, "vies": 24 * H, "sanctions_ue": 24 * H, "rappelconso": 24 * H,
     "recherche_web": 7 * J, "article": 7 * J, "safety_gate": 7 * J, "gleif": 7 * J,
     "page_site": 30 * J, "rdap": 30 * J, "comptes": 30 * J,
-    "cpv": None, "groq": None,
+    "cpv": None, "groq": None, "commandcode": None,
 }
 
 # Requêtes par seconde au plus, par source.
 DEBITS: dict[str, float] = {
-    "recherche_entreprises": 7.0, "recherche_web": 3.0, "groq": 1.0, "vies": 2.0,
+    "recherche_entreprises": 7.0, "recherche_web": 3.0, "groq": 1.0, "commandcode": 5.0, "vies": 2.0,
     "krs": 3.0, "prh": 3.0, "gleif": 5.0, "bodacc": 5.0, "rdap": 2.0,
 }
 
