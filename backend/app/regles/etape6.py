@@ -126,11 +126,13 @@ def regle_etape6(evenements: list[dict], sources_consultees: list[str], pannes: 
     evenements_groupe = evenements_groupe or []
     if evenements or evenements_groupe:
         alertes = [Alerte(code=f"evenement_{i}", regle="R6.5",
-                          message=f"{e['type']} ({e.get('date') or 'date inconnue'}) : {e['raison']} — {e['url']}")
+                          message=f"{e['type']} ({e.get('date') or 'date inconnue'}) : {e['raison']} — {e['url']}",
+                          preuves=e.get("preuves", []))
                    for i, e in enumerate(evenements, start=1)]
         alertes += [Alerte(code=f"evenement_groupe_{i}", regle="R6.7",
                            message=f"événement visant le groupe (société mère) : {e['type']} "
-                                   f"({e.get('date') or 'date inconnue'}) : {e['raison']} — {e['url']}")
+                                   f"({e.get('date') or 'date inconnue'}) : {e['raison']} — {e['url']}",
+                           preuves=e.get("preuves", []))
                     for i, e in enumerate(evenements_groupe, start=1)]
         raisons = []
         if evenements:

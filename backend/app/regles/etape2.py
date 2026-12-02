@@ -154,4 +154,7 @@ def apres_reponse(r2: ResultatEtape, choix: dict, quand: datetime | None = None)
             c = corr.get(cid, {})
             res.raisons.append(f"correspondance {c.get('nom_compare')} / {c.get('nom_liste')} écartée "
                                f"par l'acheteur {acheteur} le {quand:%d/%m/%Y}")
+    for i in res.details.get("indicateurs", []):  # la ligne de la liste suit le statut final
+        if i.get("nom") == "Liste UE des sanctions":
+            i["statut"], i["regle"] = res.statut.value, res.regle
     return res

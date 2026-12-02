@@ -16,12 +16,15 @@ def points_a_examiner(resultats: dict[int, ResultatEtape]) -> list[PointExamen]:
     for n in sorted(resultats):
         r = resultats[n]
         if r.statut in (Statut.CONTRADICTOIRE, Statut.NON_SATISFAIT):
+            # Preuves : celles des lignes qui portent ce statut (ex. l'identifiant du site).
+            preuves = [pr for i in (r.details or {}).get("indicateurs", []) or []
+                       if i.get("statut") == r.statut.value for pr in i.get("preuves", [])]
             points.append(PointExamen(
                 cle=f"{n}:statut", etape=n, type=r.statut.value, regle=r.regle,
-                message=r.raisons[0] if r.raisons else r.statut.value))
+                message=r.raisons[0] if r.raisons else r.statut.value, preuves=preuves))
         for a in r.alertes:
             points.append(PointExamen(cle=f"{n}:{a.code}", etape=n, type=A_EXAMINER,
-                                      message=a.message, regle=a.regle))
+                                      message=a.message, regle=a.regle, preuves=a.preuves))
     return points
 
 

@@ -17,6 +17,7 @@ Sans le KRS lu sur le site, le candidat vient d'un annuaire (niveau C) → AMBIG
 La liste UE et RappelConso (gros fichiers) sont remplacés par de petits extraits.
 """
 
+import json
 from datetime import date
 from pathlib import Path
 
@@ -25,6 +26,8 @@ import pytest
 from app.config import reglages
 from app.db import DepotMemoire
 from app.extraction.llm import ClientLLM
+from app.extraction.texte import texte_principal
+from app.preuves import trouver_position, valeur_chemin
 from app.modeles import ActionAcheteur, DemandeEvaluation
 from app.services import construire_orchestrateur
 from app.sources.client_http import ClientHTTP
@@ -38,8 +41,8 @@ EXTRAIT_RAPPELCONSO = ("numero_fiche;date_publication;libelle;marque_produit;cat
                        "dlc;https://rappel.conso.gouv.fr/fiche-rappel/24226/interne\n")
 
 
-async def evaluer(fichier: str, nom: str, pays: str, monkeypatch, site: str | None = None,
-                  jour: date = date(2026, 12, 2)) -> dict:
+async def parcours(fichier: str, nom: str, pays: str, monkeypatch, site: str | None = None,
+                   jour: date = date(2026, 12, 2)):
     monkeypatch.setattr(reglages, "search_api_key", "cle-de-test")
     depot = DepotMemoire()
     transport = TransportRejoueur(ICI / "enregistrements" / fichier, supplementaires={
@@ -63,6 +66,12 @@ async def evaluer(fichier: str, nom: str, pays: str, monkeypatch, site: str | No
         await orch.executer(id_)
         ev = await depot.evaluation_lire(id_)
     resultats = await depot.resultats_lire(id_)
+    return ev, depot, resultats, transport
+
+
+async def evaluer(fichier: str, nom: str, pays: str, monkeypatch, site: str | None = None,
+                  jour: date = date(2026, 12, 2)) -> dict:
+    ev, depot, resultats, transport = await parcours(fichier, nom, pays, monkeypatch, site, jour)
     return {
         "etat": ev["etat"], "projet": ev["projet"]["libelle"], "entite": ev["entite_retenue"]["cle"],
         "statuts": {n: (r.statut.value, r.regle, len(r.alertes)) for n, r in sorted(resultats.items())},
@@ -110,3 +119,59 @@ async def test_llm_en_panne_jamais_de_conclusion_negative(monkeypatch):
     assert premier["etat"] == "en_attente_decision" and premier["entite"] == "pl:krs:0000349516"
     assert premier["statuts"][0][0] == "AMBIGU" and premier["appels_llm_reels"] == 0
     assert all(s[0] != "NON SATISFAIT" for s in premier["statuts"].values())
+
+
+def _verifier_preuve(p: dict, rep) -> None:
+    """La preuve renvoie à une copie enregistrée, et son chemin existe dans cette copie."""
+    assert rep is not None, p
+    if p.get("champ_json") and "=" in p["champ_json"]:  # CSV : « colonne=valeur »
+        assert p["champ_json"].split("=", 1)[1] in rep.contenu, p
+    elif p.get("champ_json"):
+        v = valeur_chemin(json.loads(rep.contenu), p["champ_json"])
+        if p.get("citation"):  # texte d'un article dans la réponse du moteur de recherche
+            assert trouver_position(p["citation"], v), p
+        elif p.get("valeur") is not None:
+            assert str(v) == p["valeur"], p
+    elif p.get("citation"):
+        texte = "\n".join(x for x in (rep.texte_nettoye, texte_principal(rep.contenu), rep.contenu) if x)
+        assert trouver_position(p["citation"], texte), p
+
+
+@pytest.mark.parametrize("fichier, nom, pays, site", [
+    ("etngroup.json.gz", "Etngroup", "FR", None),
+    ("int_technics.json.gz", "Int Technics", "PL", None),
+    ("rexel_france.json.gz", "Rexel France", "FR", "rexel.fr"),
+])
+async def test_chaque_ligne_a_une_preuve(fichier, nom, pays, site, monkeypatch):
+    _, depot, resultats, _ = await parcours(fichier, nom, pays, monkeypatch, site)
+    vues = 0
+    for n, r in resultats.items():
+        lignes = r.details.get("indicateurs", [])
+        assert lignes or n == 2 and not r.details.get("correspondances"), f"étape {n} sans lignes"
+        for i in lignes:
+            if i.get("statut"):  # chaque ligne qui a un statut a une preuve (ou renvoie à ses valeurs)
+                assert i.get("preuves"), (n, i["nom"])
+            for p in i.get("preuves", []):
+                if p.get("source_cache_id"):
+                    _verifier_preuve(p, await depot.cache_par_id(p["source_cache_id"]))
+                    vues += 1
+                else:
+                    assert p.get("ouvrir"), (n, i["nom"], p)  # sans copie : au moins la page publique
+        for a in r.alertes:
+            assert a.preuves, (n, a.message)
+            for p in a.preuves:
+                _verifier_preuve(p.model_dump(mode="json"), await depot.cache_par_id(p.source_cache_id))
+        for f in r.faits:
+            assert f.preuve and f.preuve.ouvrir.startswith(f.url.split("#")[0])
+        for c in r.details.get("candidats", []):
+            assert c["preuves"], c["numero"]
+    # Les lignes clés de l'énoncé : identifiant du site, TVA, date du domaine, entité du registre.
+    noms = {i["nom"]: i for r in resultats.values() for i in r.details.get("indicateurs", [])}
+    assert noms["Entité retenue (registre)"]["preuves"][0]["champ_json"]
+    if "TVA (VIES)" in noms:  # VIES était en panne pendant ces enregistrements : voir test_etape3_preuves
+        tva = noms["TVA (VIES)"]["preuves"][0]
+        assert tva["champ_json"] in ("valid", "isValid") and tva["valeur"] == "True"
+        assert tva["ouvrir"] == "https://ec.europa.eu/taxation_customs/vies/#/vat-validation"
+    if pays == "FR":
+        assert noms["Date de création du domaine"]["preuves"][0]["champ_json"].endswith(".eventDate")
+    assert vues > 10

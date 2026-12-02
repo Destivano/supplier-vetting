@@ -13,6 +13,7 @@ import re
 import unicodedata
 
 from ..modeles import FaitExtrait, FaitVerifie, TextePage
+from ..preuves import preuve_texte
 
 _APOSTROPHES = str.maketrans({"’": "'", "‘": "'", "`": "'", "´": "'", "ʼ": "'",
                               "“": '"', "”": '"', "«": '"', "»": '"',
@@ -47,9 +48,15 @@ def verifier_faits(faits: list[FaitExtrait], page: TextePage, *, etape: int, ver
     for f in faits:
         ok, raison = verifier_fait(f, page.texte)
         if ok:
+            # Preuve : le passage tel qu'il est écrit dans la page (pas la citation du LLM), pour
+            # surligner la page d'origine (#:~:text=…) et la copie enregistrée.
+            preuve = preuve_texte(url=page.url, texte=page.texte, citation=f.citation,
+                                  source_cache_id=page.source_cache_id, recupere_le=page.recupere_le,
+                                  champ_json=page.champ_json)
             gardes.append(FaitVerifie(
                 **f.model_dump(), etape=etape, hash_texte=page.hash, version_prompt=version_prompt,
-                modele=modele, source_cache_id=page.source_cache_id, recupere_le=page.recupere_le))
+                modele=modele, source_cache_id=page.source_cache_id, recupere_le=page.recupere_le,
+                passage=preuve.citation or "", preuve=preuve))
         else:
             rejetes.append({"champ": f.champ, "valeur": f.valeur, "url": page.url, "raison": raison})
     return gardes, rejetes

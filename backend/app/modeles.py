@@ -149,12 +149,31 @@ class SourceUtilisee(BaseModel):
     erreur: str | None = None
 
 
+class Preuve(BaseModel):
+    """L'endroit exact d'une source qui prouve une ligne affichée.
+
+    Soit une citation (le passage tel qu'il est écrit), soit un champ JSON (chemin + valeur).
+    « ouvrir » : page d'origine surlignée (#:~:text=…) ou page publique officielle ;
+    source_cache_id : la copie enregistrée, qui fait foi.
+    """
+    libelle: str | None = None  # ex. « CA lu dans les comptes » (renvoi vers une valeur utilisée)
+    source_cache_id: int | None = None
+    url: str = ""
+    recupere_le: datetime | None = None
+    citation: str | None = None
+    champ_json: str | None = None  # ex. « valid », « results.0.siren »
+    valeur: str | None = None
+    lien_officiel: str | None = None
+    ouvrir: str | None = None
+
+
 class TextePage(BaseModel):
     url: str
     hash: str
     texte: str
     source_cache_id: int | None = None
     recupere_le: datetime | None = None
+    champ_json: str | None = None  # texte lu dans un champ d'une réponse JSON (ex. article Tavily)
 
 
 class FaitExtrait(BaseModel):
@@ -178,6 +197,8 @@ class FaitVerifie(FaitExtrait):
     source_cache_id: int | None = None
     recupere_le: datetime | None = None
     id: int | None = None
+    passage: str = ""  # la citation telle qu'elle est écrite dans le texte de la page
+    preuve: Preuve | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -212,6 +233,7 @@ class Candidat(BaseModel):
     site: str | None = None  # site qui a permis le lien (niveaux A et B)
     categorie: str = ""  # GE, ETI, PME… (registre français)
     nb_etablissements: int | None = None
+    preuves: list[Preuve] = []
 
     @property
     def cle(self) -> str:
@@ -249,6 +271,7 @@ class Alerte(BaseModel):
     code: str
     message: str
     regle: str = ""
+    preuves: list[Preuve] = []
 
 
 class ResultatEtape(BaseModel):
@@ -280,6 +303,7 @@ class PointExamen(BaseModel):
     type: str  # À EXAMINER, CONTRADICTOIRE, NON SATISFAIT
     message: str
     regle: str = ""
+    preuves: list[Preuve] = []
 
 
 class Synthese(BaseModel):

@@ -18,7 +18,8 @@ from ..config import reglages
 from ..contexte import ContexteEvaluation
 from ..extraction.normaliseur import nom_present
 from ..extraction.texte import passages
-from ..modeles import NOMS_PAYS_EN, ResultatEtape, SourceUtilisee, TextePage
+from ..modeles import NOMS_PAYS_EN, Preuve, ResultatEtape, SourceUtilisee, TextePage
+from ..preuves import preuve_de_fait, preuves_dump
 from ..regles.etape6 import Identite, noms_groupe, rattacher, regle_etape6, type_evenement
 from ..sources import rappelconso
 from ..sources.client_http import SourceIndisponible, empreinte
@@ -42,6 +43,12 @@ MOTS_FR = ("condamnation", "fraude", "litige", "rappel produit")
 MOTS_EN = ("conviction", "fraud", "lawsuit", "recall")
 MAX_ARTICLES = 10
 MAX_SAFETY_GATE = 10
+
+
+def avec_place(resultats: list[dict], rep) -> list[dict]:
+    """Chaque résultat garde sa place dans la réponse enregistrée (pour la copie surlignée)."""
+    return [{**r, "_cache": rep.id, "_chemin": f"results.{i}", "_recupere_le": rep.recupere_le}
+            for i, r in enumerate(resultats)]
 
 
 async def etape6(ctx: ContexteEvaluation) -> ResultatEtape:
@@ -77,7 +84,7 @@ async def etape6(ctx: ContexteEvaluation) -> ResultatEtape:
         q, (res, rep) = issue
         sources.append(rep.source_utilisee(f"recherche web « {q} »"))
         nb_resultats += len(res)
-        for r in res:
+        for r in avec_place(res, rep):
             url = r.get("url") or ""
             if url and url not in vus:
                 vus.add(url)
@@ -110,7 +117,11 @@ async def etape6(ctx: ContexteEvaluation) -> ResultatEtape:
         (une alerte Safety Gate est toujours une alerte produit)."""
         nonlocal panne_llm, rejetes, faits_tous
         extrait = passages(texte, noms + groupe_noms, reglages.llm_max_caracteres, contexte=400)
-        page = TextePage(url=r["url"], hash=empreinte(extrait), texte=extrait)
+        # Copie enregistrée : la réponse du moteur de recherche, au champ qui contient le texte.
+        champ = "raw_content" if r.get("raw_content") else "content"
+        page = TextePage(url=r["url"], hash=empreinte(extrait), texte=extrait, source_cache_id=r.get("_cache"),
+                         recupere_le=r.get("_recupere_le"),
+                         champ_json=f"{r['_chemin']}.{champ}" if r.get("_chemin") else None)
         gardes, rej, erreur = await extraire_et_verifier(ctx, consigne=CONSIGNE,
                                                          version_prompt=VERSION_PROMPT, page=page, etape=6)
         if erreur:
@@ -131,8 +142,15 @@ async def etape6(ctx: ContexteEvaluation) -> ResultatEtape:
         if not types:
             return  # le texte ne décrit pas d'événement négatif
         decision, raison = rattacher(par_champ, ident)
+        # Preuves : la phrase qui décrit l'événement, puis celle qui nomme l'entreprise.
+        utiles = [f for champ in ("type_evenement", "nom_entreprise", "fabricant", "marque", "siren")
+                  for f in gardes if f.champ == champ][:3]
+        preuves = [preuve_de_fait(f, f"{f.champ} dans l'article") for f in utiles] or [
+            Preuve(source_cache_id=page.source_cache_id, url=page.url, recupere_le=page.recupere_le,
+                   champ_json=page.champ_json, ouvrir=page.url, libelle="texte lu")]
         info = {"url": r["url"], "titre": r.get("title"), "type": types[0],
-                "date": (par_champ.get("date") or [None])[0], "raison": prefixe + raison}
+                "date": (par_champ.get("date") or [None])[0], "raison": prefixe + raison,
+                "preuves": preuves_dump(*preuves)}
         {"rattache": evenements, "groupe": groupe, "ecarte": ecartes,
          "non_rattache": non_rattaches}[decision].append(info)
 
@@ -147,8 +165,11 @@ async def etape6(ctx: ContexteEvaluation) -> ResultatEtape:
         sources.append(rep.source_utilisee("RappelConso (fichier complet du jour)"))
         consultees.append("RappelConso")
         for rap in rappelconso.chercher(rep.contenu, noms):
+            p = Preuve(libelle="fiche RappelConso", source_cache_id=rep.id, url=rep.url, recupere_le=rep.recupere_le,
+                       citation=rap["marque"], champ_json=f"lien_vers_la_fiche_rappel={rap['url']}", ouvrir=rap["url"])
             evenements.append({"url": rap["url"], "titre": rap["libelle"], "type": "rappel", "date": rap["date"],
-                               "raison": f"RappelConso : marque « {rap['marque']} » ({rap['motif']})"})
+                               "raison": f"RappelConso : marque « {rap['marque']} » ({rap['motif']})",
+                               "preuves": preuves_dump(p)})
     except SourceIndisponible as err:
         pannes.append(f"RappelConso ({err.raison})")
 
@@ -160,7 +181,7 @@ async def etape6(ctx: ContexteEvaluation) -> ResultatEtape:
                                     domaines=["ec.europa.eu/safety-gate-alerts"])
         sources.append(rep.source_utilisee("Safety Gate (UE) via le moteur de recherche"))
         consultees.append("Safety Gate")
-        for r in res:
+        for r in avec_place(res, rep):
             texte = f"{r.get('title') or ''}\n{r.get('raw_content') or r.get('content') or ''}".strip()
             if "safety-gate" in r.get("url", "") and any(nom_present(n, texte) for n in noms + groupe_noms):
                 alertes_sg.append((r, texte))
@@ -179,10 +200,21 @@ async def etape6(ctx: ContexteEvaluation) -> ResultatEtape:
     if non_rattaches:
         raisons.append(f"{len(non_rattaches)} article(s) non rattaché(s) (homonymes possibles), sans alerte")
     faits_tous = await ctx.enregistrer_faits(faits_tous)
+    # Une ligne par événement retenu (avec sa preuve) ; sinon une ligne « rien trouvé » qui renvoie aux
+    # copies enregistrées des sources consultées (recherches, RappelConso, Safety Gate).
+    indicateurs = [{"nom": f"Événement : {x['type']} ({x.get('date') or 'date inconnue'})", "valeur": x["raison"],
+                    "statut": "À EXAMINER", "regle": "R6.7" if x in groupe else "R6.5", "preuves": x.get("preuves", [])}
+                   for x in evenements + groupe]
+    if not indicateurs:
+        consultes = [Preuve(libelle=s.nom, source_cache_id=s.source_cache_id, url=s.url, recupere_le=s.recupere_le)
+                     for s in sources if s.source_cache_id]
+        indicateurs.append({"nom": "Événements négatifs", "valeur": c.raisons[0], "statut": c.statut.value,
+                            "regle": c.regle, "preuves": preuves_dump(*consultes)})
     return ResultatEtape(
         etape=6, statut=c.statut, regle=c.regle, raisons=raisons, alertes=c.alertes, manque=c.manque,
         sources=sources, faits=faits_tous,
-        details={"evenements": evenements, "evenements_groupe": groupe, "non_rattaches": non_rattaches, "ecartes": ecartes,
+        details={"indicateurs": indicateurs,
+                 "evenements": evenements, "evenements_groupe": groupe, "non_rattaches": non_rattaches, "ecartes": ecartes,
                  "articles_ignores": ignores, "nb_citations_rejetees": len(rejetes),
                  "citations_rejetees": rejetes, "nb_faits_extraits": len(faits_tous) + len(rejetes),
                  "perimetre": "presse lue avec le nom ; pas de presse en chinois ou en turc ; "

@@ -10,7 +10,8 @@ from __future__ import annotations
 from ..config import reglages
 from ..contexte import ContexteEvaluation
 from ..extraction.texte import MOTS_LIENS_PRODUITS, choisir_liens, liens, url_accueil
-from ..modeles import FaitVerifie, ResultatEtape, SourceUtilisee, Statut
+from ..modeles import FaitVerifie, Preuve, ResultatEtape, SourceUtilisee, Statut
+from ..preuves import LecteurPreuves, lien_officiel, preuve_de_fait, preuves_dump
 from ..referentiels import libelle_naf
 from ..regles import combiner
 from ..extraction.cpv import LLMIndisponible, choisir_codes
@@ -28,6 +29,7 @@ CONSIGNE = """Informations à extraire sur l'entreprise qui édite le site :
 - certification : certification qualité (ex. « ISO 9001 »)
 Une entrée par information trouvée."""
 MAX_PAGES = 4
+URL_CPV = "https://ted.europa.eu/documents/d/ted/cpv_2008_xls"
 
 
 async def etape4(ctx: ContexteEvaluation) -> ResultatEtape:
@@ -111,7 +113,23 @@ async def etape4(ctx: ContexteEvaluation) -> ResultatEtape:
         if p.statut == Statut.INFO_INSUFFISANTE:
             manque.append(p.raison)
         if produit in candidats:
-            sources.append(SourceUtilisee(nom="Nomenclature CPV 2008 (TED)", url="https://ted.europa.eu/documents/d/ted/cpv_2008_xls"))
+            sources.append(SourceUtilisee(nom="Nomenclature CPV 2008 (TED)", url=URL_CPV))
+    # Preuves : les phrases du site (citations vérifiées), le champ du registre, la nomenclature CPV.
+    lecteur = LecteurPreuves(ctx.depot)
+    lien = lien_officiel(e.schema_id, e.numero)
+    dans = await lecteur.dans_resultat(e.source_registre_id, None, e.numero) if e.numero else ""
+    p_types = [preuve_de_fait(f, "type lu sur le site") for f in faits if f.champ == "type_activite"][:3]
+    p_familles = [preuve_de_fait(f, "famille lue sur le site") for f in faits if f.champ == "famille_produit"][:8]
+    p_code = (await lecteur.champ(e.source_registre_id, None, e.code_activite, dans=dans, lien=lien,
+                                  libelle="code d'activité dans le registre") if e.code_activite else None)
+    p_cpv = Preuve(url=URL_CPV, ouvrir=URL_CPV, libelle="nomenclature CPV 2008 (TED)")
+    par_nom = {"Type déclaré sur le site": p_types, "Code d'activité (registre)": [p_code],
+               "Type": p_types + [p_code], "Familles de produits (site)": p_familles,
+               "Codes CPV (choisis parmi les 10 plus proches)": [p_cpv] + p_familles}
+    for i in indicateurs:
+        liste = par_nom.get(i["nom"], [p_cpv] + p_familles if i["nom"].startswith("Produit recherché") else [])
+        i["preuves"] = preuves_dump(*liste)
+
     statut = combiner(statuts)
     if statut != t.statut:
         regle = next(i["regle"] for i in indicateurs if i.get("statut") == statut.value)

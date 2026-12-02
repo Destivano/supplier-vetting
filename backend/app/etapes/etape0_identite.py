@@ -15,8 +15,9 @@ from ..extraction.texte import (
     CHEMINS_LEGAUX_PAR_DEFAUT, MOTS_LIENS_LEGAUX, choisir_liens, domaine, liens, passages, url_accueil,
 )
 from ..modeles import (
-    NOMS_PAYS, Candidat, EntiteRetenue, FaitVerifie, ResultatEtape, SourceUtilisee, Statut,
+    NOMS_PAYS, Candidat, EntiteRetenue, FaitVerifie, Preuve, ResultatEtape, SourceUtilisee, Statut,
 )
+from ..preuves import LecteurPreuves, lien_officiel, preuve_de_fait, preuves_dump
 from ..regles.etape0 import FaitsSite, faits_site, niveau_candidat, numeros_tiers, similarite_nom, statut_etape0
 from ..sources import gleif, site as site_web
 from ..sources.client_http import SourceIndisponible
@@ -188,6 +189,7 @@ async def etape0(ctx: ContexteEvaluation) -> ResultatEtape:
     faibles.sort(key=lambda c: (-similarite_nom(d.nom, c.nom_legal), -taille.get(c.categorie, 0),
                                 -(c.nb_etablissements or 0)))
     gardes = forts + faibles[:MAX_D]
+    gardes = await preuves_candidats(ctx, gardes, faits)
 
     # 5. GLEIF (LEI) : trace et société mère.
     gleif_records = []
@@ -224,6 +226,7 @@ async def etape0(ctx: ContexteEvaluation) -> ResultatEtape:
         ctx.entite = await entite_pour_candidat(ctx, concl.retenu, res)
     elif concl.statut == Statut.NON_VERIFIABLE:
         ctx.entite = entite_non_verifiable(ctx, res)
+        res.details["indicateurs"] = await indicateurs_entite(ctx, ctx.entite, res)
     if ctx.entite:
         res.details["entite"] = ctx.entite.model_dump(mode="json")
     return res
@@ -252,7 +255,123 @@ async def entite_pour_candidat(ctx: ContexteEvaluation, candidat: Candidat,
             res0.sources += srcs
     except SourceIndisponible as e:
         res0.sources.append(SourceUtilisee(nom="GLEIF", url=gleif.URL, erreur=e.raison))
+    res0.details["indicateurs"] = await indicateurs_entite(ctx, entite, res0)
     return entite
+
+
+# ---------------------------------------------------------------------------
+# Preuves : chaque ligne renvoie au champ du registre ou à la phrase du site.
+# ---------------------------------------------------------------------------
+
+CHAMPS_IDENTIFIANTS = ("siren", "siret", "rcs", "tva", "krs", "nip", "regon", "y_tunnus")
+
+
+def _chiffres(s: str | None) -> str:
+    return re.sub(r"\D", "", s or "")
+
+
+def fait_identifiant(faits: list[FaitVerifie], numero: str | None) -> FaitVerifie | None:
+    """Fait lu sur un site qui contient ce numéro (SIREN dans un SIRET ou une TVA, KRS…)."""
+    n = _chiffres(numero)
+    if not n:
+        return None
+    return next((f for f in faits if f.champ.lower() in CHAMPS_IDENTIFIANTS and n in _chiffres(f.valeur)), None)
+
+
+async def preuves_candidats(ctx: ContexteEvaluation, candidats: list[Candidat],
+                            faits: list[FaitVerifie]) -> list[Candidat]:
+    """Chaque candidat : son champ dans la réponse du registre, et la phrase du site (niveaux A, B)."""
+    lecteur = LecteurPreuves(ctx.depot)
+    res = []
+    for c in candidats:
+        preuves = [await lecteur.champ(c.source_cache_id, None, c.numero,
+                                       lien=lien_officiel(c.schema_id, c.numero),
+                                       libelle=f"registre : {c.schema_id.upper()} {c.numero}")]
+        f = fait_identifiant(faits, c.numero) if c.niveau in ("A", "B") else None
+        if f:
+            preuves.append(preuve_de_fait(f, "numéro lu sur le site"))
+        elif c.niveau == "B" and c.site:
+            f = next((x for x in faits if x.champ.lower() == "nom_legal"
+                      and x.url.startswith(c.site.rstrip("/"))), None)
+            if f:
+                preuves.append(preuve_de_fait(f, "nom légal lu sur le site"))
+        res.append(c.model_copy(update={"preuves": [p for p in preuves if p]}))
+    return res
+
+
+def _source(res0: ResultatEtape, debut: str, url: str | None = None) -> SourceUtilisee | None:
+    return next((s for s in res0.sources if s.nom.startswith(debut) and s.source_cache_id
+                 and (url is None or s.url.rstrip("/") == url.rstrip("/"))), None)
+
+
+def _gleif(lei: str | None) -> str | None:
+    return f"https://search.gleif.org/#/record/{lei}" if lei else None
+
+
+async def indicateurs_entite(ctx: ContexteEvaluation, e: EntiteRetenue, res0: ResultatEtape) -> list[dict]:
+    """Lignes de l'entité retenue, chacune avec sa preuve (registre, site, GLEIF)."""
+    lecteur = LecteurPreuves(ctx.depot)
+    faits = res0.faits
+    lignes: list[dict] = []
+    schema = (e.schema_id or "").upper()
+    lien = lien_officiel(e.schema_id, e.numero)
+    if e.source_registre_id and e.numero:
+        dans = await lecteur.dans_resultat(e.source_registre_id, None, e.numero)
+        p_num = await lecteur.champ(e.source_registre_id, None, e.numero, lien=lien,
+                                    libelle=f"{schema} dans le registre")
+        p_nom = await lecteur.champ(e.source_registre_id, None, e.nom_legal, dans=dans, lien=lien,
+                                    libelle="nom légal dans le registre")
+        lignes.append({"nom": "Entité retenue (registre)", "valeur": f"{e.nom_legal} ({schema} {e.numero})",
+                       "preuves": preuves_dump(p_num, p_nom)})
+        if e.adresse or e.code_postal:
+            p_adr = await lecteur.champ(e.source_registre_id, None, e.adresse, dans=dans, lien=lien,
+                                        libelle="adresse dans le registre")
+            if p_adr and not p_adr.champ_json and e.code_postal:
+                p_adr = await lecteur.champ(e.source_registre_id, None, e.code_postal, dans=dans, lien=lien,
+                                            libelle="code postal dans le registre")
+            lignes.append({"nom": "Adresse du siège (registre)", "valeur": e.adresse or e.code_postal,
+                           "preuves": preuves_dump(p_adr)})
+    f_id = fait_identifiant(faits, e.numero)
+    if f_id:
+        lignes.append({"nom": "Identifiant lu sur le site", "valeur": f"{f_id.champ.upper()} {f_id.valeur}",
+                       "preuves": preuves_dump(preuve_de_fait(f_id))})
+    site_faits = [f for f in faits if e.site and f.url.startswith(e.site.rstrip("/"))] or faits
+    for champ, nom in (("nom_legal", "Nom légal lu sur le site"), ("adresse", "Adresse lue sur le site")):
+        f = next((x for x in site_faits if x.champ.lower() == champ), None)
+        if f:
+            lignes.append({"nom": nom, "valeur": f.valeur, "preuves": preuves_dump(preuve_de_fait(f))})
+    if e.site:
+        s = _source(res0, "site (accueil)", e.site) or _source(res0, "site", e.site)
+        p_site = (Preuve(source_cache_id=s.source_cache_id, url=s.url, recupere_le=s.recupere_le, ouvrir=e.site)
+                  if s else Preuve(url=e.site, ouvrir=e.site))
+        lignes.append({"nom": "Site retenu", "valeur": e.site, "preuves": preuves_dump(p_site)})
+    if e.numero:
+        # Ligne calculée : elle renvoie aux preuves des valeurs utilisées.
+        renvois = [Preuve(**p) for p in (lignes[0]["preuves"][:1] if lignes else [])]
+        if f_id:
+            renvois.append(preuve_de_fait(f_id, "numéro lu sur le site"))
+        lignes.append({"nom": "Niveau de preuve", "valeur": e.niveau_preuve or "aucun (choix de l'acheteur)",
+                       "preuves": preuves_dump(*renvois)})
+    if e.lei:
+        s = _source(res0, "GLEIF (nom légal)") or _source(res0, "GLEIF")
+        p = await lecteur.champ(s.source_cache_id if s else None, "lei", e.lei, lien=_gleif(e.lei),
+                                libelle="LEI dans GLEIF")
+        lignes.append({"nom": "LEI (GLEIF)", "valeur": e.lei, "preuves": preuves_dump(p)})
+    for m in e.societe_mere:
+        s = next((x for x in res0.sources if x.nom.startswith("GLEIF (parent") and x.source_cache_id
+                  and (m.get("relation") or "").split(" et ")[0] in x.nom), None)
+        p = await lecteur.champ(s.source_cache_id if s else None, None, m.get("nom"), lien=_gleif(m.get("lei")),
+                                libelle="société mère dans GLEIF")
+        lignes.append({"nom": f"Société mère ({m.get('relation')})", "valeur": f"{m.get('nom')} ({m.get('pays')})",
+                       "preuves": preuves_dump(p)})
+    if not e.numero:  # NON VÉRIFIABLE : la trace GLEIF, s'il y en a une
+        g = (res0.details.get("gleif") or [None])[0]
+        if g:
+            s = _source(res0, "GLEIF")
+            p = await lecteur.champ(s.source_cache_id if s else None, "lei", g["lei"], lien=_gleif(g["lei"]),
+                                    libelle="trace GLEIF")
+            lignes.append({"nom": "Trace GLEIF", "valeur": f"{g['nom']} (LEI {g['lei']})", "preuves": preuves_dump(p)})
+    return lignes
 
 
 def site_par_nom(res0: ResultatEtape, nom: str) -> str | None:

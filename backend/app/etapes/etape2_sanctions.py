@@ -7,7 +7,7 @@ mère sont relus dans l'EntiteRetenue (réponses en cache de l'étape 0). Pas de
 from __future__ import annotations
 
 from ..contexte import ContexteEvaluation
-from ..modeles import ResultatEtape, Statut
+from ..modeles import Preuve, ResultatEtape, Statut
 from ..regles.etape2 import IndexListe, NomCompare, apres_reponse, comparer
 from ..sources.client_http import SourceIndisponible
 
@@ -55,11 +55,28 @@ async def etape2(ctx: ContexteEvaluation) -> ResultatEtape:
         manque.append("noms des dirigeants masqués dans le KRS : seuls l'entreprise et la société mère sont comparées")
     if ctx.entite and not ctx.entite.schema_id:
         manque.append("dirigeants inconnus (pas de registre accessible)")
+    # Preuves : la ligne exacte de la liste UE (numéro d'entrée), dans la copie enregistrée du jour.
+    def preuve_entree(x: dict) -> dict:
+        return Preuve(libelle=f"entrée {x['entree_id']} de la liste UE du {date_liste}",
+                      source_cache_id=source.source_cache_id, url=source.url, recupere_le=source.recupere_le,
+                      citation=x["nom_liste"], champ_json=f"Entity_LogicalId={x['entree_id']}").model_dump(mode="json")
+
+    correspondances = [{**x, "preuves": [preuve_entree(x)]} for x in c.correspondances]
+    ecartees = [{**x, "preuves": [preuve_entree(x)]} for x in c.ecartees]
+    p_liste = Preuve(libelle=f"liste consolidée UE du {date_liste}", source_cache_id=source.source_cache_id,
+                     url=source.url, recupere_le=source.recupere_le)
+    indicateurs = [{"nom": "Liste UE des sanctions", "valeur": f"liste du {date_liste}, {len(noms)} nom(s) comparé(s)",
+                    "statut": c.statut.value, "regle": c.regle,
+                    "preuves": [x["preuves"][0] for x in correspondances] or [p_liste.model_dump(mode="json")]}]
+    indicateurs += [{"nom": f"Correspondance : {x['nom_compare']}", "valeur": f"{x['nom_liste']} (entrée {x['entree_id']})",
+                     "preuves": x["preuves"]} for x in correspondances]
+    alertes = [a.model_copy(update={"preuves": [Preuve(**x["preuves"][0]) for x in correspondances]})
+               for a in c.alertes]
     return ResultatEtape(
-        etape=2, statut=c.statut, regle=c.regle, raisons=c.raisons, alertes=c.alertes,
+        etape=2, statut=c.statut, regle=c.regle, raisons=c.raisons, alertes=alertes,
         manque=manque, sources=[source],
         details={"date_liste": date_liste, "noms_compares": [n.__dict__ for n in noms],
-                 "correspondances": c.correspondances, "ecartees": c.ecartees,
+                 "correspondances": correspondances, "ecartees": ecartees, "indicateurs": indicateurs,
                  "perimetre": "liste consolidée UE seulement (pas ONU, OFAC, Royaume-Uni ; règle des 50 % non couverte)"},
         details_internes={"scores": c.scores},
     )

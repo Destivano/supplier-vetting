@@ -7,7 +7,8 @@ on relit les faits vérifiés du site (étape 0).
 from __future__ import annotations
 
 from ..contexte import ContexteEvaluation
-from ..modeles import ResultatEtape, SourceUtilisee
+from ..modeles import Preuve, ResultatEtape, SourceUtilisee
+from ..preuves import VIES_FORMULAIRE, LecteurPreuves, chemin_json, lien_officiel, preuve_de_fait, preuves_dump
 from ..referentiels import libelle_naf
 from ..regles.etape3 import EntreeSignaux, regle_etape3
 from ..sources import rdap, recherche_entreprises as rne, vies
@@ -28,6 +29,7 @@ async def etape3(ctx: ContexteEvaluation) -> ResultatEtape:
 
     # Adresse du site : existe-t-il un établissement à ce code postal ?
     etab = None
+    rep_etab = rep_rdap = rep_vies = None
     raisons_adresse = []
     cedex_site = bool(site_info) and "cedex" in f"{site_info.get('adresse') or ''} {site_info.get('ville') or ''}".lower()
     if code_postal_site and e.numero:
@@ -39,8 +41,8 @@ async def etape3(ctx: ContexteEvaluation) -> ResultatEtape:
             raisons_adresse.append(f"code CEDEX {code_postal_site} du site, même département que le siège ({e.code_postal})")
         elif e.schema_id == "siren":
             try:
-                etab, rep = await rne.etablissement_au_code_postal(ctx.http, e.numero, code_postal_site)
-                sources.append(rep.source_utilisee(f"registre FR (établissements au {code_postal_site})"))
+                etab, rep_etab = await rne.etablissement_au_code_postal(ctx.http, e.numero, code_postal_site)
+                sources.append(rep_etab.source_utilisee(f"registre FR (établissements au {code_postal_site})"))
             except SourceIndisponible as err:
                 sources.append(SourceUtilisee(nom="registre FR (établissements)", url=rne.URL, erreur=err.raison))
         else:
@@ -49,8 +51,8 @@ async def etape3(ctx: ContexteEvaluation) -> ResultatEtape:
     date_domaine = None
     if e.domaine:
         try:
-            date_domaine, rep = await rdap.date_creation(ctx.http, e.domaine)
-            sources.append(rep.source_utilisee(f"RDAP ({rdap.domaine_enregistrable(e.domaine)})"))
+            date_domaine, rep_rdap = await rdap.date_creation(ctx.http, e.domaine)
+            sources.append(rep_rdap.source_utilisee(f"RDAP ({rdap.domaine_enregistrable(e.domaine)})"))
         except SourceIndisponible as err:
             sources.append(SourceUtilisee(nom="RDAP", url=f"https://rdap.org/domain/{e.domaine}", erreur=err.raison))
 
@@ -61,8 +63,8 @@ async def etape3(ctx: ContexteEvaluation) -> ResultatEtape:
         tva = vies.tva_depuis_identifiant(e.schema_id, e.numero)
     if tva:
         try:
-            tva_valide, rep = await vies.verifier(ctx.http, *tva)
-            sources.append(rep.source_utilisee(f"VIES ({tva[0]}{tva[1]})"))
+            tva_valide, rep_vies = await vies.verifier(ctx.http, *tva)
+            sources.append(rep_vies.source_utilisee(f"VIES ({tva[0]}{tva[1]})"))
         except SourceIndisponible as err:
             sources.append(SourceUtilisee(nom=f"VIES ({tva[0]}{tva[1]})",
                                           url=vies.URL.format(pays=tva[0], numero=tva[1]), erreur=err.raison))
@@ -76,6 +78,58 @@ async def etape3(ctx: ContexteEvaluation) -> ResultatEtape:
     if e.code_activite:
         indicateurs.append({"nom": "Code d'activité", "valeur": f"{e.code_activite} "
                             f"{e.libelle_activite or libelle_naf(e.code_activite) or ''}".strip()})
-    return ResultatEtape(etape=3, statut=c.statut, regle=c.regle, raisons=c.raisons + raisons_adresse, alertes=c.alertes,
+    indicateurs = indicateurs + c.indicateurs
+
+    # Preuves de chaque ligne.
+    lecteur = LecteurPreuves(ctx.depot)
+    lien = lien_officiel(e.schema_id, e.numero)
+    dans = await lecteur.dans_resultat(e.source_registre_id, None, e.numero) if e.numero else ""
+    faits0 = r0.faits if r0 else []
+    faits_site = [f for f in faits0 if e.site and f.url.startswith(e.site.rstrip("/"))] or faits0
+
+    def faits_champ(*champs: str):
+        return [f for f in faits_site if f.champ.lower() in champs]
+
+    async def registre(valeur, libelle):
+        return await lecteur.champ(e.source_registre_id, None, valeur, dans=dans, lien=lien, libelle=libelle)
+
+    preuves: dict[str, list] = {}
+    s_site = next((x for x in (r0.sources if r0 else []) if x.source_cache_id and e.site
+                   and x.url.rstrip("/") == e.site.rstrip("/")), None)
+    preuves["Site retenu"] = [Preuve(source_cache_id=s_site.source_cache_id if s_site else None, url=e.site or "",
+                                     recupere_le=s_site.recupere_le if s_site else None, ouvrir=e.site)] if e.site else []
+    if e.code_activite:
+        preuves["Code d'activité"] = [await registre(e.code_activite, "code d'activité dans le registre")]
+    ids = [f for f in faits_champ("siren", "siret", "rcs", "tva", "krs", "nip", "regon", "y_tunnus")
+           if any(n.replace(" ", "") in f.valeur.replace(" ", "").replace(".", "") for n in numeros_site)]
+    preuves["Identifiant du site"] = [preuve_de_fait(f, "identifiant lu sur le site") for f in ids[:2]] + (
+        [await registre(e.numero, "identifiant dans le registre")] if e.numero else [])
+    p_adr = [preuve_de_fait(f, "adresse lue sur le site") for f in faits_champ("code_postal", "adresse")[:1]]
+    if rep_etab is not None:
+        p_adr.append(await lecteur.champ(rep_etab.id, "code_postal", code_postal_site,
+                                         libelle="établissement du registre à ce code postal"))
+    elif e.code_postal:
+        p_adr.append(await registre(e.code_postal, "code postal du siège dans le registre"))
+    preuves["Adresse du site"] = p_adr
+    if rep_rdap is not None:
+        _, obj = await lecteur.reponse(rep_rdap.id)
+        ch = chemin_json(obj, "eventAction", "registration") if obj is not None else None
+        preuves["Date de création du domaine"] = [await lecteur.champ(
+            rep_rdap.id, "eventDate", dans=ch.rsplit(".", 1)[0] if ch else "", lien=rep_rdap.url,
+            libelle="événement « registration » du RDAP")]
+    if rep_vies is not None:
+        _, obj = await lecteur.reponse(rep_vies.id)
+        cle_tva = "valid" if isinstance(obj, dict) and "valid" in obj else "isValid"
+        preuves["TVA (VIES)"] = [await lecteur.champ(rep_vies.id, cle_tva, lien=VIES_FORMULAIRE,
+                                                     libelle="réponse VIES (refaire la vérification avec le formulaire)")]
+    if e.date_creation:
+        preuves["Date de création de l'entreprise"] = [await registre(e.date_creation, "date de création dans le registre")]
+    for i in indicateurs:
+        i["preuves"] = preuves_dump(*preuves.get(i["nom"], []))
+    par_alerte = {"domaine_recent": "Date de création du domaine", "tva_non_valide": "TVA (VIES)",
+                  "entreprise_recente": "Date de création de l'entreprise"}
+    alertes = [a.model_copy(update={"preuves": [x for x in preuves.get(par_alerte.get(a.code, ""), []) if x]})
+               for a in c.alertes]
+    return ResultatEtape(etape=3, statut=c.statut, regle=c.regle, raisons=c.raisons + raisons_adresse, alertes=alertes,
                          manque=c.manque, sources=sources,
-                         details={"indicateurs": indicateurs + c.indicateurs})
+                         details={"indicateurs": indicateurs})
