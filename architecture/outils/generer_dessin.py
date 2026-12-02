@@ -38,7 +38,9 @@ N("z_e1", "zone", "Étape 1 · Existence légale (l'entreprise fonctionne-t-elle
 # ---------------- Entrée ----------------
 N("acheteur", "acheteur", "Acheteur", "entree", 60, 90,
   notes="Saisit la demande : nom du fournisseur et pays. Facultatif : type de produit recherché (ex. « variateur de vitesse 15 kW »), montant de la commande (ex. 200 000 €), site web si connu.")
-N("ui", "ui", "Interface web", "entree", 390, 90)
+N("ui", "ui", "Interface web", "entree", 390, 90,
+  notes="Nouvelle évaluation : le formulaire (nom, pays, site, type de produit, montant).\n"
+  "Suivi : la frise des étapes 0 à 6, l'une sous l'autre, mise à jour toutes les 2 secondes. Chaque ligne dit son état : en attente, « en cours… », finie (avec le statut), en pause, non lancée. Une étape en cours a en plus un reflet qui la balaie de gauche à droite (pas d'animation si l'utilisateur réduit les animations). Les étapes 3, 4 et 6 peuvent être en cours en même temps.")
 N("api", "api", "API (FastAPI)", "entree", 820, 90,
   notes="POST /evaluations : nouvelle demande.\nPOST /evaluations/{id}/choix : réponse de l'acheteur pendant une pause.")
 N("orch", "orchestrateur", "Orchestrateur (machine d'états)", "entree", 1130, 80, 200, 100, notes=
@@ -538,7 +540,7 @@ N("projetF", "projet", "Projet de décision (règles)", "synth", 1400, 1520, not
   "Ex. Câbles Martin (domaine récent, comptes confidentiels) → Favorable avec réserves.")
 N("uiF", "ui", "Interface · écran de synthèse", "synth", 1720, 1520, notes=
   "En haut : bandeau avec le projet de décision et le nombre de points à examiner.\n"
-  "Puis les étapes 0, 1 et 2 l'une sous l'autre, et les étapes 3 à 6 côte à côte. Chaque statut avec sa règle, ses preuves et la date de chaque source.\n"
+  "Puis les étapes 0 à 6 l'une sous l'autre, dans l'ordre (une seule colonne). Chaque statut avec sa règle, ses preuves et la date de chaque source.\n"
   "Colonne « Source » sur chaque ligne (indicateur, point à examiner, candidat, correspondance, événement) : « Ouvrir ↗ » (page d'origine surlignée à la phrase exacte, ou page officielle pour une API) et « Copie du jj/mm/aaaa » (copie de sources_cache surlignée à la phrase, au champ JSON ou à la ligne CSV ; elle fait foi).\n\n"
   "Bouton « J'ai examiné » (+ commentaire facultatif) sur chaque À EXAMINER, CONTRADICTOIRE et NON SATISFAIT. « Valider » reste grisé tant qu'un point n'est pas examiné.\n"
   "Décision : Valider / Refuser / Modifier (autre décision ou condition, ex. « commande limitée à 50 000 € »). Commentaire facultatif.\n"

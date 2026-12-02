@@ -70,7 +70,7 @@
       "y": 390,
       "w": 176,
       "h": 62,
-      "notes": "",
+      "notes": "Nouvelle évaluation : le formulaire (nom, pays, site, type de produit, montant).\nSuivi : la frise des étapes 0 à 6, l'une sous l'autre, mise à jour toutes les 2 secondes. Chaque ligne dit son état : en attente, « en cours… », finie (avec le statut), en pause, non lancée. Une étape en cours a en plus un reflet qui la balaie de gauche à droite (pas d'animation si l'utilisateur réduit les animations). Les étapes 3, 4 et 6 peuvent être en cours en même temps.",
       "groupId": ""
     },
     {
@@ -1486,7 +1486,7 @@
       "y": 1820,
       "w": 176,
       "h": 62,
-      "notes": "En haut : bandeau avec le projet de décision et le nombre de points à examiner.\nPuis les étapes 0, 1 et 2 l'une sous l'autre, et les étapes 3 à 6 côte à côte. Chaque statut avec sa règle, ses preuves et la date de chaque source.\nColonne « Source » sur chaque ligne (indicateur, point à examiner, candidat, correspondance, événement) : « Ouvrir ↗ » (page d'origine surlignée à la phrase exacte, ou page officielle pour une API) et « Copie du jj/mm/aaaa » (copie de sources_cache surlignée à la phrase, au champ JSON ou à la ligne CSV ; elle fait foi).\n\nBouton « J'ai examiné » (+ commentaire facultatif) sur chaque À EXAMINER, CONTRADICTOIRE et NON SATISFAIT. « Valider » reste grisé tant qu'un point n'est pas examiné.\nDécision : Valider / Refuser / Modifier (autre décision ou condition, ex. « commande limitée à 50 000 € »). Commentaire facultatif.\nLiens : « Corriger la demande » et « Proposer une correction » (assistant IA).",
+      "notes": "En haut : bandeau avec le projet de décision et le nombre de points à examiner.\nPuis les étapes 0 à 6 l'une sous l'autre, dans l'ordre (une seule colonne). Chaque statut avec sa règle, ses preuves et la date de chaque source.\nColonne « Source » sur chaque ligne (indicateur, point à examiner, candidat, correspondance, événement) : « Ouvrir ↗ » (page d'origine surlignée à la phrase exacte, ou page officielle pour une API) et « Copie du jj/mm/aaaa » (copie de sources_cache surlignée à la phrase, au champ JSON ou à la ligne CSV ; elle fait foi).\n\nBouton « J'ai examiné » (+ commentaire facultatif) sur chaque À EXAMINER, CONTRADICTOIRE et NON SATISFAIT. « Valider » reste grisé tant qu'un point n'est pas examiné.\nDécision : Valider / Refuser / Modifier (autre décision ou condition, ex. « commande limitée à 50 000 € »). Commentaire facultatif.\nLiens : « Corriger la demande » et « Proposer une correction » (assistant IA).",
       "groupId": ""
     },
     {

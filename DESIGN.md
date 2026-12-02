@@ -105,8 +105,8 @@ L'énoncé demande six actions. Voici l'écran qui répond à chacune :
 | Action demandée | Écran | Détail |
 |---|---|---|
 | 1. Saisir un fournisseur et lancer | **Nouvelle évaluation** | formulaire de la section 1 ; tout fournisseur est accepté, sans changer le code |
-| 2. Suivre l'avancement | **Suivi** | frise des étapes : en attente, en cours, finie, en pause ; mise à jour toutes les 2 secondes |
-| 3. Consulter l'évaluation | **Synthèse** | bandeau (projet de décision + nombre de points à examiner) ; étapes 0, 1 et 2 l'une sous l'autre, puis étapes 3 à 6 côte à côte |
+| 2. Suivre l'avancement | **Suivi** | frise des étapes 0 à 6, l'une sous l'autre : en attente, « en cours… » (avec un reflet animé de gauche à droite, sans animation si l'utilisateur réduit les animations), finie, en pause ; mise à jour toutes les 2 secondes |
+| 3. Consulter l'évaluation | **Synthèse** | bandeau (projet de décision + nombre de points à examiner) ; étapes 0 à 6 l'une sous l'autre, dans l'ordre (une seule colonne) |
 | 4. Examiner les sources | **Colonne « Source »** de chaque étape, **Copie enregistrée**, **Sources** | chaque ligne affichée (indicateur, point à examiner, candidat, correspondance, événement, fait) a une colonne « Source » avec deux liens : « Ouvrir ↗ » (la page d'origine surlignée à la phrase exacte, ou la page publique officielle pour une API) et « Copie du jj/mm/aaaa » (écran **Copie enregistrée** : notre copie de `sources_cache`, surlignée à la phrase citée, au champ JSON ou à la ligne CSV ; c'est elle qui fait foi). L'écran **Sources** liste toutes les sources et tous les faits ; la liste « Sources consultées » reste en bas de chaque étape |
 | 5. Corriger et relancer | **Corriger la demande** | l'acheteur corrige lui-même, ou l'assistant IA propose une demande corrigée ; une nouvelle évaluation, reliée à l'ancienne, refait toutes les étapes |
 | 6. Retrouver une investigation | **Historique** | liste des évaluations (nom, date, projet, décision) ; les évaluations reliées sont montrées ensemble |
