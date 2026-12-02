@@ -120,6 +120,8 @@ async def evaluer(args) -> dict:
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):  # console Windows : noms polonais (Ł, ą…)
+        sys.stdout.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser()
     p.add_argument("nom")
     p.add_argument("pays")
