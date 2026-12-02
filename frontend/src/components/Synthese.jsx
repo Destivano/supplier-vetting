@@ -143,8 +143,9 @@ function DetailsEtape({ r }) {
 
 export function CarteEtape({ ev, r, onFait }) {
   const points = ((ev.projet && ev.projet.points) || []).filter((p) => p.etape === r.etape);
+  const enCours = (ev.progression || {})[r.etape] === "en cours";
   return (
-    <div className="carte">
+    <div className={enCours ? "carte en-cours" : "carte"}>
       <TitreEtape n={r.etape} />
       <p><Statut statut={r.statut} alertes={r.alertes} /> <span className="petit">règle {r.regle}
         {r.duree_ms != null && ` · ${(r.duree_ms / 1000).toFixed(1)} s`}</span></p>

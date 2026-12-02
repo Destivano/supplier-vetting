@@ -43,9 +43,8 @@ export default function Evaluation() {
       <Bandeau ev={ev} />
       <Mesures ev={ev} />
 
-      {[0, 1, 2].filter((n) => res[n]).map((n) => <CarteEtape key={n} ev={ev} r={res[n]} onFait={charger} />)}
       <div className="grille">
-        {[3, 4, 5, 6].filter((n) => res[n]).map((n) => <CarteEtape key={n} ev={ev} r={res[n]} onFait={charger} />)}
+        {[0, 1, 2, 3, 4, 5, 6].filter((n) => res[n]).map((n) => <CarteEtape key={n} ev={ev} r={res[n]} onFait={charger} />)}
       </div>
 
       {ev.projet && ev.synthese && ev.synthese.manques.length > 0 && (

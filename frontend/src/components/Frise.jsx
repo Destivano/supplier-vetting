@@ -1,4 +1,7 @@
-// Frise de suivi : une case par étape (en attente, en cours, finie, en pause).
+import { Statut } from "./Resultat.jsx";
+
+// Frise de suivi : une ligne par étape, de 0 à 6 (en attente, en cours…, en pause, non lancée,
+// ou le statut final). Une étape en cours a un reflet animé ; le texte dit toujours l'état.
 export const NOMS_ETAPES = {
   0: "Identité", 1: "Existence légale", 2: "Sanctions", 3: "Signaux de fraude",
   4: "Type et produits", 5: "Solidité", 6: "Événements négatifs",
@@ -29,7 +32,10 @@ export default function Frise({ ev }) {
           <li key={n} className={`case ${etat.replace(" ", "-")}`}>
             <span className="num">{n}</span>
             <span className="nom">{nom}</span>
-            <span className="etat">{r && etat === "finie" ? r.statut : etat}</span>
+            <span className="etat">
+              {r && etat === "finie" ? <Statut statut={r.statut} alertes={r.alertes} />
+                : etat === "en cours" ? "en cours…" : etat}
+            </span>
           </li>
         );
       })}
