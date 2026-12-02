@@ -22,7 +22,7 @@ class RegistreFR:
     schema_id = "siren"
 
     async def candidats(self, ctx, nom: str, sites_faits: list[FaitsSite]):
-        cands, sources, connus = [], [], set()
+        cands, sources, connus, notes = [], [], set(), []
         # « nom » puis « nom France » : pour un nom court (ABB), la filiale française peut
         # être loin dans la première liste.
         for q in (nom, f"{nom} France"):
@@ -33,15 +33,21 @@ class RegistreFR:
                     connus.add(r["siren"])
                     cands.append(rne.candidat(r, rep))
         # Le nom légal lu sur un site (avec son code postal) est aussi cherché dans le registre.
+        # Seulement un code postal français (5 chiffres) : erreur observée, le code belge « 1170 »
+        # d'un site tiers faisait refuser la requête (HTTP 400) et perdre tous les candidats d'ABB.
         paires = {(e.nom_legal, e.code_postal) for s in sites_faits for e in s.entites[:3]
-                  if e.nom_legal and e.code_postal}
+                  if e.nom_legal and e.code_postal and re.fullmatch(r"\d{5}", e.code_postal.strip())}
         requetes = []
         for nom_legal, code_postal in sorted(paires):
             for v in variantes_nom(nom_legal):
                 if (v, code_postal) not in requetes:
                     requetes.append((v, code_postal))
         for nom_legal, code_postal in requetes[:10]:
-            res2, rep2 = await rne.chercher_nom(ctx.http, nom_legal, code_postal)
+            try:
+                res2, rep2 = await rne.chercher_nom(ctx.http, nom_legal, code_postal)
+            except SourceIndisponible as e:  # recherche secondaire : on garde les autres candidats
+                notes.append(f"recherche « {nom_legal} », {code_postal} indisponible ({e.raison})")
+                continue
             sources.append(rep2.source_utilisee(f"registre FR (« {nom_legal} », {code_postal})"))
             for r in res2:
                 if r.get("siren") and r["siren"] not in connus:
@@ -51,12 +57,16 @@ class RegistreFR:
         for s in sites_faits:
             for i in s.identifiants:
                 if i.schema_id == "siren" and i.valide and i.numero not in connus:
-                    r, rep2 = await rne.chercher_siren(ctx.http, i.numero)
+                    try:
+                        r, rep2 = await rne.chercher_siren(ctx.http, i.numero)
+                    except SourceIndisponible as e:
+                        notes.append(f"recherche du SIREN {i.numero} indisponible ({e.raison})")
+                        continue
                     sources.append(rep2.source_utilisee(f"registre FR (SIREN {i.numero})"))
                     connus.add(i.numero)
                     if r:
                         cands.append(rne.candidat(r, rep2))
-        return cands, sources, [], set()
+        return cands, sources, notes, set()
 
     async def entite(self, ctx, candidat: Candidat, site: str | None, domaine: str | None):
         r, rep = await rne.chercher_siren(ctx.http, candidat.numero)

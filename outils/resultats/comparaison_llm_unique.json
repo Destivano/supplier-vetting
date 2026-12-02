@@ -2,6 +2,7 @@
   {
     "fournisseur": "Rexel",
     "pays": "FR",
+    "modele": "deepseek/deepseek-v4.1-flash",
     "essais": [
       {
         "entreprise": {
@@ -9,11 +10,12 @@
           "numero_officiel": null,
           "pays": "France"
         },
-        "avis": "favorable",
-        "nb_affirmations": 4,
-        "nb_reliees_a_une_source_fournie": 4,
-        "jetons": 1241,
-        "duree_appel_s": 0.9
+        "avis": "favorable avec réserves",
+        "nb_affirmations": 6,
+        "nb_reliees_a_une_source_fournie": 6,
+        "jetons": 2749,
+        "duree_appel_s": 12.2,
+        "cout_usd": 0.001253
       },
       {
         "entreprise": {
@@ -22,30 +24,68 @@
           "pays": "France"
         },
         "avis": "favorable",
-        "nb_affirmations": 4,
-        "nb_reliees_a_une_source_fournie": 4,
-        "jetons": 1241,
-        "duree_appel_s": 0.9
+        "nb_affirmations": 5,
+        "nb_reliees_a_une_source_fournie": 5,
+        "jetons": 2009,
+        "duree_appel_s": 7.8,
+        "cout_usd": 0.000809
       }
     ],
-    "meme_avis": true,
+    "meme_avis": false,
+    "meme_entreprise": true
+  },
+  {
+    "fournisseur": "ABB",
+    "pays": "FR",
+    "modele": "deepseek/deepseek-v4.1-flash",
+    "essais": [
+      {
+        "entreprise": {
+          "nom_legal": "ABB France",
+          "numero_officiel": null,
+          "pays": "France"
+        },
+        "avis": "favorable avec réserves",
+        "nb_affirmations": 5,
+        "nb_reliees_a_une_source_fournie": 5,
+        "jetons": 2364,
+        "duree_appel_s": 9.6,
+        "cout_usd": 0.000954
+      },
+      {
+        "entreprise": {
+          "nom_legal": "ABB France",
+          "numero_officiel": null,
+          "pays": "France"
+        },
+        "avis": "favorable",
+        "nb_affirmations": 5,
+        "nb_reliees_a_une_source_fournie": 5,
+        "jetons": 2038,
+        "duree_appel_s": 7.2,
+        "cout_usd": 0.000759
+      }
+    ],
+    "meme_avis": false,
     "meme_entreprise": true
   },
   {
     "fournisseur": "Etngroup",
     "pays": "FR",
+    "modele": "deepseek/deepseek-v4.1-flash",
     "essais": [
       {
         "entreprise": {
-          "nom_legal": "ETN France",
+          "nom_legal": "ETN",
           "numero_officiel": null,
           "pays": "France"
         },
-        "avis": "favorable",
-        "nb_affirmations": 1,
-        "nb_reliees_a_une_source_fournie": 1,
-        "jetons": 950,
-        "duree_appel_s": 0.5
+        "avis": "favorable avec réserves",
+        "nb_affirmations": 6,
+        "nb_reliees_a_une_source_fournie": 6,
+        "jetons": 2402,
+        "duree_appel_s": 11.1,
+        "cout_usd": 0.001081
       },
       {
         "entreprise": {
@@ -53,11 +93,12 @@
           "numero_officiel": null,
           "pays": "France"
         },
-        "avis": "favorable",
-        "nb_affirmations": 1,
-        "nb_reliees_a_une_source_fournie": 1,
-        "jetons": 950,
-        "duree_appel_s": 0.4
+        "avis": "favorable avec réserves",
+        "nb_affirmations": 6,
+        "nb_reliees_a_une_source_fournie": 6,
+        "jetons": 2439,
+        "duree_appel_s": 11.2,
+        "cout_usd": 0.001103
       }
     ],
     "meme_avis": true,
@@ -66,6 +107,7 @@
   {
     "fournisseur": "Int Technics",
     "pays": "PL",
+    "modele": "deepseek/deepseek-v4.1-flash",
     "essais": [
       {
         "entreprise": {
@@ -73,11 +115,12 @@
           "numero_officiel": null,
           "pays": "Pologne"
         },
-        "avis": "favorable",
-        "nb_affirmations": 4,
-        "nb_reliees_a_une_source_fournie": 4,
-        "jetons": 1263,
-        "duree_appel_s": 1.0
+        "avis": "favorable avec réserves",
+        "nb_affirmations": 9,
+        "nb_reliees_a_une_source_fournie": 9,
+        "jetons": 2316,
+        "duree_appel_s": 8.6,
+        "cout_usd": 0.000962
       },
       {
         "entreprise": {
@@ -85,11 +128,82 @@
           "numero_officiel": null,
           "pays": "Pologne"
         },
-        "avis": "favorable",
-        "nb_affirmations": 4,
-        "nb_reliees_a_une_source_fournie": 4,
-        "jetons": 1263,
-        "duree_appel_s": 0.8
+        "avis": "favorable avec réserves",
+        "nb_affirmations": 8,
+        "nb_reliees_a_une_source_fournie": 8,
+        "jetons": 2369,
+        "duree_appel_s": 9.7,
+        "cout_usd": 0.000994
+      }
+    ],
+    "meme_avis": true,
+    "meme_entreprise": true
+  },
+  {
+    "fournisseur": "Convertwell",
+    "pays": "FI",
+    "modele": "deepseek/deepseek-v4.1-flash",
+    "essais": [
+      {
+        "entreprise": {
+          "nom_legal": "Convertwell Oy Ab",
+          "numero_officiel": null,
+          "pays": "Finlande"
+        },
+        "avis": "favorable avec réserves",
+        "nb_affirmations": 6,
+        "nb_reliees_a_une_source_fournie": 6,
+        "jetons": 2584,
+        "duree_appel_s": 10.7,
+        "cout_usd": 0.001138
+      },
+      {
+        "entreprise": {
+          "nom_legal": "Convertwell Oy Ab",
+          "numero_officiel": null,
+          "pays": "Finlande"
+        },
+        "avis": "favorable avec réserves",
+        "nb_affirmations": 6,
+        "nb_reliees_a_une_source_fournie": 6,
+        "jetons": 2121,
+        "duree_appel_s": 7.8,
+        "cout_usd": 0.00086
+      }
+    ],
+    "meme_avis": true,
+    "meme_entreprise": true
+  },
+  {
+    "fournisseur": "Moore Automation Limited",
+    "pays": "CN",
+    "modele": "deepseek/deepseek-v4.1-flash",
+    "essais": [
+      {
+        "entreprise": {
+          "nom_legal": "Moore Automation Limited",
+          "numero_officiel": null,
+          "pays": "Chine"
+        },
+        "avis": "favorable avec réserves",
+        "nb_affirmations": 8,
+        "nb_reliees_a_une_source_fournie": 8,
+        "jetons": 2531,
+        "duree_appel_s": 11.4,
+        "cout_usd": 0.001143
+      },
+      {
+        "entreprise": {
+          "nom_legal": "Moore Automation Limited",
+          "numero_officiel": null,
+          "pays": "Chine"
+        },
+        "avis": "favorable avec réserves",
+        "nb_affirmations": 6,
+        "nb_reliees_a_une_source_fournie": 6,
+        "jetons": 2653,
+        "duree_appel_s": 12.6,
+        "cout_usd": 0.001216
       }
     ],
     "meme_avis": true,

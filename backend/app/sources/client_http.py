@@ -41,6 +41,10 @@ DEBITS: dict[str, float] = {
     "krs": 3.0, "prh": 3.0, "gleif": 5.0, "bodacc": 5.0, "rdap": 2.0,
 }
 
+# Délai de lecture par source, en secondes (25 s par défaut). Un LLM qui raisonne peut mettre plus
+# d'une minute (erreur observée : choix CPV groupé de DeepSeek coupé à 25 s → ReadTimeout).
+DELAIS: dict[str, float] = {"commandcode": 120.0, "groq": 120.0}
+
 STATUTS_A_REESSAYER = {429, 500, 502, 503, 504}
 
 
@@ -164,7 +168,7 @@ class ClientHTTP:
                     methode, url, params=params,
                     json=corps if not isinstance(corps, (str, bytes)) else None,
                     content=corps if isinstance(corps, (str, bytes)) else None,
-                    headers=entetes)
+                    headers=entetes, timeout=DELAIS.get(source, 25.0))
             except (httpx.TimeoutException, httpx.TransportError) as e:
                 derniere_erreur = f"{type(e).__name__}"
                 await asyncio.sleep(min(self.attente_base_s * 2 ** essai, self.attente_max_s))

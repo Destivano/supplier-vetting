@@ -5,8 +5,8 @@ Usages :
   python outils/evaluer.py "Rexel" FR --produit "variateur de vitesse" --montant 200000
   python outils/evaluer.py "Convertwell" FI --enregistrer tests/enregistrements/convertwell.json
 
-Les pauses reçoivent une réponse automatique (premier candidat, continuer, « pas la même
-personne ») : c'est un outil de mesure et d'enregistrement, pas l'application.
+Les pauses reçoivent une réponse automatique (le candidat donné par --choix, sinon le premier ;
+continuer ; « pas la même personne ») : c'est un outil de mesure et d'enregistrement, pas l'application.
 Les clés sont lues dans .env.
 """
 
@@ -33,13 +33,13 @@ from app.services import construire_orchestrateur  # noqa: E402
 from app.sources.client_http import ClientHTTP  # noqa: E402
 
 
-async def repondre_pause(depot, ev, resultats) -> bool:
+async def repondre_pause(depot, ev, resultats, choix: str | None = None) -> bool:
     pause = ev.get("pause") or {}
     t = pause.get("type")
     if t == "identification":
         cands = resultats[0].details.get("candidats", [])
-        choix = f"{cands[0]['schema_id']}:{cands[0]['numero']}" if cands else "aucun"
-        valeur = {"pause": t, "candidat": choix}
+        retenu = next((c for c in cands if choix and c["numero"] == choix), cands[0] if cands else None)
+        valeur = {"pause": t, "candidat": f"{retenu['schema_id']}:{retenu['numero']}" if retenu else "aucun"}
     elif t == "existence":
         valeur = {"pause": t, "continuer": True}
     elif t == "sanctions":
@@ -89,7 +89,7 @@ async def evaluer(args) -> dict:
         ev = await depot.evaluation_lire(id_)
         if not ev.get("pause"):
             break
-        if not await repondre_pause(depot, ev, await depot.resultats_lire(id_)):
+        if not await repondre_pause(depot, ev, await depot.resultats_lire(id_), getattr(args, "choix", None)):
             break
     duree = time.monotonic() - debut
     ev = await depot.evaluation_lire(id_)
@@ -129,6 +129,7 @@ def main():
     p.add_argument("--produit")
     p.add_argument("--montant", type=float)
     p.add_argument("--enregistrer")
+    p.add_argument("--choix", help="numéro du candidat à choisir si l'étape 0 est AMBIGU (ex. 309304616)")
     p.add_argument("--details", action="store_true")
     p.add_argument("--sortie")
     args = p.parse_args()

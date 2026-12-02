@@ -1,63 +1,20 @@
 [
   {
-    "source": "application (Docker), évaluation n° 3",
     "demande": {
       "nom": "Rexel",
       "pays": "FR",
-      "site": null,
-      "montant": null,
-      "produit": null,
-      "parent_id": null,
-      "acheteur_id": "acheteur-demo"
+      "choix": "309304616"
     },
-    "etat": "decidee",
-    "projet": "Favorable",
-    "entite": "fr:siren:309304616",
-    "statuts": {
-      "0": "AMBIGU",
-      "1": "VÉRIFIÉ",
-      "2": "VÉRIFIÉ"
-    },
-    "regles": {
-      "0": "R0.2",
-      "1": "R1.1",
-      "2": "R2.1"
-    },
-    "mesures": {
-      "appels_llm": 1,
-      "jetons_entree": 2470,
-      "jetons_sortie": 121,
-      "cout_estime_usd": 0.000443,
-      "duree_llm_ms": 457,
-      "duree_totale_s": 198.863049,
-      "duree_etapes_ms": {
-        "0": 1961,
-        "1": 327,
-        "2": 97
-      }
-    },
-    "note": "Rexel : AMBIGU (8 candidats D), l'acheteur choisit REXEL FRANCE ; étapes 0 à 2 seulement (phase 3)"
-  },
-  {
-    "source": "application (Docker), évaluation n° 5",
-    "demande": {
-      "nom": "ABB",
-      "pays": "FR",
-      "site": null,
-      "montant": 200000.0,
-      "produit": "variateur de vitesse 15 kW",
-      "parent_id": null,
-      "acheteur_id": "acheteur-demo"
-    },
+    "fournisseur": "Rexel",
+    "pays": "FR",
     "etat": "en_attente_decision",
     "projet": "Favorable avec réserves",
-    "entite": "fr:siren:335146312",
     "statuts": {
       "0": "AMBIGU",
       "1": "VÉRIFIÉ",
       "2": "VÉRIFIÉ",
       "3": "INFORMATION INSUFFISANTE",
-      "4": "INFORMATION INSUFFISANTE",
+      "4": "VÉRIFIÉ",
       "5": "VÉRIFIÉ",
       "6": "VÉRIFIÉ"
     },
@@ -66,82 +23,1369 @@
       "1": "R1.1",
       "2": "R2.1",
       "3": "R3.6",
-      "4": "R4.8",
-      "5": "R5.0",
-      "6": "R6.0"
-    },
-    "mesures": {
-      "appels_llm": 10,
-      "jetons_entree": 10024,
-      "jetons_sortie": 2025,
-      "cout_estime_usd": 0.002719,
-      "duree_llm_ms": 25883,
-      "duree_totale_s": 99.624381,
-      "duree_etapes_ms": {
-        "0": 54075,
-        "1": 506,
-        "2": 222,
-        "3": 15381,
-        "4": 2758,
-        "5": 1,
-        "6": 31969
-      }
-    },
-    "note": "ABB : AMBIGU, ABB FRANCE choisie ; société mère ABB Ltd (GLEIF) ; produit non trouvé (erreur CPV)"
-  },
-  {
-    "source": "application (Docker), évaluation n° 6",
-    "demande": {
-      "nom": "Rexel France",
-      "pays": "FR",
-      "site": "rexel.fr",
-      "montant": null,
-      "produit": null,
-      "parent_id": 3,
-      "acheteur_id": "acheteur-demo"
-    },
-    "etat": "en_attente_decision",
-    "projet": "À approfondir",
-    "entite": "fr:siren:309304616",
-    "statuts": {
-      "0": "IDENTIFIÉ",
-      "1": "VÉRIFIÉ",
-      "2": "VÉRIFIÉ",
-      "3": "CONTRADICTOIRE",
-      "4": "VÉRIFIÉ",
-      "5": "VÉRIFIÉ",
-      "6": "VÉRIFIÉ"
-    },
-    "regles": {
-      "0": "R0.1",
-      "1": "R1.1",
-      "2": "R2.1",
-      "3": "R3.2",
       "4": "R4.4",
       "5": "R5.0",
       "6": "R6.0"
     },
-    "mesures": {
-      "appels_llm": 12,
-      "jetons_entree": 14355,
-      "jetons_sortie": 2656,
-      "cout_estime_usd": 0.003747,
-      "duree_llm_ms": 89227,
-      "duree_totale_s": 111.056998,
-      "duree_etapes_ms": {
-        "0": 4914,
-        "1": 1,
-        "2": 85,
-        "3": 12623,
-        "4": 7365,
-        "5": 1,
-        "6": 94926
-      }
+    "entite": "fr:siren:309304616",
+    "site": null,
+    "duree_s": 81.4,
+    "duree_etapes_ms": {
+      "0": 7898,
+      "1": 565,
+      "2": 2557,
+      "3": 15569,
+      "4": 3,
+      "5": 0,
+      "6": 69701
     },
-    "note": "Rexel France (demande corrigée de n° 3, site rexel.fr) : IDENTIFIÉ niveau A ; étape 3 CONTRADICTOIRE à tort (code CEDEX), corrigé ensuite"
+    "appels_llm": 11,
+    "jetons_entree": 12212,
+    "jetons_sortie": 10092,
+    "cout_estime_usd": 0.00789,
+    "citations_rejetees": 1,
+    "faits_extraits": 35,
+    "phrases": [
+      "Projet de décision : Favorable avec réserves. Points à examiner : 0.",
+      "Étape 3 · Signaux de fraude — INFORMATION INSUFFISANTE : voir « ce qui manque »."
+    ],
+    "resultats": {
+      "0": {
+        "etape": 0,
+        "statut": "AMBIGU",
+        "alertes": [],
+        "regle": "R0.2",
+        "raisons": [
+          "8 candidat(s) au nom proche dans le registre, sans lien prouvé avec un site : l'acheteur choisit",
+          "candidat choisi par l'acheteur : REXEL FRANCE (siren 309304616, niveau D)"
+        ],
+        "manque": [
+          "aucun site ne confirme l'identifiant officiel"
+        ],
+        "details": {
+          "registre": "API Recherche d'entreprises (registre français)",
+          "candidats": [
+            {
+              "schema_id": "siren",
+              "numero": "309304616",
+              "nom_legal": "REXEL FRANCE",
+              "adresse": "13 BOULEVARD DU FORT DE VAUX 75017 PARIS",
+              "code_postal": "75017",
+              "ville": "PARIS",
+              "actif": true,
+              "niveau": "D",
+              "raisons": [
+                "seulement un nom proche"
+              ],
+              "source_url": "https://recherche-entreprises.api.gouv.fr/search?q=Rexel&per_page=15&page=1",
+              "source_cache_id": 7,
+              "recupere_le": "2026-12-02T04:35:46.468937Z",
+              "site": null,
+              "categorie": "GE",
+              "nb_etablissements": 458
+            },
+            {
+              "schema_id": "siren",
+              "numero": "480172840",
+              "nom_legal": "REXEL DEVELOPPEMENT SAS",
+              "adresse": "13 BOULEVARD DU FORT DE VAUX 75017 PARIS",
+              "code_postal": "75017",
+              "ville": "PARIS",
+              "actif": true,
+              "niveau": "D",
+              "raisons": [
+                "seulement un nom proche"
+              ],
+              "source_url": "https://recherche-entreprises.api.gouv.fr/search?q=Rexel&per_page=15&page=1",
+              "source_cache_id": 7,
+              "recupere_le": "2026-12-02T04:35:46.468937Z",
+              "site": null,
+              "categorie": "GE",
+              "nb_etablissements": 2
+            },
+            {
+              "schema_id": "siren",
+              "numero": "479973513",
+              "nom_legal": "REXEL",
+              "adresse": "13 BOULEVARD DU FORT DE VAUX 75017 PARIS",
+              "code_postal": "75017",
+              "ville": "PARIS",
+              "actif": true,
+              "niveau": "D",
+              "raisons": [
+                "seulement un nom proche"
+              ],
+              "source_url": "https://recherche-entreprises.api.gouv.fr/search?q=Rexel&per_page=15&page=1",
+              "source_cache_id": 7,
+              "recupere_le": "2026-12-02T04:35:46.468937Z",
+              "site": null,
+              "categorie": "GE",
+              "nb_etablissements": 1
+            },
+            {
+              "schema_id": "siren",
+              "numero": "433837051",
+              "nom_legal": "REXEL AMERIQUE LATINE",
+              "adresse": "13 BOULEVARD DU FORT DE VAUX 75017 PARIS",
+              "code_postal": "75017",
+              "ville": "PARIS",
+              "actif": true,
+              "niveau": "D",
+              "raisons": [
+                "seulement un nom proche"
+              ],
+              "source_url": "https://recherche-entreprises.api.gouv.fr/search?q=Rexel&per_page=15&page=1",
+              "source_cache_id": 7,
+              "recupere_le": "2026-12-02T04:35:46.468937Z",
+              "site": null,
+              "categorie": "GE",
+              "nb_etablissements": 1
+            },
+            {
+              "schema_id": "siren",
+              "numero": "428751283",
+              "nom_legal": "REXEL BRANDS & TRADE",
+              "adresse": "13 BOULEVARD DU FORT DE VAUX 75017 PARIS",
+              "code_postal": "75017",
+              "ville": "PARIS",
+              "actif": true,
+              "niveau": "D",
+              "raisons": [
+                "seulement un nom proche"
+              ],
+              "source_url": "https://recherche-entreprises.api.gouv.fr/search?q=Rexel&per_page=15&page=1",
+              "source_cache_id": 7,
+              "recupere_le": "2026-12-02T04:35:46.468937Z",
+              "site": null,
+              "categorie": "GE",
+              "nb_etablissements": 1
+            },
+            {
+              "schema_id": "siren",
+              "numero": "922742259",
+              "nom_legal": "REXEL HOLDING INTERNATIONAL",
+              "adresse": "13 BOULEVARD DU FORT DE VAUX 75017 PARIS",
+              "code_postal": "75017",
+              "ville": "PARIS",
+              "actif": true,
+              "niveau": "D",
+              "raisons": [
+                "seulement un nom proche"
+              ],
+              "source_url": "https://recherche-entreprises.api.gouv.fr/search?q=Rexel&per_page=15&page=1",
+              "source_cache_id": 7,
+              "recupere_le": "2026-12-02T04:35:46.468937Z",
+              "site": null,
+              "categorie": "GE",
+              "nb_etablissements": 1
+            },
+            {
+              "schema_id": "siren",
+              "numero": "783711179",
+              "nom_legal": "CE REXEL NORD EST",
+              "adresse": "ZAC DU GRAND COTTIGNIES 2 RUE KONRAD ADENAUER 59290 WASQUEHAL",
+              "code_postal": "59290",
+              "ville": "WASQUEHAL",
+              "actif": true,
+              "niveau": "D",
+              "raisons": [
+                "seulement un nom proche"
+              ],
+              "source_url": "https://recherche-entreprises.api.gouv.fr/search?q=Rexel&per_page=15&page=1",
+              "source_cache_id": 7,
+              "recupere_le": "2026-12-02T04:35:46.468937Z",
+              "site": null,
+              "categorie": "PME",
+              "nb_etablissements": 2
+            },
+            {
+              "schema_id": "siren",
+              "numero": "439945858",
+              "nom_legal": "CSE REXEL FRANCE",
+              "adresse": "6 RUE PAUL CEZANNE 93360 NEUILLY-PLAISANCE",
+              "code_postal": "93360",
+              "ville": "NEUILLY-PLAISANCE",
+              "actif": true,
+              "niveau": "D",
+              "raisons": [
+                "seulement un nom proche"
+              ],
+              "source_url": "https://recherche-entreprises.api.gouv.fr/search?q=Rexel&per_page=15&page=1",
+              "source_cache_id": 7,
+              "recupere_le": "2026-12-02T04:35:46.468937Z",
+              "site": null,
+              "categorie": "PME",
+              "nb_etablissements": 1
+            }
+          ],
+          "sites": [
+            {
+              "url": "https://finance.yahoo.com/",
+              "domaine": "finance.yahoo.com",
+              "pages_lues": [
+                "https://finance.yahoo.com/personal-finance/investing/article/what-warren-buffetts-9010-rule-can-teach-you-about-investing-for-retirement-232251616.html",
+                "https://finance.yahoo.com/"
+              ],
+              "nom_present": false,
+              "erreur": null,
+              "identifiants": [],
+              "nom_legal": null,
+              "code_postal": null,
+              "ville": null,
+              "adresse": null
+            }
+          ],
+          "annuaires_ecartes": [
+            "https://findwords.info/term/rexel",
+            "https://es.wikipedia.org/wiki/Rexel",
+            "https://da.wikipedia.org/wiki/Rexel",
+            "https://rocketreach.co/rexel-usa-profile_b6b796aec8589119",
+            "https://leadiq.com/c/rexel-france/5a1d971a2300005c0085b42f",
+            "https://www.youtube.com/watch?v=nC3pEKLGQeA",
+            "https://org.nears.me/rexel",
+            "https://www.welcometothejungle.com/fr/companies/rexel-france/jobs/chef-de-projets-sirh-paris-17eme-h-f_paris",
+            "https://prospeo.io/c/rexel-france-email-format"
+          ],
+          "gleif": [
+            {
+              "lei": "969500I87R0KPLXE7Y93",
+              "nom": "REXEL MODERE ET SOLIDAIRE",
+              "pays": "FR",
+              "ville": "PARIS",
+              "statut": "ACTIVE",
+              "numero_registre": "2572"
+            },
+            {
+              "lei": "969500SJD1XL9NS28V30",
+              "nom": "REXEL ACTIONNARIAT CLASSIQUE INTERNATIONAL",
+              "pays": "FR",
+              "ville": "PARIS",
+              "statut": "ACTIVE",
+              "numero_registre": "32071"
+            },
+            {
+              "lei": "969500B74F7Y8ZFATG30",
+              "nom": "REXEL ACTIONNARIAT CLASSIQUE FRANCE",
+              "pays": "FR",
+              "ville": "PARIS",
+              "statut": "ACTIVE",
+              "numero_registre": "32070"
+            },
+            {
+              "lei": "969500MRHBO9B23LJV90",
+              "nom": "REXEL ACTIONNARIAT CLASSIQUE INTERNATIONAL RELAIS 2016",
+              "pays": "FR",
+              "ville": "PARIS 9",
+              "statut": "INACTIVE",
+              "numero_registre": "56047"
+            },
+            {
+              "lei": "96950091T4SG47SML091",
+              "nom": "REXEL ACTIONNARIAT CLASSIQUE FRANCE RELAIS 2016",
+              "pays": "FR",
+              "ville": "PARIS 9",
+              "statut": "INACTIVE",
+              "numero_registre": "56048"
+            },
+            {
+              "lei": "969500K5M4FPQLGIXC23",
+              "nom": "REXEL DEVELOPPEMENT SAS",
+              "pays": "FR",
+              "ville": "PARIS",
+              "statut": "ACTIVE",
+              "numero_registre": "480172840"
+            },
+            {
+              "lei": "549300SUS0QAVN09CH04",
+              "nom": "REXEL FRANCE",
+              "pays": "FR",
+              "ville": "PARIS",
+              "statut": "ACTIVE",
+              "numero_registre": "309 304 616"
+            },
+            {
+              "lei": "969500N6AVPA51648T62",
+              "nom": "REXEL",
+              "pays": "FR",
+              "ville": "PARIS",
+              "statut": "ACTIVE",
+              "numero_registre": "479973513"
+            }
+          ],
+          "citations_rejetees": [],
+          "nb_citations_rejetees": 0,
+          "nb_faits_extraits": 0,
+          "entite": {
+            "cle": "fr:siren:309304616",
+            "pays": "FR",
+            "schema_id": "siren",
+            "numero": "309304616",
+            "nom_legal": "REXEL FRANCE",
+            "adresse": "13 BOULEVARD DU FORT DE VAUX 75017 PARIS",
+            "code_postal": "75017",
+            "ville": "PARIS",
+            "dirigeants": [
+              {
+                "nom": "MOREAU",
+                "prenoms": "THOMAS FRANCOIS",
+                "annee_naissance": 1977,
+                "qualite": "Président de SAS",
+                "type": "physique"
+              },
+              {
+                "nom": "PRICEWATERHOUSECOOPERS AUDIT",
+                "prenoms": "",
+                "annee_naissance": null,
+                "qualite": "Commissaire aux comptes titulaire",
+                "type": "morale"
+              },
+              {
+                "nom": "KPMG S.A.",
+                "prenoms": "",
+                "annee_naissance": null,
+                "qualite": "Commissaire aux comptes titulaire",
+                "type": "morale"
+              }
+            ],
+            "lei": "549300SUS0QAVN09CH04",
+            "societe_mere": [],
+            "site": null,
+            "domaine": null,
+            "niveau_preuve": "D",
+            "plafond": null,
+            "code_activite": "46.69A",
+            "libelle_activite": null,
+            "date_creation": "1975-01-01",
+            "registre": {
+              "source": "API Recherche d'entreprises",
+              "etat_administratif": "A",
+              "date_fermeture": null,
+              "section_activite": "G",
+              "tranche_effectif": "51",
+              "annee_tranche_effectif": "2024",
+              "categorie": "GE",
+              "finances": {
+                "2020": {
+                  "ca": 2405533814,
+                  "resultat_net": 126176983
+                }
+              },
+              "nombre_etablissements_ouverts": 458,
+              "sigle": null,
+              "cedex": null,
+              "nom_complet": "REXEL FRANCE (INOVEHA)"
+            },
+            "source_registre_id": 10
+          },
+          "choix_acheteur": "siren:309304616"
+        },
+        "details_internes": {},
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 7898,
+        "cree_le": "2026-12-02T04:35:46.830159Z"
+      },
+      "1": {
+        "etape": 1,
+        "statut": "VÉRIFIÉ",
+        "alertes": [],
+        "regle": "R1.1",
+        "raisons": [
+          "API Recherche d'entreprises : entreprise active",
+          "aucune procédure collective en cours"
+        ],
+        "manque": [],
+        "details": {
+          "etat_registre": "active",
+          "procedures": [],
+          "date_creation": "1975-01-01"
+        },
+        "details_internes": {},
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 565,
+        "cree_le": "2026-12-02T04:35:48.020424Z"
+      },
+      "2": {
+        "etape": 2,
+        "statut": "VÉRIFIÉ",
+        "alertes": [],
+        "regle": "R2.1",
+        "raisons": [
+          "noms comparés à la liste UE du 27/11/2026 : Rexel (entreprise (nom demandé)), REXEL FRANCE (entreprise (nom légal)), THOMAS MOREAU (dirigeant (Président de SAS)), PRICEWATERHOUSECOOPERS AUDIT (dirigeant (Commissaire aux comptes titulaire)), KPMG S.A. (dirigeant (Commissaire aux comptes titulaire))",
+          "aucune correspondance"
+        ],
+        "manque": [],
+        "details": {
+          "date_liste": "27/11/2026",
+          "noms_compares": [
+            {
+              "nom": "Rexel",
+              "type_nom": "entreprise (nom demandé)",
+              "personne": false,
+              "annee_naissance": null,
+              "nationalite": null
+            },
+            {
+              "nom": "REXEL FRANCE",
+              "type_nom": "entreprise (nom légal)",
+              "personne": false,
+              "annee_naissance": null,
+              "nationalite": null
+            },
+            {
+              "nom": "THOMAS MOREAU",
+              "type_nom": "dirigeant (Président de SAS)",
+              "personne": true,
+              "annee_naissance": 1977,
+              "nationalite": null
+            },
+            {
+              "nom": "PRICEWATERHOUSECOOPERS AUDIT",
+              "type_nom": "dirigeant (Commissaire aux comptes titulaire)",
+              "personne": false,
+              "annee_naissance": null,
+              "nationalite": null
+            },
+            {
+              "nom": "KPMG S.A.",
+              "type_nom": "dirigeant (Commissaire aux comptes titulaire)",
+              "personne": false,
+              "annee_naissance": null,
+              "nationalite": null
+            }
+          ],
+          "correspondances": [],
+          "ecartees": [],
+          "perimetre": "liste consolidée UE seulement (pas ONU, OFAC, Royaume-Uni ; règle des 50 % non couverte)"
+        },
+        "details_internes": {
+          "scores": {}
+        },
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 2557,
+        "cree_le": "2026-12-02T04:35:50.577618Z"
+      },
+      "3": {
+        "etape": 3,
+        "statut": "INFORMATION INSUFFISANTE",
+        "alertes": [],
+        "regle": "R3.6",
+        "raisons": [
+          "aucun site retenu : les signaux du site ne sont pas vérifiés"
+        ],
+        "manque": [
+          "validité de la TVA (VIES indisponible ou numéro inconnu)",
+          "site du fournisseur"
+        ],
+        "details": {
+          "indicateurs": [
+            {
+              "nom": "Site retenu",
+              "valeur": "aucun"
+            },
+            {
+              "nom": "Code d'activité",
+              "valeur": "46.69A Commerce de gros (commerce interentreprises) de matériel électrique"
+            },
+            {
+              "nom": "Date de création de l'entreprise",
+              "valeur": "1975-01-01",
+              "statut": "VÉRIFIÉ",
+              "alerte": false,
+              "regle": "R3.5"
+            }
+          ]
+        },
+        "details_internes": {},
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 15569,
+        "cree_le": "2026-12-02T04:36:06.147978Z"
+      },
+      "4": {
+        "etape": 4,
+        "statut": "VÉRIFIÉ",
+        "alertes": [],
+        "regle": "R4.4",
+        "raisons": [
+          "rien sur le site ; le registre suffit : code 46.69A (commerce de gros)"
+        ],
+        "manque": [
+          "aucun site retenu"
+        ],
+        "details": {
+          "indicateurs": [
+            {
+              "nom": "Type déclaré sur le site",
+              "valeur": "rien trouvé"
+            },
+            {
+              "nom": "Code d'activité (registre)",
+              "valeur": "46.69A Commerce de gros (commerce interentreprises) de matériel électrique"
+            },
+            {
+              "nom": "Type",
+              "valeur": "rien sur le site ; le registre suffit : code 46.69A (commerce de gros)",
+              "statut": "VÉRIFIÉ",
+              "regle": "R4.4"
+            }
+          ],
+          "citations_rejetees": [],
+          "nb_citations_rejetees": 0,
+          "nb_faits_extraits": 0
+        },
+        "details_internes": {},
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 3,
+        "cree_le": "2026-12-02T04:35:50.586163Z"
+      },
+      "5": {
+        "etape": 5,
+        "statut": "VÉRIFIÉ",
+        "alertes": [],
+        "regle": "R5.0",
+        "raisons": [
+          "indicateurs : effectif VÉRIFIÉ, finances VÉRIFIÉ, iso 9001 —"
+        ],
+        "manque": [],
+        "details": {
+          "indicateurs": [
+            {
+              "nom": "Effectif",
+              "valeur": "2000 à 4999 salariés (registre)",
+              "statut": "VÉRIFIÉ",
+              "regle": "R5.1"
+            },
+            {
+              "nom": "Finances",
+              "valeur": "2020 : CA 2405,5 M€, résultat 126,2 M€",
+              "statut": "VÉRIFIÉ",
+              "regle": "R5.2",
+              "source": "API Recherche d'entreprises"
+            },
+            {
+              "nom": "ISO 9001",
+              "valeur": "non trouvée sur le site",
+              "statut": null,
+              "regle": "R5.7"
+            }
+          ]
+        },
+        "details_internes": {},
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 0,
+        "cree_le": "2026-12-02T04:35:50.586590Z"
+      },
+      "6": {
+        "etape": 6,
+        "statut": "VÉRIFIÉ",
+        "alertes": [],
+        "regle": "R6.0",
+        "raisons": [
+          "aucun événement trouvé dans : 40 résultats de recherche, RappelConso, Safety Gate, le 02/12/2026",
+          "10 article(s) lus par le LLM ; ignorés avant le LLM : 5 annuaire(s), 5 sans le nom",
+          "4 article(s) non rattaché(s) (homonymes possibles), sans alerte"
+        ],
+        "manque": [],
+        "details": {
+          "evenements": [],
+          "evenements_groupe": [],
+          "non_rattaches": [
+            {
+              "url": "https://www.autoritedelaconcurrence.fr/fr/communiques-de-presse/materiel-electrique-lautorite-prononce-une-sanction-de-470-millions-deuros",
+              "titre": "Matériel électrique : l’Autorité prononce une sanction de 470 millions d’euros à l’encontre des fabricants Schneider Electric et Legrand et des distributeurs Rexel et Sonepar pour avoir pris part à des pratiques verticales de fixation du prix de revente | Autorité de la concurrence",
+              "type": "condamnation",
+              "date": "30 octobre 2024",
+              "raison": "nom seul (homonyme possible)"
+            },
+            {
+              "url": "https://markets.ft.com/data/announce/full?dockey=1330-1001010252en-2MV0935KTT5CIL9O9TP688P9F2",
+              "titre": "Rexel's reaction to the French Competition Authority's decision on the special price agreement mechanism – Company Announcement - FT.com",
+              "type": "condamnation",
+              "date": "30102024",
+              "raison": "nom seul (homonyme possible)"
+            },
+            {
+              "url": "https://inside.lighting/news/24-10/authority-fines-schneider-rexel-sonepar-legrand-over-500m",
+              "titre": "Authority Fines Schneider, Rexel, Sonepar, Legrand Over $500m",
+              "type": "condamnation",
+              "date": "October 31, 2024",
+              "raison": "nom seul (homonyme possible)"
+            },
+            {
+              "url": "https://www.sudouest.fr/economie/legrand-schneider-electric-rexel-et-sonepar-amende-record-de-470-millions-d-euros-pour-entente-commerciale-21965930.php",
+              "titre": "Legrand, Schneider Electric, Rexel et Sonepar : amende record de 470 millions d’euros pour entente commerciale",
+              "type": "condamnation",
+              "date": null,
+              "raison": "nom seul (homonyme possible)"
+            }
+          ],
+          "ecartes": [],
+          "articles_ignores": {
+            "annuaire": 5,
+            "sans_le_nom": 5
+          },
+          "nb_citations_rejetees": 1,
+          "citations_rejetees": [
+            {
+              "champ": "type_evenement",
+              "valeur": "L’Autorité de la concurrence a infligé 470 millions d’euros d’amendes à Schneider Electric, Legrand, Rexel et Sonepar, pour « entente verticale »",
+              "url": "https://www.lemonde.fr/economie/article/2024/10/30/atteinte-a-la-concurrence-470-millions-d-euros-d-amende-pour-quatre-entreprises-de-materiel-informatique_6366845_3234.html",
+              "raison": "citation absente du texte"
+            }
+          ],
+          "nb_faits_extraits": 35,
+          "perimetre": "presse lue avec le nom ; pas de presse en chinois ou en turc ; les procédures collectives sont vues à l'étape 1"
+        },
+        "details_internes": {},
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 69701,
+        "cree_le": "2026-12-02T04:37:00.287599Z"
+      }
+    }
   },
   {
-    "source": "outils/evaluer.py (réseau réel)",
+    "demande": {
+      "nom": "ABB",
+      "pays": "FR",
+      "produit": "variateur de vitesse 15 kW",
+      "montant": 200000,
+      "choix": "335146312"
+    },
+    "fournisseur": "ABB",
+    "pays": "FR",
+    "etat": "en_attente_decision",
+    "projet": "Favorable avec réserves",
+    "statuts": {
+      "0": "AMBIGU",
+      "1": "VÉRIFIÉ",
+      "2": "VÉRIFIÉ",
+      "3": "VÉRIFIÉ",
+      "4": "INFORMATION INSUFFISANTE",
+      "5": "VÉRIFIÉ",
+      "6": "VÉRIFIÉ"
+    },
+    "regles": {
+      "0": "R0.2",
+      "1": "R1.1",
+      "2": "R2.1",
+      "3": "R3.0",
+      "4": "R4.8",
+      "5": "R5.0",
+      "6": "R6.0"
+    },
+    "entite": "fr:siren:335146312",
+    "site": "https://library.e.abb.com/",
+    "duree_s": 129.6,
+    "duree_etapes_ms": {
+      "0": 14376,
+      "1": 684,
+      "2": 2145,
+      "3": 13475,
+      "4": 4524,
+      "5": 0,
+      "6": 111828
+    },
+    "appels_llm": 15,
+    "jetons_entree": 16351,
+    "jetons_sortie": 18676,
+    "cout_estime_usd": 0.01219,
+    "citations_rejetees": 0,
+    "faits_extraits": 45,
+    "phrases": [
+      "Projet de décision : Favorable avec réserves. Points à examiner : 0.",
+      "Étape 4 · Type et produits — INFORMATION INSUFFISANTE : voir « ce qui manque »."
+    ],
+    "resultats": {
+      "0": {
+        "etape": 0,
+        "statut": "AMBIGU",
+        "alertes": [],
+        "regle": "R0.2",
+        "raisons": [
+          "8 candidat(s) au nom proche dans le registre, sans lien prouvé avec un site : l'acheteur choisit",
+          "site retenu par son nom de domaine, sans preuve de lien : https://library.e.abb.com/",
+          "candidat choisi par l'acheteur : ABB FRANCE (siren 335146312, niveau D)"
+        ],
+        "manque": [
+          "aucun site ne confirme l'identifiant officiel"
+        ],
+        "details": {
+          "registre": "API Recherche d'entreprises (registre français)",
+          "candidats": [
+            {
+              "schema_id": "siren",
+              "numero": "335146312",
+              "nom_legal": "ABB FRANCE",
+              "adresse": "7 BOULEVARD D'OSNY 95800 CERGY",
+              "code_postal": "95800",
+              "ville": "CERGY",
+              "actif": true,
+              "niveau": "D",
+              "raisons": [
+                "seulement un nom proche"
+              ],
+              "source_url": "https://recherche-entreprises.api.gouv.fr/search?q=ABB+France&per_page=15&page=1",
+              "source_cache_id": 22,
+              "recupere_le": "2026-12-02T04:50:10.343515Z",
+              "site": null,
+              "categorie": "ETI",
+              "nb_etablissements": 18
+            },
+            {
+              "schema_id": "siren",
+              "numero": "751195710",
+              "nom_legal": "ABB HONG KONG LTD",
+              "adresse": "3 DAI HEI STREET TAI PO CHINE",
+              "code_postal": "",
+              "ville": "",
+              "actif": true,
+              "niveau": "D",
+              "raisons": [
+                "seulement un nom proche"
+              ],
+              "source_url": "https://recherche-entreprises.api.gouv.fr/search?q=ABB+France&per_page=15&page=1",
+              "source_cache_id": 22,
+              "recupere_le": "2026-12-02T04:50:10.343515Z",
+              "site": null,
+              "categorie": "PME",
+              "nb_etablissements": 2
+            },
+            {
+              "schema_id": "siren",
+              "numero": "753940576",
+              "nom_legal": "ABB XINHUI LOW VOLTAGE SWITCHGEAR COMPANY LIMITED",
+              "adresse": "XINHUI DISTRICT JINGUZHOU INDUST DEV ZONE 529100 JIANGMEN CITY CHINE",
+              "code_postal": "",
+              "ville": "",
+              "actif": true,
+              "niveau": "D",
+              "raisons": [
+                "seulement un nom proche"
+              ],
+              "source_url": "https://recherche-entreprises.api.gouv.fr/search?q=ABB+France&per_page=15&page=1",
+              "source_cache_id": 22,
+              "recupere_le": "2026-12-02T04:50:10.343515Z",
+              "site": null,
+              "categorie": "PME",
+              "nb_etablissements": 2
+            },
+            {
+              "schema_id": "siren",
+              "numero": "824147680",
+              "nom_legal": "ABB",
+              "adresse": "209 CARRE CURIAL 73000 CHAMBERY",
+              "code_postal": "73000",
+              "ville": "CHAMBERY",
+              "actif": true,
+              "niveau": "D",
+              "raisons": [
+                "seulement un nom proche"
+              ],
+              "source_url": "https://recherche-entreprises.api.gouv.fr/search?q=ABB&per_page=15&page=1",
+              "source_cache_id": 21,
+              "recupere_le": "2026-12-02T04:50:10.208294Z",
+              "site": null,
+              "categorie": "PME",
+              "nb_etablissements": 1
+            },
+            {
+              "schema_id": "siren",
+              "numero": "909414252",
+              "nom_legal": "ABB",
+              "adresse": "2 C AVENUE JEAN MOULIN 90000 BELFORT",
+              "code_postal": "90000",
+              "ville": "BELFORT",
+              "actif": true,
+              "niveau": "D",
+              "raisons": [
+                "seulement un nom proche"
+              ],
+              "source_url": "https://recherche-entreprises.api.gouv.fr/search?q=ABB&per_page=15&page=1",
+              "source_cache_id": 21,
+              "recupere_le": "2026-12-02T04:50:10.208294Z",
+              "site": null,
+              "categorie": "PME",
+              "nb_etablissements": 1
+            },
+            {
+              "schema_id": "siren",
+              "numero": "814901351",
+              "nom_legal": "ABB",
+              "adresse": "BAT 2 P 215 83 ROUTE DE VERSAILLES 78114 MAGNY-LES-HAMEAUX",
+              "code_postal": "78114",
+              "ville": "MAGNY-LES-HAMEAUX",
+              "actif": true,
+              "niveau": "D",
+              "raisons": [
+                "seulement un nom proche"
+              ],
+              "source_url": "https://recherche-entreprises.api.gouv.fr/search?q=ABB&per_page=15&page=1",
+              "source_cache_id": 21,
+              "recupere_le": "2026-12-02T04:50:10.208294Z",
+              "site": null,
+              "categorie": "PME",
+              "nb_etablissements": 1
+            },
+            {
+              "schema_id": "siren",
+              "numero": "919497750",
+              "nom_legal": "ABB",
+              "adresse": "10 RUE DES CHAMPARONS 92700 COLOMBES",
+              "code_postal": "92700",
+              "ville": "COLOMBES",
+              "actif": true,
+              "niveau": "D",
+              "raisons": [
+                "seulement un nom proche"
+              ],
+              "source_url": "https://recherche-entreprises.api.gouv.fr/search?q=ABB&per_page=15&page=1",
+              "source_cache_id": 21,
+              "recupere_le": "2026-12-02T04:50:10.208294Z",
+              "site": null,
+              "categorie": "PME",
+              "nb_etablissements": 1
+            },
+            {
+              "schema_id": "siren",
+              "numero": "830623880",
+              "nom_legal": "ABB",
+              "adresse": "CR100 REBAUT LE BAS 34500 BEZIERS",
+              "code_postal": "34500",
+              "ville": "BEZIERS",
+              "actif": true,
+              "niveau": "D",
+              "raisons": [
+                "seulement un nom proche"
+              ],
+              "source_url": "https://recherche-entreprises.api.gouv.fr/search?q=ABB&per_page=15&page=1",
+              "source_cache_id": 21,
+              "recupere_le": "2026-12-02T04:50:10.208294Z",
+              "site": null,
+              "categorie": "PME",
+              "nb_etablissements": 1
+            }
+          ],
+          "sites": [
+            {
+              "url": "https://library.e.abb.com/",
+              "domaine": "library.e.abb.com",
+              "pages_lues": [],
+              "nom_present": true,
+              "erreur": null,
+              "identifiants": [],
+              "nom_legal": null,
+              "code_postal": null,
+              "ville": null,
+              "adresse": null
+            },
+            {
+              "url": "https://www.pei-france.com/",
+              "domaine": "pei-france.com",
+              "pages_lues": [
+                "https://www.pei-france.com/mentions-legales/",
+                "https://www.pei-france.com/a-propos/a-propos-de-pei-france/"
+              ],
+              "nom_present": true,
+              "erreur": null,
+              "identifiants": [],
+              "nom_legal": "TIMGlobal Media BV",
+              "code_postal": "1170",
+              "ville": "Watermael Boitsfort",
+              "adresse": "Chaussée de la Hulpe 177, Ground Floor"
+            },
+            {
+              "url": "https://new.abb.com/",
+              "domaine": "new.abb.com",
+              "pages_lues": [
+                "https://www.abb.com/global/en"
+              ],
+              "nom_present": true,
+              "erreur": null,
+              "identifiants": [],
+              "nom_legal": "ABB",
+              "code_postal": null,
+              "ville": null,
+              "adresse": null
+            },
+            {
+              "url": "https://lafrenchfab.usw.cloud.bpifrance.fr/",
+              "domaine": "lafrenchfab.usw.cloud.bpifrance.fr",
+              "pages_lues": [
+                "https://www.lafrenchfab.fr/mentions-legales/"
+              ],
+              "nom_present": false,
+              "erreur": null,
+              "identifiants": [
+                {
+                  "schema": "siren",
+                  "numero": "320252489",
+                  "valide": true,
+                  "citation": "immatriculée au Registre de Commerce et des Sociétés de Créteil sous le numéro B 320 252 489",
+                  "url": "https://www.lafrenchfab.fr/mentions-legales/"
+                }
+              ],
+              "nom_legal": "Bpifrance",
+              "code_postal": "94710",
+              "ville": "Maisons-Alfort",
+              "adresse": "27-31 avenue du Général Leclerc"
+            }
+          ],
+          "annuaires_ecartes": [
+            "https://dexteragent.ai/companies/abb-1771297715",
+            "https://abb.bonwaygroup.com/about",
+            "https://justapedia.org/wiki/ABB_Group",
+            "https://bg.wikipedia.org/wiki/ABB",
+            "https://tavily.com/knowledge/company/tgNmWfwsgXGD"
+          ],
+          "gleif": [
+            {
+              "lei": "5493008IH891WG8H1L35",
+              "nom": "ABB FRANCE",
+              "pays": "FR",
+              "ville": "Paris",
+              "statut": "ACTIVE",
+              "numero_registre": "335 146 312"
+            },
+            {
+              "lei": "5493008CVN1E86P14F12",
+              "nom": "ABB SAS",
+              "pays": "FR",
+              "ville": "Cergy",
+              "statut": "ACTIVE",
+              "numero_registre": "315 228 429"
+            },
+            {
+              "lei": "969500BZQ00AU3AOMO14",
+              "nom": "ABB INVEST",
+              "pays": "FR",
+              "ville": "CORTE",
+              "statut": "ACTIVE",
+              "numero_registre": "842802324"
+            },
+            {
+              "lei": "984500A8AE9080CE8C33",
+              "nom": "ABB CONSEILS",
+              "pays": "FR",
+              "ville": "LEVALLOIS-PERRET",
+              "statut": "ACTIVE",
+              "numero_registre": "890164023"
+            },
+            {
+              "lei": "254900O8LD1MVHUCPZ19",
+              "nom": "ABB Robotics France SAS",
+              "pays": "FR",
+              "ville": "Cergy",
+              "statut": "ACTIVE",
+              "numero_registre": "992 669 663"
+            },
+            {
+              "lei": "LN0NXVIK6INXB0B8WD74",
+              "nom": "ABB INDUSTRIAL SOLUTIONS (FRANCE) SAS",
+              "pays": "FR",
+              "ville": "CERGY SAINT CHRISTOPHE",
+              "statut": "INACTIVE",
+              "numero_registre": "328 611 900"
+            }
+          ],
+          "citations_rejetees": [],
+          "nb_citations_rejetees": 0,
+          "nb_faits_extraits": 15,
+          "entite": {
+            "cle": "fr:siren:335146312",
+            "pays": "FR",
+            "schema_id": "siren",
+            "numero": "335146312",
+            "nom_legal": "ABB FRANCE",
+            "adresse": "7 BOULEVARD D'OSNY 95800 CERGY",
+            "code_postal": "95800",
+            "ville": "CERGY",
+            "dirigeants": [
+              {
+                "nom": "LALEUF",
+                "prenoms": "FABIEN",
+                "annee_naissance": 1965,
+                "qualite": "Directeur Général",
+                "type": "physique"
+              },
+              {
+                "nom": "ROUSSEAU",
+                "prenoms": "FRANCOIS MARIE LYONEL",
+                "annee_naissance": 1971,
+                "qualite": "Président de SAS",
+                "type": "physique"
+              },
+              {
+                "nom": "TOFFIN (SINTES)",
+                "prenoms": "CLAUDE JEANNE HENRIETTE",
+                "annee_naissance": 1967,
+                "qualite": "Directeur Général",
+                "type": "physique"
+              },
+              {
+                "nom": "AUDITEX",
+                "prenoms": "",
+                "annee_naissance": null,
+                "qualite": "Commissaire aux comptes suppléant",
+                "type": "morale"
+              },
+              {
+                "nom": "ERNST & YOUNG ET AUTRES",
+                "prenoms": "",
+                "annee_naissance": null,
+                "qualite": "Commissaire aux comptes titulaire",
+                "type": "morale"
+              },
+              {
+                "nom": "KPMG S.A",
+                "prenoms": "",
+                "annee_naissance": null,
+                "qualite": "Commissaire aux comptes titulaire",
+                "type": "morale"
+              }
+            ],
+            "lei": "5493008IH891WG8H1L35",
+            "societe_mere": [
+              {
+                "lei": "5493000LKVGOO9PELI61",
+                "nom": "ABB Ltd",
+                "pays": "CH",
+                "ville": "Zurich",
+                "statut": "ACTIVE",
+                "numero_registre": "CHE-101.049.653",
+                "relation": "parent ultime"
+              }
+            ],
+            "site": "https://library.e.abb.com/",
+            "domaine": "library.e.abb.com",
+            "niveau_preuve": "D",
+            "plafond": null,
+            "code_activite": "33.12Z",
+            "libelle_activite": null,
+            "date_creation": "1986-03-21",
+            "registre": {
+              "source": "API Recherche d'entreprises",
+              "etat_administratif": "A",
+              "date_fermeture": null,
+              "section_activite": "C",
+              "tranche_effectif": "42",
+              "annee_tranche_effectif": "2024",
+              "categorie": "ETI",
+              "finances": {
+                "2024": {
+                  "ca": 509491698,
+                  "resultat_net": 19170474
+                }
+              },
+              "nombre_etablissements_ouverts": 18,
+              "sigle": null,
+              "cedex": null,
+              "nom_complet": "ABB FRANCE"
+            },
+            "source_registre_id": 26
+          },
+          "choix_acheteur": "siren:335146312"
+        },
+        "details_internes": {},
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 14376,
+        "cree_le": "2026-12-02T04:50:10.805882Z"
+      },
+      "1": {
+        "etape": 1,
+        "statut": "VÉRIFIÉ",
+        "alertes": [],
+        "regle": "R1.1",
+        "raisons": [
+          "API Recherche d'entreprises : entreprise active",
+          "aucune procédure collective en cours"
+        ],
+        "manque": [],
+        "details": {
+          "etat_registre": "active",
+          "procedures": [],
+          "date_creation": "1986-03-21"
+        },
+        "details_internes": {},
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 684,
+        "cree_le": "2026-12-02T04:50:12.087298Z"
+      },
+      "2": {
+        "etape": 2,
+        "statut": "VÉRIFIÉ",
+        "alertes": [],
+        "regle": "R2.1",
+        "raisons": [
+          "noms comparés à la liste UE du 27/11/2026 : ABB (entreprise (nom demandé)), ABB FRANCE (entreprise (nom légal)), FABIEN LALEUF (dirigeant (Directeur Général)), FRANCOIS ROUSSEAU (dirigeant (Président de SAS)), CLAUDE TOFFIN (SINTES) (dirigeant (Directeur Général)), AUDITEX (dirigeant (Commissaire aux comptes suppléant)), ERNST & YOUNG ET AUTRES (dirigeant (Commissaire aux comptes titulaire)), KPMG S.A (dirigeant (Commissaire aux comptes titulaire)), ABB Ltd (société mère (parent ultime))",
+          "aucune correspondance"
+        ],
+        "manque": [],
+        "details": {
+          "date_liste": "27/11/2026",
+          "noms_compares": [
+            {
+              "nom": "ABB",
+              "type_nom": "entreprise (nom demandé)",
+              "personne": false,
+              "annee_naissance": null,
+              "nationalite": null
+            },
+            {
+              "nom": "ABB FRANCE",
+              "type_nom": "entreprise (nom légal)",
+              "personne": false,
+              "annee_naissance": null,
+              "nationalite": null
+            },
+            {
+              "nom": "FABIEN LALEUF",
+              "type_nom": "dirigeant (Directeur Général)",
+              "personne": true,
+              "annee_naissance": 1965,
+              "nationalite": null
+            },
+            {
+              "nom": "FRANCOIS ROUSSEAU",
+              "type_nom": "dirigeant (Président de SAS)",
+              "personne": true,
+              "annee_naissance": 1971,
+              "nationalite": null
+            },
+            {
+              "nom": "CLAUDE TOFFIN (SINTES)",
+              "type_nom": "dirigeant (Directeur Général)",
+              "personne": true,
+              "annee_naissance": 1967,
+              "nationalite": null
+            },
+            {
+              "nom": "AUDITEX",
+              "type_nom": "dirigeant (Commissaire aux comptes suppléant)",
+              "personne": false,
+              "annee_naissance": null,
+              "nationalite": null
+            },
+            {
+              "nom": "ERNST & YOUNG ET AUTRES",
+              "type_nom": "dirigeant (Commissaire aux comptes titulaire)",
+              "personne": false,
+              "annee_naissance": null,
+              "nationalite": null
+            },
+            {
+              "nom": "KPMG S.A",
+              "type_nom": "dirigeant (Commissaire aux comptes titulaire)",
+              "personne": false,
+              "annee_naissance": null,
+              "nationalite": null
+            },
+            {
+              "nom": "ABB Ltd",
+              "type_nom": "société mère (parent ultime)",
+              "personne": false,
+              "annee_naissance": null,
+              "nationalite": null
+            }
+          ],
+          "correspondances": [],
+          "ecartees": [],
+          "perimetre": "liste consolidée UE seulement (pas ONU, OFAC, Royaume-Uni ; règle des 50 % non couverte)"
+        },
+        "details_internes": {
+          "scores": {}
+        },
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 2145,
+        "cree_le": "2026-12-02T04:50:14.232971Z"
+      },
+      "3": {
+        "etape": 3,
+        "statut": "VÉRIFIÉ",
+        "alertes": [],
+        "regle": "R3.0",
+        "raisons": [
+          "aucune contradiction entre le site et les sources officielles"
+        ],
+        "manque": [
+          "validité de la TVA (VIES indisponible ou numéro inconnu)"
+        ],
+        "details": {
+          "indicateurs": [
+            {
+              "nom": "Site retenu",
+              "valeur": "https://library.e.abb.com/"
+            },
+            {
+              "nom": "Code d'activité",
+              "valeur": "33.12Z Réparation de machines et équipements mécaniques"
+            },
+            {
+              "nom": "Date de création du domaine",
+              "valeur": "1990-02-27",
+              "statut": "VÉRIFIÉ",
+              "alerte": false,
+              "regle": "R3.3"
+            },
+            {
+              "nom": "Date de création de l'entreprise",
+              "valeur": "1986-03-21",
+              "statut": "VÉRIFIÉ",
+              "alerte": false,
+              "regle": "R3.5"
+            }
+          ]
+        },
+        "details_internes": {},
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 13475,
+        "cree_le": "2026-12-02T04:50:27.708502Z"
+      },
+      "4": {
+        "etape": 4,
+        "statut": "INFORMATION INSUFFISANTE",
+        "alertes": [],
+        "regle": "R4.8",
+        "raisons": [
+          "rien sur le site ; le registre suffit : code 33.12Z (fabrication)",
+          "produit recherché sans code CPV : aucun des 10 codes CPV les plus proches ne décrit ce produit"
+        ],
+        "manque": [
+          "site inaccessible",
+          "produit recherché sans code CPV : aucun des 10 codes CPV les plus proches ne décrit ce produit"
+        ],
+        "details": {
+          "indicateurs": [
+            {
+              "nom": "Type déclaré sur le site",
+              "valeur": "rien trouvé"
+            },
+            {
+              "nom": "Code d'activité (registre)",
+              "valeur": "33.12Z Réparation de machines et équipements mécaniques"
+            },
+            {
+              "nom": "Type",
+              "valeur": "rien sur le site ; le registre suffit : code 33.12Z (fabrication)",
+              "statut": "VÉRIFIÉ",
+              "regle": "R4.4"
+            },
+            {
+              "nom": "Codes CPV (choisis parmi les 10 plus proches)",
+              "valeur": "variateur de vitesse 15 kW → aucun"
+            },
+            {
+              "nom": "Produit recherché : variateur de vitesse 15 kW",
+              "valeur": "produit recherché sans code CPV : aucun des 10 codes CPV les plus proches ne décrit ce produit",
+              "statut": "INFORMATION INSUFFISANTE",
+              "regle": "R4.8"
+            }
+          ],
+          "citations_rejetees": [],
+          "nb_citations_rejetees": 0,
+          "nb_faits_extraits": 0
+        },
+        "details_internes": {},
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 4524,
+        "cree_le": "2026-12-02T04:50:18.759886Z"
+      },
+      "5": {
+        "etape": 5,
+        "statut": "VÉRIFIÉ",
+        "alertes": [],
+        "regle": "R5.0",
+        "raisons": [
+          "indicateurs : effectif VÉRIFIÉ, finances VÉRIFIÉ, capacité pour la commande VÉRIFIÉ, iso 9001 —"
+        ],
+        "manque": [],
+        "details": {
+          "indicateurs": [
+            {
+              "nom": "Effectif",
+              "valeur": "1000 à 1999 salariés (registre)",
+              "statut": "VÉRIFIÉ",
+              "regle": "R5.1"
+            },
+            {
+              "nom": "Finances",
+              "valeur": "2024 : CA 509,5 M€, résultat 19,2 M€",
+              "statut": "VÉRIFIÉ",
+              "regle": "R5.2",
+              "source": "API Recherche d'entreprises"
+            },
+            {
+              "nom": "Capacité pour la commande",
+              "valeur": "200 000 € = moins de 0,1 % du CA (509,5 M€) : capacité suffisante",
+              "statut": "VÉRIFIÉ",
+              "regle": "R5.4"
+            },
+            {
+              "nom": "ISO 9001",
+              "valeur": "non trouvée sur le site",
+              "statut": null,
+              "regle": "R5.7"
+            }
+          ]
+        },
+        "details_internes": {},
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 0,
+        "cree_le": "2026-12-02T04:50:18.760117Z"
+      },
+      "6": {
+        "etape": 6,
+        "statut": "VÉRIFIÉ",
+        "alertes": [],
+        "regle": "R6.0",
+        "raisons": [
+          "aucun événement trouvé dans : 40 résultats de recherche, RappelConso, Safety Gate, le 02/12/2026",
+          "10 article(s) lus par le LLM ; ignorés avant le LLM : 3 annuaire(s), 1 sans le nom",
+          "2 article(s) non rattaché(s) (homonymes possibles), sans alerte"
+        ],
+        "manque": [],
+        "details": {
+          "evenements": [],
+          "evenements_groupe": [],
+          "non_rattaches": [
+            {
+              "url": "https://new.abb.com/news/detail/13489/abb-to-appeal-european-commission-fine",
+              "titre": "ABB to appeal European Commission fine | News center",
+              "type": "condamnation",
+              "date": "October 22, 1998",
+              "raison": "nom seul (homonyme possible)"
+            },
+            {
+              "url": "https://www.mynewsdesk.com/se/abb_ab/pressreleases/abb-to-review-european-commission-s-decision-in-power-transformer-investigation-327126",
+              "titre": "ABB to review European Commission's decision in power transformer investigation | ABB AB",
+              "type": "condamnation",
+              "date": null,
+              "raison": "nom seul (homonyme possible)"
+            }
+          ],
+          "ecartes": [],
+          "articles_ignores": {
+            "annuaire": 3,
+            "sans_le_nom": 1
+          },
+          "nb_citations_rejetees": 0,
+          "citations_rejetees": [],
+          "nb_faits_extraits": 30,
+          "perimetre": "presse lue avec le nom ; pas de presse en chinois ou en turc ; les procédures collectives sont vues à l'étape 1"
+        },
+        "details_internes": {},
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 111828,
+        "cree_le": "2026-12-02T04:52:06.066066Z"
+      }
+    },
+    "note": "relancé après correction du registre FR : au 1er essai, un code postal belge (1170) lu sur un site tiers faisait refuser la recherche (HTTP 400) → NON VÉRIFIABLE à tort"
+  },
+  {
+    "demande": {
+      "nom": "Etngroup",
+      "pays": "FR",
+      "produit": "variateur de vitesse",
+      "montant": 200000
+    },
     "fournisseur": "Etngroup",
     "pays": "FR",
     "etat": "en_attente_decision",
@@ -166,30 +1410,486 @@
     },
     "entite": "fr:siren:670500412",
     "site": "https://www.etngroup.com/",
-    "duree_s": 101.4,
+    "duree_s": 129.9,
     "duree_etapes_ms": {
-      "0": 8262,
-      "1": 477,
-      "2": 2514,
-      "3": 12587,
-      "4": 7125,
-      "5": 27,
-      "6": 90105
+      "0": 11948,
+      "1": 69,
+      "2": 2487,
+      "3": 10503,
+      "4": 115423,
+      "5": 0,
+      "6": 31300
     },
-    "appels_llm": 17,
-    "jetons_entree": 17547,
-    "jetons_sortie": 2675,
-    "cout_estime_usd": 0.00424,
-    "citations_rejetees": 3,
-    "faits_extraits": 38,
+    "appels_llm": 16,
+    "jetons_entree": 16435,
+    "jetons_sortie": 23582,
+    "cout_estime_usd": 0.01545,
+    "citations_rejetees": 0,
+    "faits_extraits": 42,
     "phrases": [
       "Projet de décision : Favorable avec réserves. Points à examiner : 0.",
       "Étape 4 · Type et produits — INFORMATION INSUFFISANTE : voir « ce qui manque »."
     ],
-    "note": "Etngroup : IDENTIFIÉ niveau B (mentions légales : nom légal + code postal) ; produit « variateur de vitesse » non trouvé (erreur CPV)"
+    "resultats": {
+      "0": {
+        "etape": 0,
+        "statut": "IDENTIFIÉ",
+        "alertes": [],
+        "regle": "R0.1",
+        "raisons": [
+          "un seul candidat de niveau B : ELECTROTECHNIQUE DE NORMANDIE (siren 670500412)",
+          "nom légal et code postal identiques entre https://www.etngroup.com/ et le registre"
+        ],
+        "manque": [],
+        "details": {
+          "registre": "API Recherche d'entreprises (registre français)",
+          "candidats": [
+            {
+              "schema_id": "siren",
+              "numero": "670500412",
+              "nom_legal": "ELECTROTECHNIQUE DE NORMANDIE",
+              "adresse": "115 RUE EDMEE CHANDON 76800 SAINT-ETIENNE-DU-ROUVRAY",
+              "code_postal": "76800",
+              "ville": "SAINT-ETIENNE-DU-ROUVRAY",
+              "actif": true,
+              "niveau": "B",
+              "raisons": [
+                "nom légal et code postal identiques entre https://www.etngroup.com/ et le registre"
+              ],
+              "source_url": "https://recherche-entreprises.api.gouv.fr/search?q=ETN+%E2%80%93+%C3%89lectrotechnique+de+Normandie&per_page=15&page=1&code_postal=76800",
+              "source_cache_id": 17,
+              "recupere_le": "2026-12-02T04:56:17.991061Z",
+              "site": "https://www.etngroup.com/",
+              "categorie": "ETI",
+              "nb_etablissements": 4
+            }
+          ],
+          "sites": [
+            {
+              "url": "https://www.etngroup.com/",
+              "domaine": "etngroup.com",
+              "pages_lues": [
+                "https://www.etngroup.com/fr/mentions-legales/",
+                "https://www.etngroup.com/pt/informacao-legal/"
+              ],
+              "nom_present": true,
+              "erreur": null,
+              "identifiants": [],
+              "nom_legal": "ETN – Électrotechnique de Normandie",
+              "code_postal": "76800",
+              "ville": "Saint-Etienne-Du-Rouvray",
+              "adresse": "115 rue Edmée Chandon"
+            },
+            {
+              "url": "https://automa.net/",
+              "domaine": "automa.net",
+              "pages_lues": [],
+              "nom_present": false,
+              "erreur": "site inaccessible",
+              "identifiants": [],
+              "nom_legal": null,
+              "code_postal": null,
+              "ville": null,
+              "adresse": null
+            }
+          ],
+          "annuaires_ecartes": [
+            "https://www.linkedin.com/company/etn-group",
+            "https://www.facebook.com/etndistribution"
+          ],
+          "gleif": [],
+          "citations_rejetees": [],
+          "nb_citations_rejetees": 0,
+          "nb_faits_extraits": 8,
+          "entite": {
+            "cle": "fr:siren:670500412",
+            "pays": "FR",
+            "schema_id": "siren",
+            "numero": "670500412",
+            "nom_legal": "ELECTROTECHNIQUE DE NORMANDIE",
+            "adresse": "115 RUE EDMEE CHANDON 76800 SAINT-ETIENNE-DU-ROUVRAY",
+            "code_postal": "76800",
+            "ville": "SAINT-ETIENNE-DU-ROUVRAY",
+            "dirigeants": [
+              {
+                "nom": "BIDARD",
+                "prenoms": "BERTRAND",
+                "annee_naissance": 1968,
+                "qualite": "Gérant",
+                "type": "physique"
+              },
+              {
+                "nom": "TURLAN",
+                "prenoms": "FRANCOIS HENRI ANDRE",
+                "annee_naissance": 1935,
+                "qualite": "Gérant",
+                "type": "physique"
+              },
+              {
+                "nom": "TURLAN",
+                "prenoms": "GUILLAUME",
+                "annee_naissance": 1967,
+                "qualite": "Gérant",
+                "type": "physique"
+              },
+              {
+                "nom": "TURLAN",
+                "prenoms": "HERVE",
+                "annee_naissance": 1966,
+                "qualite": "Gérant",
+                "type": "physique"
+              },
+              {
+                "nom": "GEIGER (TURLAN)",
+                "prenoms": "VALERIE",
+                "annee_naissance": 1963,
+                "qualite": "Gérant",
+                "type": "physique"
+              },
+              {
+                "nom": "H.L.P. AUDIT",
+                "prenoms": "",
+                "annee_naissance": null,
+                "qualite": "Commissaire aux comptes titulaire",
+                "type": "morale"
+              },
+              {
+                "nom": "OSIS",
+                "prenoms": "",
+                "annee_naissance": null,
+                "qualite": "Commissaire aux comptes suppléant",
+                "type": "morale"
+              }
+            ],
+            "lei": null,
+            "societe_mere": [],
+            "site": "https://www.etngroup.com/",
+            "domaine": "etngroup.com",
+            "niveau_preuve": "B",
+            "plafond": null,
+            "code_activite": "46.69A",
+            "libelle_activite": null,
+            "date_creation": "1967-01-01",
+            "registre": {
+              "source": "API Recherche d'entreprises",
+              "etat_administratif": "A",
+              "date_fermeture": null,
+              "section_activite": "G",
+              "tranche_effectif": "12",
+              "annee_tranche_effectif": "2024",
+              "categorie": "ETI",
+              "finances": {
+                "2025": {
+                  "ca": 41734410,
+                  "resultat_net": 1694986
+                }
+              },
+              "nombre_etablissements_ouverts": 4,
+              "sigle": "ETN",
+              "cedex": null,
+              "nom_complet": "ELECTROTECHNIQUE DE NORMANDIE (ETN)"
+            },
+            "source_registre_id": 20
+          }
+        },
+        "details_internes": {},
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 11948,
+        "cree_le": "2026-12-02T04:56:18.334868Z"
+      },
+      "1": {
+        "etape": 1,
+        "statut": "VÉRIFIÉ",
+        "alertes": [],
+        "regle": "R1.1",
+        "raisons": [
+          "API Recherche d'entreprises : entreprise active",
+          "aucune procédure collective en cours"
+        ],
+        "manque": [],
+        "details": {
+          "etat_registre": "active",
+          "procedures": [],
+          "date_creation": "1967-01-01"
+        },
+        "details_internes": {},
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 69,
+        "cree_le": "2026-12-02T04:56:18.560302Z"
+      },
+      "2": {
+        "etape": 2,
+        "statut": "VÉRIFIÉ",
+        "alertes": [],
+        "regle": "R2.1",
+        "raisons": [
+          "noms comparés à la liste UE du 27/11/2026 : Etngroup (entreprise (nom demandé)), ELECTROTECHNIQUE DE NORMANDIE (entreprise (nom légal)), BERTRAND BIDARD (dirigeant (Gérant)), FRANCOIS TURLAN (dirigeant (Gérant)), GUILLAUME TURLAN (dirigeant (Gérant)), HERVE TURLAN (dirigeant (Gérant)), VALERIE GEIGER (TURLAN) (dirigeant (Gérant)), H.L.P. AUDIT (dirigeant (Commissaire aux comptes titulaire)), OSIS (dirigeant (Commissaire aux comptes suppléant))",
+          "aucune correspondance"
+        ],
+        "manque": [],
+        "details": {
+          "date_liste": "27/11/2026",
+          "noms_compares": [
+            {
+              "nom": "Etngroup",
+              "type_nom": "entreprise (nom demandé)",
+              "personne": false,
+              "annee_naissance": null,
+              "nationalite": null
+            },
+            {
+              "nom": "ELECTROTECHNIQUE DE NORMANDIE",
+              "type_nom": "entreprise (nom légal)",
+              "personne": false,
+              "annee_naissance": null,
+              "nationalite": null
+            },
+            {
+              "nom": "BERTRAND BIDARD",
+              "type_nom": "dirigeant (Gérant)",
+              "personne": true,
+              "annee_naissance": 1968,
+              "nationalite": null
+            },
+            {
+              "nom": "FRANCOIS TURLAN",
+              "type_nom": "dirigeant (Gérant)",
+              "personne": true,
+              "annee_naissance": 1935,
+              "nationalite": null
+            },
+            {
+              "nom": "GUILLAUME TURLAN",
+              "type_nom": "dirigeant (Gérant)",
+              "personne": true,
+              "annee_naissance": 1967,
+              "nationalite": null
+            },
+            {
+              "nom": "HERVE TURLAN",
+              "type_nom": "dirigeant (Gérant)",
+              "personne": true,
+              "annee_naissance": 1966,
+              "nationalite": null
+            },
+            {
+              "nom": "VALERIE GEIGER (TURLAN)",
+              "type_nom": "dirigeant (Gérant)",
+              "personne": true,
+              "annee_naissance": 1963,
+              "nationalite": null
+            },
+            {
+              "nom": "H.L.P. AUDIT",
+              "type_nom": "dirigeant (Commissaire aux comptes titulaire)",
+              "personne": false,
+              "annee_naissance": null,
+              "nationalite": null
+            },
+            {
+              "nom": "OSIS",
+              "type_nom": "dirigeant (Commissaire aux comptes suppléant)",
+              "personne": false,
+              "annee_naissance": null,
+              "nationalite": null
+            }
+          ],
+          "correspondances": [],
+          "ecartees": [],
+          "perimetre": "liste consolidée UE seulement (pas ONU, OFAC, Royaume-Uni ; règle des 50 % non couverte)"
+        },
+        "details_internes": {
+          "scores": {}
+        },
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 2487,
+        "cree_le": "2026-12-02T04:56:21.047442Z"
+      },
+      "3": {
+        "etape": 3,
+        "statut": "VÉRIFIÉ",
+        "alertes": [],
+        "regle": "R3.0",
+        "raisons": [
+          "aucune contradiction entre le site et les sources officielles"
+        ],
+        "manque": [],
+        "details": {
+          "indicateurs": [
+            {
+              "nom": "Site retenu",
+              "valeur": "https://www.etngroup.com/"
+            },
+            {
+              "nom": "Code d'activité",
+              "valeur": "46.69A Commerce de gros (commerce interentreprises) de matériel électrique"
+            },
+            {
+              "nom": "Adresse du site",
+              "valeur": "76800",
+              "statut": "VÉRIFIÉ",
+              "regle": "R3.2"
+            },
+            {
+              "nom": "Date de création du domaine",
+              "valeur": "1999-10-08",
+              "statut": "VÉRIFIÉ",
+              "alerte": false,
+              "regle": "R3.3"
+            },
+            {
+              "nom": "TVA (VIES)",
+              "valeur": "valide",
+              "statut": "VÉRIFIÉ",
+              "regle": "R3.4"
+            },
+            {
+              "nom": "Date de création de l'entreprise",
+              "valeur": "1967-01-01",
+              "statut": "VÉRIFIÉ",
+              "alerte": false,
+              "regle": "R3.5"
+            }
+          ]
+        },
+        "details_internes": {},
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 10503,
+        "cree_le": "2026-12-02T04:56:31.551670Z"
+      },
+      "4": {
+        "etape": 4,
+        "statut": "INFORMATION INSUFFISANTE",
+        "alertes": [],
+        "regle": "R4.8",
+        "raisons": [
+          "le site dit « distributeur » et le code d'activité 46.69A est du commerce de gros",
+          "produit recherché sans code CPV : aucun des 10 codes CPV les plus proches ne décrit ce produit"
+        ],
+        "manque": [
+          "produit recherché sans code CPV : aucun des 10 codes CPV les plus proches ne décrit ce produit"
+        ],
+        "details": {
+          "indicateurs": [
+            {
+              "nom": "Type déclaré sur le site",
+              "valeur": "distributeur"
+            },
+            {
+              "nom": "Code d'activité (registre)",
+              "valeur": "46.69A Commerce de gros (commerce interentreprises) de matériel électrique"
+            },
+            {
+              "nom": "Type",
+              "valeur": "le site dit « distributeur » et le code d'activité 46.69A est du commerce de gros",
+              "statut": "VÉRIFIÉ",
+              "regle": "R4.5"
+            },
+            {
+              "nom": "Familles de produits (site)",
+              "valeur": "Automatisme ; CEM ; Électrotechnique ; Entraînement ; Ethernet & Cybersécurité ; Instrumentation de process ; Robotique industrielle ; Vision industrielle"
+            },
+            {
+              "nom": "Codes CPV (choisis parmi les 10 plus proches)",
+              "valeur": "variateur de vitesse → aucun ; Automatisme → 48921000-0 Système d'automatisation ; CEM → aucun ; Électrotechnique → 31730000-2 Équipement électrotechnique ; Entraînement → aucun ; Ethernet & Cybersécurité → aucun ; Instrumentation de process → 38570000-1 Instruments et appareils de réglage et de contrôle ; Robotique industrielle → 42997300-4 Robots industriels ; Vision industrielle → aucun ; Formations en Inter ou Intra entreprises → 80531100-6 Services de formation industrielle ; Stage standard ou spécifique à vos besoins → aucun ; Formations à distance possibles → aucun ; Ethernet\n& Cybersécurité → aucun ; Robotique → aucun ; Vision → aucun"
+            },
+            {
+              "nom": "Produit recherché : variateur de vitesse",
+              "valeur": "produit recherché sans code CPV : aucun des 10 codes CPV les plus proches ne décrit ce produit",
+              "statut": "INFORMATION INSUFFISANTE",
+              "regle": "R4.8"
+            }
+          ],
+          "citations_rejetees": [],
+          "nb_citations_rejetees": 0,
+          "nb_faits_extraits": 23
+        },
+        "details_internes": {},
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 115423,
+        "cree_le": "2026-12-02T04:58:16.473321Z"
+      },
+      "5": {
+        "etape": 5,
+        "statut": "VÉRIFIÉ",
+        "alertes": [],
+        "regle": "R5.0",
+        "raisons": [
+          "indicateurs : effectif VÉRIFIÉ, finances VÉRIFIÉ, capacité pour la commande VÉRIFIÉ, iso 9001 —"
+        ],
+        "manque": [],
+        "details": {
+          "indicateurs": [
+            {
+              "nom": "Effectif",
+              "valeur": "20 à 49 salariés (registre)",
+              "statut": "VÉRIFIÉ",
+              "regle": "R5.1"
+            },
+            {
+              "nom": "Finances",
+              "valeur": "2025 : CA 41,7 M€, résultat 1,7 M€",
+              "statut": "VÉRIFIÉ",
+              "regle": "R5.2",
+              "source": "API Recherche d'entreprises"
+            },
+            {
+              "nom": "Capacité pour la commande",
+              "valeur": "200 000 € = 0,5 % du CA (41,7 M€) : capacité suffisante",
+              "statut": "VÉRIFIÉ",
+              "regle": "R5.4"
+            },
+            {
+              "nom": "ISO 9001",
+              "valeur": "non trouvée sur le site",
+              "statut": null,
+              "regle": "R5.7"
+            }
+          ]
+        },
+        "details_internes": {},
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 0,
+        "cree_le": "2026-12-02T04:58:16.473851Z"
+      },
+      "6": {
+        "etape": 6,
+        "statut": "VÉRIFIÉ",
+        "alertes": [],
+        "regle": "R6.0",
+        "raisons": [
+          "aucun événement trouvé dans : 40 résultats de recherche, RappelConso, Safety Gate, le 02/12/2026",
+          "7 article(s) lus par le LLM ; ignorés avant le LLM : 9 annuaire(s), 19 sans le nom"
+        ],
+        "manque": [],
+        "details": {
+          "evenements": [],
+          "evenements_groupe": [],
+          "non_rattaches": [],
+          "ecartes": [],
+          "articles_ignores": {
+            "annuaire": 9,
+            "sans_le_nom": 19
+          },
+          "nb_citations_rejetees": 0,
+          "citations_rejetees": [],
+          "nb_faits_extraits": 11,
+          "perimetre": "presse lue avec le nom ; pas de presse en chinois ou en turc ; les procédures collectives sont vues à l'étape 1"
+        },
+        "details_internes": {},
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 31300,
+        "cree_le": "2026-12-02T04:56:52.368225Z"
+      }
+    },
+    "note": "relancé après le passage du délai du LLM à 120 s : au 1er essai (180 s), le choix CPV groupé était coupé à 25 s puis réessayé"
   },
   {
-    "source": "outils/evaluer.py (réseau réel)",
+    "demande": {
+      "nom": "Int Technics",
+      "pays": "PL",
+      "montant": 200000
+    },
     "fournisseur": "Int Technics",
     "pays": "PL",
     "etat": "en_attente_decision",
@@ -214,30 +1914,458 @@
     },
     "entite": "pl:krs:0000349516",
     "site": "https://www.int-technics.pl/",
-    "duree_s": 87.1,
+    "duree_s": 98.2,
     "duree_etapes_ms": {
-      "0": 11997,
+      "0": 13551,
       "1": 0,
-      "2": 2135,
-      "3": 740,
-      "4": 1857,
+      "2": 1766,
+      "3": 82866,
+      "4": 18752,
       "5": 0,
-      "6": 72991
+      "6": 38369
     },
-    "appels_llm": 16,
-    "jetons_entree": 18019,
-    "jetons_sortie": 3065,
-    "cout_estime_usd": 0.00454,
-    "citations_rejetees": 1,
-    "faits_extraits": 42,
+    "appels_llm": 11,
+    "jetons_entree": 11133,
+    "jetons_sortie": 9640,
+    "cout_estime_usd": 0.0064,
+    "citations_rejetees": 0,
+    "faits_extraits": 39,
     "phrases": [
       "Projet de décision : Favorable avec réserves. Points à examiner : 0.",
       "Étape 5 · Solidité — INFORMATION INSUFFISANTE : voir « ce qui manque »."
     ],
-    "note": "Int Technics : IDENTIFIÉ niveau A (KRS sur le site) ; finances : INFORMATION INSUFFISANTE (Pologne)"
+    "resultats": {
+      "0": {
+        "etape": 0,
+        "statut": "IDENTIFIÉ",
+        "alertes": [],
+        "regle": "R0.1",
+        "raisons": [
+          "un seul candidat de niveau A : INT TECHNICS SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ (krs 0000349516)",
+          "le site https://www.int-technics.pl/ affiche le numéro 0000349516, confirmé par le registre"
+        ],
+        "manque": [
+          "le KRS ne permet pas la recherche par nom (API officielle par numéro seulement)"
+        ],
+        "details": {
+          "registre": "KRS (registre polonais)",
+          "candidats": [
+            {
+              "schema_id": "krs",
+              "numero": "0000349516",
+              "nom_legal": "INT TECHNICS SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ",
+              "adresse": "UL. JANA KOCHANOWSKIEGO 39B, 33-100 TARNÓW",
+              "code_postal": "33-100",
+              "ville": "TARNÓW",
+              "actif": true,
+              "niveau": "A",
+              "raisons": [
+                "le site https://www.int-technics.pl/ affiche le numéro 0000349516, confirmé par le registre"
+              ],
+              "source_url": "https://api-krs.ms.gov.pl/api/krs/OdpisAktualny/0000349516?rejestr=P&format=json",
+              "source_cache_id": 11,
+              "recupere_le": "2026-12-02T04:43:23.625231Z",
+              "site": "https://www.int-technics.pl/",
+              "categorie": "",
+              "nb_etablissements": null
+            },
+            {
+              "schema_id": "krs",
+              "numero": "0000062087",
+              "nom_legal": "EBM - PAPST POLSKA SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ",
+              "adresse": "ANNOPOL 20, 03-236 WARSZAWA",
+              "code_postal": "03-236",
+              "ville": "WARSZAWA",
+              "actif": true,
+              "niveau": "C",
+              "raisons": [
+                "lien fait seulement par un annuaire (source tierce)"
+              ],
+              "source_url": "https://api-krs.ms.gov.pl/api/krs/OdpisAktualny/0000062087?rejestr=P&format=json",
+              "source_cache_id": 12,
+              "recupere_le": "2026-12-02T04:43:23.799061Z",
+              "site": null,
+              "categorie": "",
+              "nb_etablissements": null
+            },
+            {
+              "schema_id": "krs",
+              "numero": "0000090224",
+              "nom_legal": "PEARSON CENTRAL EUROPE SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ",
+              "adresse": "SZAMOCKA 8, 01-748 WARSZAWA",
+              "code_postal": "01-748",
+              "ville": "WARSZAWA",
+              "actif": true,
+              "niveau": "C",
+              "raisons": [
+                "lien fait seulement par un annuaire (source tierce)"
+              ],
+              "source_url": "https://api-krs.ms.gov.pl/api/krs/OdpisAktualny/0000090224?rejestr=P&format=json",
+              "source_cache_id": 13,
+              "recupere_le": "2026-12-02T04:43:24.136572Z",
+              "site": null,
+              "categorie": "",
+              "nb_etablissements": null
+            },
+            {
+              "schema_id": "krs",
+              "numero": "0000109020",
+              "nom_legal": "HORN DISTRIBUTION SPÓŁKA AKCYJNA",
+              "adresse": "KURANTÓW 34, 02-873 WARSZAWA",
+              "code_postal": "02-873",
+              "ville": "WARSZAWA",
+              "actif": true,
+              "niveau": "C",
+              "raisons": [
+                "lien fait seulement par un annuaire (source tierce)"
+              ],
+              "source_url": "https://api-krs.ms.gov.pl/api/krs/OdpisAktualny/0000109020?rejestr=P&format=json",
+              "source_cache_id": 14,
+              "recupere_le": "2026-12-02T04:43:24.474371Z",
+              "site": null,
+              "categorie": "",
+              "nb_etablissements": null
+            },
+            {
+              "schema_id": "krs",
+              "numero": "0000191661",
+              "nom_legal": "STALER MARKET SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ",
+              "adresse": "LESZCZYNOWA 55, 87-100 TORUŃ",
+              "code_postal": "87-100",
+              "ville": "TORUŃ",
+              "actif": true,
+              "niveau": "C",
+              "raisons": [
+                "lien fait seulement par un annuaire (source tierce)"
+              ],
+              "source_url": "https://api-krs.ms.gov.pl/api/krs/OdpisAktualny/0000191661?rejestr=P&format=json",
+              "source_cache_id": 15,
+              "recupere_le": "2026-12-02T04:43:24.815534Z",
+              "site": null,
+              "categorie": "",
+              "nb_etablissements": null
+            }
+          ],
+          "sites": [
+            {
+              "url": "https://www.int-technics.pl/",
+              "domaine": "int-technics.pl",
+              "pages_lues": [
+                "https://www.int-technics.pl/o-nas/",
+                "https://www.int-technics.pl/kontakt/"
+              ],
+              "nom_present": true,
+              "erreur": null,
+              "identifiants": [
+                {
+                  "schema": "krs",
+                  "numero": "0000349516",
+                  "valide": true,
+                  "citation": "pod numerem KRS: 0000349516",
+                  "url": "https://www.int-technics.pl/kontakt/"
+                },
+                {
+                  "schema": "nip",
+                  "numero": "9930606747",
+                  "valide": true,
+                  "citation": "NIP: 993-060-67-47",
+                  "url": "https://www.int-technics.pl/kontakt/"
+                },
+                {
+                  "schema": "regon",
+                  "numero": "121113615",
+                  "valide": true,
+                  "citation": "REGON: 121113615",
+                  "url": "https://www.int-technics.pl/kontakt/"
+                }
+              ],
+              "nom_legal": "INT TECHNICS Sp. z o.o.",
+              "code_postal": null,
+              "ville": null,
+              "adresse": null
+            }
+          ],
+          "annuaires_ecartes": [
+            "https://www.bizraport.pl/krs/0000349516/int-technics-spolka-z-ograniczona-odpowiedzialnoscia",
+            "https://www.linkedin.com/company/int-technics",
+            "https://tavily.com/knowledge/company/nOYz9LzEFkFJ",
+            "https://aeroleads.com/c/int-technics",
+            "https://tavily.com/knowledge/company/nOYz9LzEFkFJ",
+            "https://www.emis.com/php/company-profile/PL/Int_Technics_Sp_z_oo_en_3717228.html",
+            "https://www.datanyze.com/companies/the-int-technics/355896726",
+            "https://www.zoominfo.com/c/int-technics-sp-z-oo/355896726"
+          ],
+          "gleif": [],
+          "citations_rejetees": [],
+          "nb_citations_rejetees": 0,
+          "nb_faits_extraits": 8,
+          "entite": {
+            "cle": "pl:krs:0000349516",
+            "pays": "PL",
+            "schema_id": "krs",
+            "numero": "0000349516",
+            "nom_legal": "INT TECHNICS SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ",
+            "adresse": "UL. JANA KOCHANOWSKIEGO 39B, 33-100 TARNÓW",
+            "code_postal": "33-100",
+            "ville": "TARNÓW",
+            "dirigeants": [],
+            "lei": null,
+            "societe_mere": [],
+            "site": "https://www.int-technics.pl/",
+            "domaine": "int-technics.pl",
+            "niveau_preuve": "A",
+            "plafond": null,
+            "code_activite": "46.69.Z",
+            "libelle_activite": "Sprzedaż hurtowa pozostałych maszyn i urządzeń",
+            "date_creation": "2010-02-26",
+            "registre": {
+              "source": "KRS (Krajowy Rejestr Sądowy)",
+              "etat": "active",
+              "procedures": [],
+              "nip": "9930606747",
+              "regon": "12111361500000",
+              "forme": "SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ",
+              "finances_inaccessibles": "Pologne : comptes déposés, mais pas d'accès automatique gratuit"
+            },
+            "source_registre_id": 11
+          }
+        },
+        "details_internes": {},
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 13551,
+        "cree_le": "2026-12-02T04:43:25.044711Z"
+      },
+      "1": {
+        "etape": 1,
+        "statut": "VÉRIFIÉ",
+        "alertes": [],
+        "regle": "R1.1",
+        "raisons": [
+          "KRS (Krajowy Rejestr Sądowy) : entreprise active",
+          "aucune procédure collective en cours"
+        ],
+        "manque": [],
+        "details": {
+          "etat_registre": "active",
+          "procedures": [],
+          "date_creation": "2010-02-26"
+        },
+        "details_internes": {},
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 0,
+        "cree_le": "2026-12-02T04:43:25.155022Z"
+      },
+      "2": {
+        "etape": 2,
+        "statut": "VÉRIFIÉ",
+        "alertes": [],
+        "regle": "R2.1",
+        "raisons": [
+          "noms comparés à la liste UE du 27/11/2026 : Int Technics (entreprise (nom demandé)), INT TECHNICS SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ (entreprise (nom légal))",
+          "aucune correspondance"
+        ],
+        "manque": [
+          "noms des dirigeants masqués dans le KRS : seuls l'entreprise et la société mère sont comparées"
+        ],
+        "details": {
+          "date_liste": "27/11/2026",
+          "noms_compares": [
+            {
+              "nom": "Int Technics",
+              "type_nom": "entreprise (nom demandé)",
+              "personne": false,
+              "annee_naissance": null,
+              "nationalite": null
+            },
+            {
+              "nom": "INT TECHNICS SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ",
+              "type_nom": "entreprise (nom légal)",
+              "personne": false,
+              "annee_naissance": null,
+              "nationalite": null
+            }
+          ],
+          "correspondances": [],
+          "ecartees": [],
+          "perimetre": "liste consolidée UE seulement (pas ONU, OFAC, Royaume-Uni ; règle des 50 % non couverte)"
+        },
+        "details_internes": {
+          "scores": {}
+        },
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 1766,
+        "cree_le": "2026-12-02T04:43:26.921947Z"
+      },
+      "3": {
+        "etape": 3,
+        "statut": "VÉRIFIÉ",
+        "alertes": [],
+        "regle": "R3.0",
+        "raisons": [
+          "aucune contradiction entre le site et les sources officielles"
+        ],
+        "manque": [
+          "date de création du domaine (RDAP)"
+        ],
+        "details": {
+          "indicateurs": [
+            {
+              "nom": "Site retenu",
+              "valeur": "https://www.int-technics.pl/"
+            },
+            {
+              "nom": "Code d'activité",
+              "valeur": "46.69.Z Sprzedaż hurtowa pozostałych maszyn i urządzeń"
+            },
+            {
+              "nom": "Identifiant du site",
+              "valeur": "0000349516",
+              "statut": "VÉRIFIÉ",
+              "regle": "R3.1"
+            },
+            {
+              "nom": "TVA (VIES)",
+              "valeur": "valide",
+              "statut": "VÉRIFIÉ",
+              "regle": "R3.4"
+            },
+            {
+              "nom": "Date de création de l'entreprise",
+              "valeur": "2010-02-26",
+              "statut": "VÉRIFIÉ",
+              "alerte": false,
+              "regle": "R3.5"
+            }
+          ]
+        },
+        "details_internes": {},
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 82866,
+        "cree_le": "2026-12-02T04:44:49.789008Z"
+      },
+      "4": {
+        "etape": 4,
+        "statut": "VÉRIFIÉ",
+        "alertes": [],
+        "regle": "R4.4",
+        "raisons": [
+          "rien sur le site ; le registre suffit : code 46.69.Z (commerce de gros)"
+        ],
+        "manque": [],
+        "details": {
+          "indicateurs": [
+            {
+              "nom": "Type déclaré sur le site",
+              "valeur": "rien trouvé"
+            },
+            {
+              "nom": "Code d'activité (registre)",
+              "valeur": "46.69.Z Sprzedaż hurtowa pozostałych maszyn i urządzeń"
+            },
+            {
+              "nom": "Type",
+              "valeur": "rien sur le site ; le registre suffit : code 46.69.Z (commerce de gros)",
+              "statut": "VÉRIFIÉ",
+              "regle": "R4.4"
+            },
+            {
+              "nom": "Familles de produits (site)",
+              "valeur": "sygnalizatory dla strefy ex ; kolumny sygnalizacyjne led ; sygnalizatory akustyczne ; sygnalizatory optyczne ; optyczno-akustyczne ; Systemy sterowania oparte na sterownikach programowalnych ; Systemy wizyjne i RFID ; Sieci przemysłowe i systemy rozproszone"
+            }
+          ],
+          "citations_rejetees": [],
+          "nb_citations_rejetees": 0,
+          "nb_faits_extraits": 13
+        },
+        "details_internes": {},
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 18752,
+        "cree_le": "2026-12-02T04:43:45.678013Z"
+      },
+      "5": {
+        "etape": 5,
+        "statut": "INFORMATION INSUFFISANTE",
+        "alertes": [],
+        "regle": "R5.0",
+        "raisons": [
+          "indicateurs : effectif INFORMATION INSUFFISANTE, finances INFORMATION INSUFFISANTE, capacité pour la commande INFORMATION INSUFFISANTE, iso 9001 —"
+        ],
+        "manque": [
+          "effectif",
+          "chiffre d'affaires et résultat (Pologne : comptes déposés, mais pas d'accès automatique gratuit)",
+          "capacité pour la commande (pas de chiffre d'affaires officiel)"
+        ],
+        "details": {
+          "indicateurs": [
+            {
+              "nom": "Effectif",
+              "valeur": "inconnu",
+              "statut": "INFORMATION INSUFFISANTE",
+              "regle": "R5.1"
+            },
+            {
+              "nom": "Finances",
+              "valeur": "Pologne : comptes déposés, mais pas d'accès automatique gratuit",
+              "statut": "INFORMATION INSUFFISANTE",
+              "regle": "R5.2"
+            },
+            {
+              "nom": "Capacité pour la commande",
+              "valeur": "pas de chiffre d'affaires officiel",
+              "statut": "INFORMATION INSUFFISANTE",
+              "regle": "R5.4"
+            },
+            {
+              "nom": "ISO 9001",
+              "valeur": "non trouvée sur le site",
+              "statut": null,
+              "regle": "R5.7"
+            }
+          ]
+        },
+        "details_internes": {},
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 0,
+        "cree_le": "2026-12-02T04:43:45.678300Z"
+      },
+      "6": {
+        "etape": 6,
+        "statut": "VÉRIFIÉ",
+        "alertes": [],
+        "regle": "R6.0",
+        "raisons": [
+          "aucun événement trouvé dans : 40 résultats de recherche, RappelConso, Safety Gate, le 02/12/2026",
+          "8 article(s) lus par le LLM ; ignorés avant le LLM : 11 annuaire(s), 0 sans le nom"
+        ],
+        "manque": [],
+        "details": {
+          "evenements": [],
+          "evenements_groupe": [],
+          "non_rattaches": [],
+          "ecartes": [],
+          "articles_ignores": {
+            "annuaire": 11,
+            "sans_le_nom": 0
+          },
+          "nb_citations_rejetees": 0,
+          "citations_rejetees": [],
+          "nb_faits_extraits": 18,
+          "perimetre": "presse lue avec le nom ; pas de presse en chinois ou en turc ; les procédures collectives sont vues à l'étape 1"
+        },
+        "details_internes": {},
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 38369,
+        "cree_le": "2026-12-02T04:44:05.298409Z"
+      }
+    }
   },
   {
-    "source": "outils/evaluer.py (réseau réel)",
+    "demande": {
+      "nom": "Convertwell",
+      "pays": "FI",
+      "montant": 200000,
+      "choix": "2719467-7"
+    },
     "fournisseur": "Convertwell",
     "pays": "FI",
     "etat": "en_attente_decision",
@@ -262,78 +2390,759 @@
     },
     "entite": "fi:ytunnus:2719467-7",
     "site": "https://convertwell.fi/",
-    "duree_s": 103.2,
+    "duree_s": 37.8,
     "duree_etapes_ms": {
-      "0": 32508,
+      "0": 10568,
       "1": 0,
-      "2": 2088,
-      "3": 732,
-      "4": 65129,
+      "2": 1762,
+      "3": 8503,
+      "4": 23869,
       "5": 0,
-      "6": 67546
+      "6": 24452
     },
-    "appels_llm": 14,
-    "jetons_entree": 15021,
-    "jetons_sortie": 1415,
-    "cout_estime_usd": 0.0031,
+    "appels_llm": 11,
+    "jetons_entree": 10887,
+    "jetons_sortie": 5045,
+    "cout_estime_usd": 0.00447,
     "citations_rejetees": 0,
-    "faits_extraits": 18,
+    "faits_extraits": 28,
     "phrases": [
       "Projet de décision : Favorable avec réserves. Points à examiner : 1.",
       "Étape 5 · Solidité — À EXAMINER : montant de la commande : 200 000 € = 42 % du CA (476 710 €) (règle : plus de 20 %) (règle R5.5).",
       "Étape 4 · Type et produits — INFORMATION INSUFFISANTE : voir « ce qui manque »."
     ],
-    "note": "Convertwell : AMBIGU (pas de Y-tunnus sur le site) ; comptes iXBRL du PRH : montant = 42 % du CA → À EXAMINER"
+    "resultats": {
+      "0": {
+        "etape": 0,
+        "statut": "AMBIGU",
+        "alertes": [],
+        "regle": "R0.2",
+        "raisons": [
+          "1 candidat(s) au nom proche dans le registre, sans lien prouvé avec un site : l'acheteur choisit",
+          "site retenu par son nom de domaine, sans preuve de lien : https://convertwell.fi/",
+          "candidat choisi par l'acheteur : Convertwell Oy Ab (ytunnus 2719467-7, niveau C)"
+        ],
+        "manque": [
+          "aucun site ne confirme l'identifiant officiel"
+        ],
+        "details": {
+          "registre": "PRH (registre finlandais)",
+          "candidats": [
+            {
+              "schema_id": "ytunnus",
+              "numero": "2719467-7",
+              "nom_legal": "Convertwell Oy Ab",
+              "adresse": "Kirjokannenkatu 11, 20660 LITTOINEN",
+              "code_postal": "20660",
+              "ville": "LITTOINEN",
+              "actif": true,
+              "niveau": "C",
+              "raisons": [
+                "lien fait seulement par un annuaire (source tierce)"
+              ],
+              "source_url": "https://avoindata.prh.fi/opendata-ytj-api/v3/companies?name=Convertwell",
+              "source_cache_id": 9,
+              "recupere_le": "2026-12-02T04:45:05.560455Z",
+              "site": null,
+              "categorie": "",
+              "nb_etablissements": null
+            }
+          ],
+          "sites": [
+            {
+              "url": "https://www.industrialmarinepower.com/",
+              "domaine": "industrialmarinepower.com",
+              "pages_lues": [
+                "https://www.industrialmarinepower.com/"
+              ],
+              "nom_present": false,
+              "erreur": null,
+              "identifiants": [],
+              "nom_legal": null,
+              "code_postal": null,
+              "ville": null,
+              "adresse": null
+            },
+            {
+              "url": "https://convertwell.fi/",
+              "domaine": "convertwell.fi",
+              "pages_lues": [
+                "https://convertwell.fi/about-us/"
+              ],
+              "nom_present": true,
+              "erreur": null,
+              "identifiants": [],
+              "nom_legal": null,
+              "code_postal": null,
+              "ville": null,
+              "adresse": null
+            },
+            {
+              "url": "https://www.marketinsidedata.com/",
+              "domaine": "marketinsidedata.com",
+              "pages_lues": [],
+              "nom_present": false,
+              "erreur": "site inaccessible",
+              "identifiants": [],
+              "nom_legal": null,
+              "code_postal": null,
+              "ville": null,
+              "adresse": null
+            },
+            {
+              "url": "https://automa.net/",
+              "domaine": "automa.net",
+              "pages_lues": [],
+              "nom_present": false,
+              "erreur": "site inaccessible",
+              "identifiants": [],
+              "nom_legal": null,
+              "code_postal": null,
+              "ville": null,
+              "adresse": null
+            }
+          ],
+          "annuaires_ecartes": [
+            "https://tavily.com/knowledge/company/CHuOgKqcODJl",
+            "https://www.linkedin.com/company/convertwell-ai",
+            "https://luottoriskit.fi/fi/yritykset/2719467-7/convertwell-oy-ab",
+            "https://www.dnb.com/business-directory/company-profiles.convertwell_oy_ab.bba3f3282afee12f658570ee0f2985b3.html"
+          ],
+          "gleif": [],
+          "citations_rejetees": [],
+          "nb_citations_rejetees": 0,
+          "nb_faits_extraits": 0,
+          "entite": {
+            "cle": "fi:ytunnus:2719467-7",
+            "pays": "FI",
+            "schema_id": "ytunnus",
+            "numero": "2719467-7",
+            "nom_legal": "Convertwell Oy Ab",
+            "adresse": "Kirjokannenkatu 11, 20660 LITTOINEN",
+            "code_postal": "20660",
+            "ville": "LITTOINEN",
+            "dirigeants": [],
+            "lei": null,
+            "societe_mere": [],
+            "site": "https://convertwell.fi/",
+            "domaine": "convertwell.fi",
+            "niveau_preuve": "C",
+            "plafond": null,
+            "code_activite": "71202",
+            "libelle_activite": "Other technical testing and analysis",
+            "date_creation": "2015-12-01",
+            "registre": {
+              "source": "PRH (registre finlandais)",
+              "etat": "active",
+              "procedures": [],
+              "site_declare": "www.convertwell.fi",
+              "finances": {
+                "2025": {
+                  "ca": 476709.98,
+                  "resultat_net": -226718.35
+                },
+                "2024": {
+                  "ca": 1582659.33,
+                  "resultat_net": 310094.68
+                }
+              },
+              "source_finances": "PRH : comptes annuels iXBRL (données ouvertes)",
+              "sources_finances": [
+                {
+                  "nom": "PRH : liste des comptes iXBRL",
+                  "url": "https://avoindata.prh.fi/opendata-xbrl-api/v3/financials?businessId=2719467-7",
+                  "recupere_le": "2026-12-02T04:45:06.289598Z",
+                  "source_cache_id": 12,
+                  "perimee": false,
+                  "statut_http": 200,
+                  "erreur": null
+                },
+                {
+                  "nom": "PRH : comptes iXBRL au 2025-12-31",
+                  "url": "https://avoindata.prh.fi/opendata-xbrl-api/v3/financial?businessId=2719467-7&financialDate=2025-12-31",
+                  "recupere_le": "2026-12-02T04:45:06.656903Z",
+                  "source_cache_id": 13,
+                  "perimee": false,
+                  "statut_http": 200,
+                  "erreur": null
+                }
+              ]
+            },
+            "source_registre_id": 11
+          },
+          "choix_acheteur": "ytunnus:2719467-7"
+        },
+        "details_internes": {},
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 10568,
+        "cree_le": "2026-12-02T04:45:05.757998Z"
+      },
+      "1": {
+        "etape": 1,
+        "statut": "VÉRIFIÉ",
+        "alertes": [],
+        "regle": "R1.1",
+        "raisons": [
+          "PRH (registre finlandais) : entreprise active",
+          "aucune procédure collective en cours"
+        ],
+        "manque": [],
+        "details": {
+          "etat_registre": "active",
+          "procedures": [],
+          "date_creation": "2015-12-01"
+        },
+        "details_internes": {},
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 0,
+        "cree_le": "2026-12-02T04:45:06.763448Z"
+      },
+      "2": {
+        "etape": 2,
+        "statut": "VÉRIFIÉ",
+        "alertes": [],
+        "regle": "R2.1",
+        "raisons": [
+          "noms comparés à la liste UE du 27/11/2026 : Convertwell (entreprise (nom demandé)), Convertwell Oy Ab (entreprise (nom légal))",
+          "aucune correspondance"
+        ],
+        "manque": [],
+        "details": {
+          "date_liste": "27/11/2026",
+          "noms_compares": [
+            {
+              "nom": "Convertwell",
+              "type_nom": "entreprise (nom demandé)",
+              "personne": false,
+              "annee_naissance": null,
+              "nationalite": null
+            },
+            {
+              "nom": "Convertwell Oy Ab",
+              "type_nom": "entreprise (nom légal)",
+              "personne": false,
+              "annee_naissance": null,
+              "nationalite": null
+            }
+          ],
+          "correspondances": [],
+          "ecartees": [],
+          "perimetre": "liste consolidée UE seulement (pas ONU, OFAC, Royaume-Uni ; règle des 50 % non couverte)"
+        },
+        "details_internes": {
+          "scores": {}
+        },
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 1762,
+        "cree_le": "2026-12-02T04:45:08.525908Z"
+      },
+      "3": {
+        "etape": 3,
+        "statut": "VÉRIFIÉ",
+        "alertes": [],
+        "regle": "R3.0",
+        "raisons": [
+          "aucune contradiction entre le site et les sources officielles"
+        ],
+        "manque": [],
+        "details": {
+          "indicateurs": [
+            {
+              "nom": "Site retenu",
+              "valeur": "https://convertwell.fi/"
+            },
+            {
+              "nom": "Code d'activité",
+              "valeur": "71202 Other technical testing and analysis"
+            },
+            {
+              "nom": "Date de création du domaine",
+              "valeur": "2020-09-02",
+              "statut": "VÉRIFIÉ",
+              "alerte": false,
+              "regle": "R3.3"
+            },
+            {
+              "nom": "TVA (VIES)",
+              "valeur": "valide",
+              "statut": "VÉRIFIÉ",
+              "regle": "R3.4"
+            },
+            {
+              "nom": "Date de création de l'entreprise",
+              "valeur": "2015-12-01",
+              "statut": "VÉRIFIÉ",
+              "alerte": false,
+              "regle": "R3.5"
+            }
+          ]
+        },
+        "details_internes": {},
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 8503,
+        "cree_le": "2026-12-02T04:45:17.029949Z"
+      },
+      "4": {
+        "etape": 4,
+        "statut": "INFORMATION INSUFFISANTE",
+        "alertes": [],
+        "regle": "R4.6",
+        "raisons": [
+          "rien sur le site ; code d'activité 71202 (ni fabrication ni commerce de gros)"
+        ],
+        "manque": [],
+        "details": {
+          "indicateurs": [
+            {
+              "nom": "Type déclaré sur le site",
+              "valeur": "rien trouvé"
+            },
+            {
+              "nom": "Code d'activité (registre)",
+              "valeur": "71202 Other technical testing and analysis"
+            },
+            {
+              "nom": "Type",
+              "valeur": "rien sur le site ; code d'activité 71202 (ni fabrication ni commerce de gros)",
+              "statut": "INFORMATION INSUFFISANTE",
+              "regle": "R4.6"
+            },
+            {
+              "nom": "Familles de produits (site)",
+              "valeur": "variable frequency converters ; inverters ; control solutions ; Danfoss-drives ; Decentral Drives ; Enclosed Drives ; Filters and Braking Options ; Gear Motors"
+            }
+          ],
+          "citations_rejetees": [],
+          "nb_citations_rejetees": 0,
+          "nb_faits_extraits": 18
+        },
+        "details_internes": {},
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 23869,
+        "cree_le": "2026-12-02T04:45:32.397171Z"
+      },
+      "5": {
+        "etape": 5,
+        "statut": "VÉRIFIÉ",
+        "alertes": [
+          {
+            "code": "montant_eleve",
+            "message": "montant de la commande : 200 000 € = 42 % du CA (476 710 €) (règle : plus de 20 %)",
+            "regle": "R5.5"
+          }
+        ],
+        "regle": "R5.5",
+        "raisons": [
+          "indicateurs : effectif INFORMATION INSUFFISANTE, finances VÉRIFIÉ, capacité pour la commande VÉRIFIÉ, iso 9001 —"
+        ],
+        "manque": [
+          "effectif"
+        ],
+        "details": {
+          "indicateurs": [
+            {
+              "nom": "Effectif",
+              "valeur": "inconnu",
+              "statut": "INFORMATION INSUFFISANTE",
+              "regle": "R5.1"
+            },
+            {
+              "nom": "Finances",
+              "valeur": "2025 : CA 476 710 €, résultat -226 718 € ; 2024 : CA 1,6 M€, résultat 310 095 €",
+              "statut": "VÉRIFIÉ",
+              "regle": "R5.2",
+              "source": "PRH : comptes annuels iXBRL (données ouvertes)"
+            },
+            {
+              "nom": "Capacité pour la commande",
+              "valeur": "200 000 € = 42 % du CA (476 710 €)",
+              "statut": "VÉRIFIÉ",
+              "alerte": true,
+              "regle": "R5.5"
+            },
+            {
+              "nom": "ISO 9001",
+              "valeur": "non trouvée sur le site",
+              "statut": null,
+              "regle": "R5.7"
+            }
+          ]
+        },
+        "details_internes": {},
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 0,
+        "cree_le": "2026-12-02T04:45:32.397538Z"
+      },
+      "6": {
+        "etape": 6,
+        "statut": "VÉRIFIÉ",
+        "alertes": [],
+        "regle": "R6.0",
+        "raisons": [
+          "aucun événement trouvé dans : 40 résultats de recherche, RappelConso, Safety Gate, le 02/12/2026",
+          "6 article(s) lus par le LLM ; ignorés avant le LLM : 6 annuaire(s), 2 sans le nom"
+        ],
+        "manque": [],
+        "details": {
+          "evenements": [],
+          "evenements_groupe": [],
+          "non_rattaches": [],
+          "ecartes": [],
+          "articles_ignores": {
+            "annuaire": 6,
+            "sans_le_nom": 2
+          },
+          "nb_citations_rejetees": 0,
+          "citations_rejetees": [],
+          "nb_faits_extraits": 10,
+          "perimetre": "presse lue avec le nom ; pas de presse en chinois ou en turc ; les procédures collectives sont vues à l'étape 1"
+        },
+        "details_internes": {},
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 24452,
+        "cree_le": "2026-12-02T04:45:32.986387Z"
+      }
+    }
   },
   {
-    "source": "application (Docker), évaluation n° 7",
     "demande": {
       "nom": "Moore Automation Limited",
-      "pays": "CN",
-      "site": null,
-      "montant": null,
-      "produit": null,
-      "parent_id": null,
-      "acheteur_id": "acheteur-demo"
+      "pays": "CN"
     },
+    "fournisseur": "Moore Automation Limited",
+    "pays": "CN",
     "etat": "en_attente_decision",
     "projet": "Favorable avec réserves",
-    "entite": "cn:nom:moore-automation",
     "statuts": {
       "0": "NON VÉRIFIABLE",
       "1": "DÉCLARÉ",
       "2": "DÉCLARÉ",
       "3": "DÉCLARÉ",
       "4": "INFORMATION INSUFFISANTE",
-      "5": "INFORMATION INSUFFISANTE",
-      "6": "INFORMATION INSUFFISANTE"
+      "5": "DÉCLARÉ",
+      "6": "DÉCLARÉ"
     },
     "regles": {
       "0": "R0.3",
       "1": "R1.6",
       "2": "R2.1",
       "3": "R3.0",
-      "4": "R-PANNE",
+      "4": "R4.6",
       "5": "R5.0",
-      "6": "R6.6"
+      "6": "R6.0"
     },
-    "mesures": {
-      "appels_llm": 3,
-      "jetons_entree": 2190,
-      "jetons_sortie": 379,
-      "cout_estime_usd": 0.000556,
-      "duree_llm_ms": 2185,
-      "duree_totale_s": 1053.560163,
-      "duree_etapes_ms": {
-        "0": 368241,
-        "1": 0,
-        "2": 31,
-        "3": 254,
-        "4": null,
-        "5": 0,
-        "6": 367845
+    "entite": "cn:nom:moore-automation",
+    "site": "https://www.automationdcs.com/",
+    "duree_s": 33.9,
+    "duree_etapes_ms": {
+      "0": 8764,
+      "1": 0,
+      "2": 1900,
+      "3": 126,
+      "4": 23262,
+      "5": 0,
+      "6": 21118
+    },
+    "appels_llm": 11,
+    "jetons_entree": 9462,
+    "jetons_sortie": 5845,
+    "cout_estime_usd": 0.0047,
+    "citations_rejetees": 0,
+    "faits_extraits": 33,
+    "phrases": [
+      "Projet de décision : Favorable avec réserves. Points à examiner : 0.",
+      "Identité non vérifiable dans un registre officiel : aucun statut ne dépasse DÉCLARÉ.",
+      "Étape 4 · Type et produits — INFORMATION INSUFFISANTE : voir « ce qui manque »."
+    ],
+    "resultats": {
+      "0": {
+        "etape": 0,
+        "statut": "NON VÉRIFIABLE",
+        "alertes": [],
+        "regle": "R0.3",
+        "raisons": [
+          "une trace existe, mais aucune preuve officielle : site https://www.automationdcs.com/"
+        ],
+        "manque": [
+          "pas de registre officiel accessible pour le pays « Chine »",
+          "registre officiel du pays non accessible"
+        ],
+        "details": {
+          "registre": null,
+          "candidats": [],
+          "sites": [
+            {
+              "url": "https://www.ltddir.com/",
+              "domaine": "ltddir.com",
+              "pages_lues": [],
+              "nom_present": false,
+              "erreur": "site inaccessible",
+              "identifiants": [],
+              "nom_legal": null,
+              "code_postal": null,
+              "ville": null,
+              "adresse": null
+            },
+            {
+              "url": "https://www.automationdcs.com/",
+              "domaine": "automationdcs.com",
+              "pages_lues": [
+                "https://www.automationdcs.com/aboutus.html",
+                "https://www.automationdcs.com/"
+              ],
+              "nom_present": true,
+              "erreur": null,
+              "identifiants": [],
+              "nom_legal": "MOORE AUTOMATION LIMITED",
+              "code_postal": null,
+              "ville": null,
+              "adresse": null
+            },
+            {
+              "url": "https://mvme.cn/",
+              "domaine": "mvme.cn",
+              "pages_lues": [],
+              "nom_present": false,
+              "erreur": "site inaccessible",
+              "identifiants": [],
+              "nom_legal": null,
+              "code_postal": null,
+              "ville": null,
+              "adresse": null
+            }
+          ],
+          "annuaires_ecartes": [
+            "https://www.linkedin.com/company/mooreautoltd",
+            "https://www.go4worldbusiness.com/member/view/3841786/moore-automation-limited.html",
+            "https://tavily.com/knowledge/company/moNpZtvjT482",
+            "https://rocketreach.co/moore-automation-limited-profile_b6a04cfcc8723b8a",
+            "https://www.go4worldbusiness.com/member/view/3841786/moore-automation-limited.html",
+            "https://tavily.com/knowledge/company/moNpZtvjT482",
+            "https://www.linkedin.com/company/mooreautoltd"
+          ],
+          "gleif": [],
+          "citations_rejetees": [],
+          "nb_citations_rejetees": 0,
+          "nb_faits_extraits": 4,
+          "entite": {
+            "cle": "cn:nom:moore-automation",
+            "pays": "CN",
+            "schema_id": null,
+            "numero": null,
+            "nom_legal": "MOORE AUTOMATION LIMITED",
+            "adresse": "",
+            "code_postal": "",
+            "ville": "",
+            "dirigeants": [],
+            "lei": null,
+            "societe_mere": [],
+            "site": "https://www.automationdcs.com/",
+            "domaine": "automationdcs.com",
+            "niveau_preuve": null,
+            "plafond": "DÉCLARÉ",
+            "code_activite": null,
+            "libelle_activite": null,
+            "date_creation": null,
+            "registre": {},
+            "source_registre_id": null
+          }
+        },
+        "details_internes": {},
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 8764,
+        "cree_le": "2026-12-02T04:45:47.124809Z"
+      },
+      "1": {
+        "etape": 1,
+        "statut": "DÉCLARÉ",
+        "alertes": [],
+        "regle": "R1.6",
+        "raisons": [
+          "aucun registre accessible : seul le site montre une activité"
+        ],
+        "manque": [
+          "état administratif officiel"
+        ],
+        "details": {
+          "etat_registre": null,
+          "procedures": [],
+          "date_creation": null
+        },
+        "details_internes": {},
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 0,
+        "cree_le": "2026-12-02T04:45:47.125182Z"
+      },
+      "2": {
+        "etape": 2,
+        "statut": "DÉCLARÉ",
+        "alertes": [],
+        "regle": "R2.1",
+        "raisons": [
+          "noms comparés à la liste UE du 27/11/2026 : Moore Automation Limited (entreprise (nom demandé))",
+          "aucune correspondance",
+          "plafond DÉCLARÉ appliqué : identité non vérifiable (étape 0)"
+        ],
+        "manque": [
+          "dirigeants inconnus (pas de registre accessible)"
+        ],
+        "details": {
+          "date_liste": "27/11/2026",
+          "noms_compares": [
+            {
+              "nom": "Moore Automation Limited",
+              "type_nom": "entreprise (nom demandé)",
+              "personne": false,
+              "annee_naissance": null,
+              "nationalite": null
+            }
+          ],
+          "correspondances": [],
+          "ecartees": [],
+          "perimetre": "liste consolidée UE seulement (pas ONU, OFAC, Royaume-Uni ; règle des 50 % non couverte)"
+        },
+        "details_internes": {
+          "scores": {}
+        },
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 1900,
+        "cree_le": "2026-12-02T04:45:49.025773Z"
+      },
+      "3": {
+        "etape": 3,
+        "statut": "DÉCLARÉ",
+        "alertes": [],
+        "regle": "R3.0",
+        "raisons": [
+          "aucune source officielle à comparer",
+          "plafond DÉCLARÉ appliqué : identité non vérifiable (étape 0)"
+        ],
+        "manque": [],
+        "details": {
+          "indicateurs": [
+            {
+              "nom": "Site retenu",
+              "valeur": "https://www.automationdcs.com/"
+            },
+            {
+              "nom": "Date de création du domaine",
+              "valeur": "2017-01-06",
+              "statut": "VÉRIFIÉ",
+              "alerte": false,
+              "regle": "R3.3"
+            }
+          ]
+        },
+        "details_internes": {},
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 126,
+        "cree_le": "2026-12-02T04:45:49.152600Z"
+      },
+      "4": {
+        "etape": 4,
+        "statut": "INFORMATION INSUFFISANTE",
+        "alertes": [],
+        "regle": "R4.6",
+        "raisons": [
+          "ni le site ni le registre ne disent le type"
+        ],
+        "manque": [],
+        "details": {
+          "indicateurs": [
+            {
+              "nom": "Type déclaré sur le site",
+              "valeur": "rien trouvé"
+            },
+            {
+              "nom": "Code d'activité (registre)",
+              "valeur": "—"
+            },
+            {
+              "nom": "Type",
+              "valeur": "ni le site ni le registre ne disent le type",
+              "statut": "INFORMATION INSUFFISANTE",
+              "regle": "R4.6"
+            },
+            {
+              "nom": "Familles de produits (site)",
+              "valeur": "distributed control systems (DCS) ; programmable controllers (PLC) ; MOTOROLA -MVME industrial modules ; industrial control communication converters (Anybus) ; remote output/input modules (RTU) ; industrial computers (PC) ; industrial low-frequency screens (IPC) ; human-machine interface SCSI (50, 68, 80Pin )"
+            }
+          ],
+          "citations_rejetees": [],
+          "nb_citations_rejetees": 0,
+          "nb_faits_extraits": 20
+        },
+        "details_internes": {},
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 23262,
+        "cree_le": "2026-12-02T04:46:12.290991Z"
+      },
+      "5": {
+        "etape": 5,
+        "statut": "DÉCLARÉ",
+        "alertes": [],
+        "regle": "R5.0",
+        "raisons": [
+          "indicateurs : effectif DÉCLARÉ, finances DÉCLARÉ, iso 9001 —"
+        ],
+        "manque": [],
+        "details": {
+          "indicateurs": [
+            {
+              "nom": "Effectif",
+              "valeur": "0 (site seulement)",
+              "statut": "DÉCLARÉ",
+              "regle": "R5.1"
+            },
+            {
+              "nom": "Finances",
+              "valeur": "CA 0 € (site seulement)",
+              "statut": "DÉCLARÉ",
+              "regle": "R5.2"
+            },
+            {
+              "nom": "ISO 9001",
+              "valeur": "non trouvée sur le site",
+              "statut": null,
+              "regle": "R5.7"
+            }
+          ]
+        },
+        "details_internes": {},
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 0,
+        "cree_le": "2026-12-02T04:46:12.291842Z"
+      },
+      "6": {
+        "etape": 6,
+        "statut": "DÉCLARÉ",
+        "alertes": [],
+        "regle": "R6.0",
+        "raisons": [
+          "aucun événement trouvé dans : 40 résultats de recherche, RappelConso, Safety Gate, le 02/12/2026",
+          "7 article(s) lus par le LLM ; ignorés avant le LLM : 9 annuaire(s), 2 sans le nom",
+          "plafond DÉCLARÉ appliqué : identité non vérifiable (étape 0)"
+        ],
+        "manque": [],
+        "details": {
+          "evenements": [],
+          "evenements_groupe": [],
+          "non_rattaches": [],
+          "ecartes": [],
+          "articles_ignores": {
+            "annuaire": 9,
+            "sans_le_nom": 2
+          },
+          "nb_citations_rejetees": 0,
+          "citations_rejetees": [],
+          "nb_faits_extraits": 9,
+          "perimetre": "presse lue avec le nom ; pas de presse en chinois ou en turc ; les procédures collectives sont vues à l'étape 1"
+        },
+        "details_internes": {},
+        "version_regles": "2026-12-01.1",
+        "duree_ms": 21118,
+        "cree_le": "2026-12-02T04:46:10.152365Z"
       }
-    },
-    "note": "Moore Automation : NON VÉRIFIABLE, plafond DÉCLARÉ ; Groq saturé (limite par jour) → étapes 4 à 6 INFORMATION INSUFFISANTE"
+    }
   }
 ]

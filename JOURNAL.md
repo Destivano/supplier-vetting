@@ -22,3 +22,4 @@ Une ligne par commit (date, phase, contenu).
 | 02/12/2026 | B3b | tests/test_base_postgres.py (marqueur postgres, base supplier_test) : schéma appliqué deux fois, actions_acheteur ajout seulement, sources_cache, cpv_plus_proche ; port 127.0.0.1:5433 |
 | 02/12/2026 | B3c | Smoke test : /sante vérifie la base, tests/test_smoke.py (marqueur smoke), outils/smoke.ps1 (compose up, /sante, pytest smoke+postgres, npm run build) ; README |
 | 02/12/2026 | B4 | Intégration : 3 parcours complets réenregistrés avec DeepSeek (Etngroup, Int Technics, Rexel France), statuts vérifiés à la main et attendus dans le test ; scénario « LLM en panne » gardé ; ancien cache Groq de Rexel France retiré |
+| 02/12/2026 | B5 | Tout relancé avec DeepSeek : 6 fournisseurs de démo (choix de l'acheteur pour les AMBIGU), comparaison « un seul appel » sur 6 fournisseurs ; corrigés : code postal étranger envoyé au registre FR (ABB), délai LLM 120 s (choix CPV coupé) ; RAPPORT.md avant/après |

@@ -1,12 +1,20 @@
 # Rapport : évaluation de fournisseurs industriels
 
-*01/12/2026. Ce rapport décrit ce qui a été construit, les résultats mesurés sur les fournisseurs de
-démonstration, les tests, les erreurs observées et ce qui reste à faire. La conception est dans
-[DESIGN.md](DESIGN.md) ; les décisions prises pendant le code sont dans DESIGN.md § 12.*
+*Mis à jour le 02/12/2026 (première version : 01/12/2026). Ce rapport décrit ce qui a été construit,
+les résultats mesurés sur les fournisseurs de démonstration, les tests, les erreurs observées et ce
+qui reste à faire. La conception est dans [DESIGN.md](DESIGN.md) ; les décisions prises pendant le
+code sont dans DESIGN.md § 12.*
+
+**Changement du 02/12/2026** : le LLM principal est maintenant **Command Code, modèle
+`deepseek/deepseek-v4.1-flash`** (payant). Groq `openai/gpt-oss-120b` (gratuit) reste disponible
+avec `LLM_FOURNISSEUR=groq`, mais **`.env` ne contient plus de clé Groq** : Groq ne peut donc pas
+servir de secours tant qu'une clé n'est pas remise. L'id du modèle a été vérifié dans la liste
+publique `GET /provider/v1/models`, puis un petit appel de test a répondu 200 en 2,9 s.
 
 ## 1. Ce qui marche
 
-Le parcours complet de l'énoncé marche de bout en bout avec `docker compose up` :
+Le parcours complet de l'énoncé marche de bout en bout avec `docker compose up` (vérifié le
+02/12/2026 : évaluation réelle d'Etngroup dans l'application Docker, avec DeepSeek ; smoke test vert).
 
 | Action demandée | Ce qui est fait |
 |---|---|
@@ -20,158 +28,203 @@ Le parcours complet de l'énoncé marche de bout en bout avec `docker compose up
 Les briques du design sont toutes là :
 - **étapes 0 à 6** : identité (registre FR / KRS / PRH, GLEIF, site), existence (registre + BODACC),
   sanctions (liste consolidée UE), signaux de fraude (RDAP, VIES), type et produits (pages du site,
-  NAF, CPV par embeddings + pgvector), solidité (registre FR, comptes iXBRL du PRH, chiffres du site),
-  événements négatifs (Tavily, RappelConso, Safety Gate) ;
+  NAF, CPV : 10 codes proches par embeddings + pgvector, puis choix par le LLM), solidité (registre
+  FR, comptes iXBRL du PRH, chiffres du site), événements négatifs (Tavily, RappelConso, Safety Gate,
+  avec rattachement à l'entité ou au groupe) ;
 - **orchestrateur** (machine d'états, 3 pauses, reprise, arrêt), **contrôle d'entrée** et **lanceur
   parallèle** (3, 4 et 6 en parallèle, puis 5) ;
-- **client HTTP commun** : cache partagé avec durées par source, nouvelles tentatives (Retry-After et
+- **client HTTP commun** : cache partagé avec durées par source, nouvelles tentatives (Retry-After,
   en-têtes de Groq), limite de débit, ancienne réponse datée si la source tombe ;
-- **LLM extracteur** (Groq `openai/gpt-oss-120b`) + **vérificateur de citation** + cache LLM + `traces_llm` ;
+- **LLM extracteur** (Command Code DeepSeek V4.1 Flash, ou Groq) + **vérificateur de citation** +
+  cache LLM + `traces_llm` avec le **coût réel** (prix publics de Command Code) ;
 - **synthèse et projet de décision** en phrases fixes ; « J'ai examiné » ; Valider / Refuser / Modifier ;
-  `actions_acheteur` en ajout seulement (un déclencheur SQL refuse UPDATE et DELETE, vérifié).
+  `actions_acheteur` en ajout seulement (un déclencheur SQL refuse UPDATE et DELETE, testé sur la
+  vraie base).
 
 ## 2. Résultats sur les fournisseurs de démonstration
 
-Évaluations réelles du 01/12/2026 (réseau réel, Groq offre gratuite). Détail complet :
-[outils/resultats/demo.json](outils/resultats/demo.json).
+Évaluations réelles du 02/12/2026 (réseau réel, DeepSeek V4.1 Flash), lancées par
+[outils/demo.py](outils/demo.py). Pour les cas AMBIGU, le choix de l'acheteur est simulé (le bon
+candidat). Détail complet : [outils/resultats/demo.json](outils/resultats/demo.json) ; résultats
+de la veille avec Groq : [outils/resultats/demo_groq.json](outils/resultats/demo_groq.json).
 
 | Fournisseur | Hypothèse (DESIGN § 10) | Résultat obtenu | Projet |
 |---|---|---|---|
-| **Rexel** (FR) | AMBIGU → l'acheteur choisit | **AMBIGU**, 8 candidats de niveau D (REXEL, REXEL FRANCE, REXEL DÉVELOPPEMENT…) ; choix REXEL FRANCE ; étapes 1 et 2 VÉRIFIÉ | — |
-| **Rexel France** (FR, demande corrigée, site rexel.fr) | — | **IDENTIFIÉ niveau A** (SIREN 309304616 lu dans les mentions légales et confirmé) ; 1, 2, 4, 5, 6 VÉRIFIÉ ; 3 CONTRADICTOIRE **à tort** (code CEDEX, voir § 4) | À approfondir (avant correction) ; Favorable au rejeu après correction |
-| **ABB** (FR) | bonne entité, société mère | **AMBIGU** ; ABB FRANCE (ETI) en tête après correction du tri ; LEI trouvé ; **société mère ABB Ltd (Zurich)** par GLEIF ; finances VÉRIFIÉ (CA 509,5 M€) ; produit « variateur de vitesse » non trouvé (erreur CPV) | Favorable avec réserves |
-| **Etngroup** (FR) | flux français complet | **IDENTIFIÉ niveau B** : les mentions légales d'etngroup.com donnent « ETN – Électrotechnique de Normandie, 76800 », le registre donne ELECTROTECHNIQUE DE NORMANDIE (SIREN 670500412) ; tout VÉRIFIÉ sauf le produit (erreur CPV) | Favorable avec réserves |
-| **Int Technics** (PL) | KRS ; finances INFORMATION INSUFFISANTE | **IDENTIFIÉ niveau A** (KRS 0000349516 affiché sur le site, confirmé par l'API KRS) ; TVA valide (VIES, avec le NIP) ; finances **INFORMATION INSUFFISANTE** (« Pologne : pas d'accès automatique gratuit ») | Favorable avec réserves |
-| **Convertwell** (FI) | PRH et comptes iXBRL | **AMBIGU** (un seul candidat PRH, pas de Y-tunnus sur le site) ; **comptes iXBRL lus** : CA 2025 = 476 710 €, résultat −226 718 € ; montant 200 000 € = 42 % du CA → **À EXAMINER** | Favorable avec réserves |
-| **Moore Automation Limited** (CN) | NON VÉRIFIABLE, plafond DÉCLARÉ | **NON VÉRIFIABLE** (pas de registre chinois accessible ; trace : automationdcs.com, dont les mentions donnent « MOORE AUTOMATION LIMITED ») ; **plafond DÉCLARÉ** appliqué : étapes 1, 2, 3 DÉCLARÉ ; 4, 5, 6 INFORMATION INSUFFISANTE (Groq saturé, voir § 4) | Favorable avec réserves |
+| **Rexel** (FR) | AMBIGU → l'acheteur choisit | **AMBIGU**, 8 candidats de niveau D (REXEL FRANCE, REXEL, REXEL DÉVELOPPEMENT…) ; choix de l'acheteur : REXEL FRANCE ; 1, 2, 4, 5, 6 VÉRIFIÉ ; 3 INFORMATION INSUFFISANTE (aucun site retenu, donc rien à comparer) | Favorable avec réserves |
+| **Rexel France** (FR, site rexel.fr) | — | **IDENTIFIÉ niveau A** (SIREN 309304616 lu sur le site et confirmé) ; 1 à 5 VÉRIFIÉ ; étape 6 : **2 articles sur l'amende de l'Autorité de la concurrence (30/10/2024) rattachés au groupe Rexel → À EXAMINER** (enregistrement du test d'intégration) | Favorable avec réserves |
+| **ABB** (FR) | bonne entité, société mère | **AMBIGU**, ABB FRANCE en tête des 8 candidats ; choix ABB FRANCE ; **société mère ABB Ltd (Zurich)** par GLEIF ; finances VÉRIFIÉ ; produit « variateur de vitesse 15 kW » : **aucun code CPV ne convient → INFORMATION INSUFFISANTE** (au lieu du faux « Limiteurs de vitesse ») | Favorable avec réserves |
+| **Etngroup** (FR) | flux français complet | **IDENTIFIÉ niveau B** (nom légal + code postal du site = registre : ELECTROTECHNIQUE DE NORMANDIE, SIREN 670500412) ; site « distributeur » + code 46.69A → VÉRIFIÉ ; 1, 2, 3, 5, 6 VÉRIFIÉ ; produit : INFORMATION INSUFFISANTE (aucun code CPV ne convient) | Favorable avec réserves |
+| **Int Technics** (PL) | KRS ; finances INFORMATION INSUFFISANTE | **IDENTIFIÉ niveau A** (KRS 0000349516 affiché sur le site, confirmé par l'API KRS) ; finances **INFORMATION INSUFFISANTE** (« Pologne : comptes déposés, mais pas d'accès automatique gratuit ») | Favorable avec réserves |
+| **Convertwell** (FI) | PRH et comptes iXBRL | **AMBIGU** (un seul candidat PRH, pas de Y-tunnus sur le site) ; choix Convertwell Oy Ab ; **comptes iXBRL lus** : CA = 476 710 € ; montant 200 000 € = 42 % du CA → **À EXAMINER** | Favorable avec réserves |
+| **Moore Automation Limited** (CN) | NON VÉRIFIABLE, plafond DÉCLARÉ | **NON VÉRIFIABLE** (pas de registre chinois accessible ; trace : automationdcs.com) ; **plafond DÉCLARÉ** : 1, 2, 3, 5, 6 DÉCLARÉ ; 4 INFORMATION INSUFFISANTE (le site ne dit pas le type). **Cette fois, les étapes 4 à 6 ont tourné avec le LLM** (11 appels, 33 faits, aucun rejeté) | Favorable avec réserves |
 
-Moore Automation a été évalué quand la limite par jour de Groq était atteinte : l'évaluation a
-duré 17 minutes (nouveaux essais après chaque refus 429), l'étape 4 a dépassé le délai de 600 s, et
-les étapes 4, 5 et 6 sont restées INFORMATION INSUFFISANTE avec la raison affichée. C'est le
-comportement voulu (une panne n'est jamais une conclusion), mais ce n'est pas une démonstration
-complète de ces étapes pour la Chine.
+La veille, Moore Automation avait été évalué avec Groq saturé (étapes 4 à 6 restées INFORMATION
+INSUFFISANTE, 17 minutes) ; avec DeepSeek, l'évaluation complète prend 34 s.
 
 **Ce que montrent ces cas** : les trois niveaux de preuve utiles (A par l'identifiant du site, B par
 le nom légal + le code postal, D par un nom proche → pause), les trois registres, la société mère,
-les finances officielles (France, Finlande) ou leur absence expliquée (Pologne), et les cas où
-l'outil ne conclut pas (AMBIGU → l'acheteur choisit ; INFORMATION INSUFFISANTE avec la raison).
+les finances officielles (France, Finlande) ou leur absence expliquée (Pologne), un événement de
+groupe signalé sur la filiale, et les cas où l'outil ne conclut pas (AMBIGU → l'acheteur choisit ;
+INFORMATION INSUFFISANTE avec la raison).
+
+### Avant / après : Groq gpt-oss-120b → DeepSeek V4.1 Flash
+
+| Mesure | Groq `openai/gpt-oss-120b` (01/12) | Command Code `deepseek/deepseek-v4.1-flash` (02/12) |
+|---|---|---|
+| Citations rejetées par le vérificateur | **4 sur 98** faits extraits (≈ 4 %) | **1 sur 222** (≈ 0,5 %) |
+| Durée d'une évaluation complète | 87 à 111 s (limite de 8 000 jetons/minute) | **34 à 130 s** (médiane ≈ 90 s) |
+| Jetons par évaluation (entrée + sortie) | 12 000 à 21 000 | **15 300 à 40 000** |
+| Coût réel par évaluation | 0 € (offre gratuite) ; 0,003 à 0,0045 $ au prix payant | **0,0045 à 0,0155 $** (prix publics, hors heures de pointe) |
+| Limite par jour | 200 000 jetons ≈ 10 évaluations | pas de limite atteinte (crédits payés) |
+| Réponse non JSON | HTTP 400 assez fréquents (un nouvel essai) | aucune pendant les tests |
+
+**Ce qui est moins bon avec DeepSeek** : il consomme **environ 1,5 fois plus de jetons**, surtout en
+sortie, car son raisonnement (ignoré, mais facturé) est compté dans les jetons de sortie. Il coûte
+donc **2 à 3 fois plus cher** que le prix payant de Groq (les deux ont le même prix au million de
+jetons). Les durées sont aussi plus variables (34 à 130 s). L'appel le plus lent et le plus cher est
+le nouveau choix CPV groupé (8 familles × 10 codes : environ 1 min 30 de raisonnement pour Etngroup). En échange : presque aucune citation
+inventée, pas de limite par jour, pas de 400 « JSON non produit ».
 
 ### Comment la qualité a été vérifiée
 - **Recoupements automatiques** : identifiant ou nom légal du site comparé au registre (niveaux A/B),
   chiffres de contrôle (python-stdnum), TVA dans VIES, adresse du site comparée aux établissements.
-- **Vérificateur de citation** : sur les évaluations complètes ci-dessus, **4 faits rejetés sur 98
-  extraits** (≈ 4 %) : ces faits avaient une citation qui n'existait pas mot pour mot dans la page,
-  ils n'ont servi à rien.
+- **Vérificateur de citation** : voir le tableau ci-dessus (1 fait rejeté sur 222 avec DeepSeek).
 - **Sanctions, réponse connue** : une entrée réelle de la liste UE (« Raad Automation Co. ») donne
   À EXAMINER ; un homonyme avec une autre année de naissance est écarté.
-- **Relecture manuelle** des résultats ci-dessus, qui a trouvé les erreurs du § 4.
+- **Relecture manuelle** des résultats ci-dessus, qui a trouvé les erreurs du § 4 (dont une nouvelle
+  le 02/12 : le code postal belge d'ABB).
 
 ## 3. Tests ciblés
 
-`python -m pytest -q` : **122 tests**, sans réseau (environ 1 min 30 s).
+`python -m pytest -q` : **159 tests** (environ 1 min). **154** tournent toujours sans réseau ; les 5
+autres sont ignorés si leur cible ne répond pas : 4 tests `postgres` (vraie base) et 1 test `smoke`
+(application lancée). Le script `outils/smoke.ps1` lance l'application (`docker compose up -d
+--build`), attend `/sante`, lance ces 5 tests et construit l'interface : **tout est vert** le 02/12/2026.
 
 | Fichier | Ce qui est testé |
 |---|---|
 | `test_controle_entree.py` | une ligne par cas : INTROUVABLE → ARRÊT, AMBIGU → PAUSE, NON VÉRIFIABLE → CONTINUER avec plafond, cessée, redressement, sanction… (14 cas) |
 | `test_verificateur.py` | citation exacte gardée ; espaces ou apostrophes différents gardée ; citation inventée rejetée ; valeur absente rejetée |
 | `test_normaliseur.py` | accents, formes juridiques (SAS, Sp. z o.o., Oy, Ltd. Şti.…), ordre des mots, cyrillique |
-| `test_regles_etape0.py` | stdnum (SIREN valide / chiffre de contrôle faux, NIP, Y-tunnus), niveaux A–D, statuts, **site tiers avec son propre SIREN ignoré** |
+| `test_regles_etape0.py` | stdnum (SIREN valide / chiffre de contrôle faux, NIP, Y-tunnus), niveaux A–D, statuts, site tiers avec son propre SIREN ignoré |
 | `test_regles_etape1.py`, `test_sanctions.py` | procédures collectives ; liste UE réelle (réponse connue, homonyme écarté, patronyme, personnes ≠ entreprises), réponses de l'acheteur |
-| `test_regles_etapes3a6.py` | âge du domaine (8 mois / 13 mois), seuils **20 % et 100 %**, les **4 cas de rattachement** des articles, type fabricant/distributeur, CPV |
+| `test_regles_etapes3a6.py` | âge du domaine, seuils **20 % et 100 %**, les **5 cas de rattachement** des articles, dont **« le groupe Rexel condamné » → rattaché au groupe + À EXAMINER**, l'homonyme Etngroup à Lyon non rattaché, un autre SIREN écarté |
+| `test_cpv.py` (nouveau) | « variateur de vitesse » ne donne plus « Limiteurs de vitesse » ; code hors de la liste rejeté ; recherche CPV ou LLM indisponible → INFORMATION INSUFFISANTE ; produit + familles en un seul appel |
 | `test_projet_decision.py`, `test_orchestrateur.py` | table du projet de décision (jamais « défavorable ») ; pauses et reprise, arrêt avec synthèse, plafond, étape en panne ou trop longue, 5 après 4 |
-| `test_client_http.py` | cache : réponse trop ancienne → nouvel appel ; panne → ancienne réponse datée ; 404 enregistré ; 429 ; 401 ; cache et traces LLM ; JSON invalide et 400 de Groq → un seul nouvel essai |
-| `test_registres_etrangers.py` | KRS, PRH et lecture des comptes iXBRL sur des réponses réelles enregistrées |
-| `test_integration.py` | **rejeu** sans réseau de 2 fournisseurs, deux fois, mêmes statuts : Rexel France (parcours complet, depuis le cache réel) et Int Technics (scénario « LLM en panne ») |
+| `test_api.py` (nouveau) | routes FastAPI (ASGITransport, sans PostgreSQL) : créer et lire ; **Valider → 409 tant qu'un point À EXAMINER, CONTRADICTOIRE ou NON SATISFAIT n'est pas examiné**, puis 200 ; statut identique avant et après l'examen ; « Arrêté » : Valider 409, Refuser 200 ; Modifier sans condition → 422 ; clé d'examen inconnue → 422 ; pause AMBIGU (candidat, « aucun ») ; demande corrigée reliée à l'ancienne |
+| `test_client_http.py` | cache, panne, 404, 429, 401 ; LLM : cache et traces, JSON invalide et 400 → un seul nouvel essai ; **Command Code** (MockTransport) : succès avec raisonnement ignoré et coût réel, 429, JSON invalide, sans clé |
+| `test_registres_etrangers.py` | KRS, PRH, comptes iXBRL sur des réponses réelles ; **code postal étranger ignoré par le registre FR** (erreur d'ABB) |
+| `test_integration.py` | **rejeu** sans réseau, deux fois, avec les **statuts attendus vérifiés à la main** : Etngroup, Int Technics et Rexel France (parcours complets enregistrés avec DeepSeek le 02/12) + scénario « LLM en panne » |
+| `test_base_postgres.py` (nouveau, `postgres`) | schéma appliqué deux fois ; `actions_acheteur` : INSERT accepté, UPDATE et DELETE refusés par le déclencheur ; `sources_cache` écrit puis relu ; `cpv_plus_proche` avec pgvector |
+| `test_smoke.py` (nouveau, `smoke`) | `GET /sante` → 200, l'API et la base répondent |
+
+**Ce qui n'est pas testé automatiquement** :
+- l'**interface React** (seulement construite par `npm run build`, et essayée à la main) ;
+- les **vraies API externes** dans pytest : elles sont rejouées depuis des enregistrements ; un
+  changement de format d'une source (registre, Tavily, Command Code) ne se voit qu'au prochain
+  enregistrement ou à la démo ;
+- la **qualité des réponses du LLM** au-delà des 3 parcours enregistrés (pas de jeu de test annoté,
+  par choix : la qualité se mesure aux actions des acheteurs) ;
+- l'**assistant de correction** avec un vrai LLM (testé avec un LLM simulé) ;
+- la **reprise après redémarrage** de l'API dans Docker (testée seulement dans l'orchestrateur).
 
 ## 4. Erreurs et limites observées
 
-Cinq erreurs ou limites ont été trouvées en relisant les résultats réels ; trois sont corrigées.
+Sept erreurs ont été trouvées en relisant les résultats réels ; **six sont corrigées**.
 
-1. **Un site tiers pris pour le fournisseur (corrigé)**. Pour « Rexel », le 3e résultat de recherche
-   était une page d'offres d'emploi (welcometothejungle.com). Ses mentions légales donnaient le SIREN
-   de l'éditeur du site (CORUSCANT), confirmé par le registre → niveau A → **IDENTIFIÉ à tort**.
+1. **Un site tiers pris pour le fournisseur (corrigé le 01/12)**. Pour « Rexel », une page d'offres
+   d'emploi (welcometothejungle.com) donnait le SIREN de l'éditeur du site → IDENTIFIÉ à tort.
    Correction : un lien A ou B ne compte que si le domaine porte le nom demandé ou si le nom du
-   candidat ressemble au nom demandé ; les sites d'emploi sont dans la liste des annuaires ; un test
-   reproduit le cas. Leçon : le vérificateur prouve « le site l'a dit », pas « c'est le bon site ».
-2. **Code CEDEX (corrigé)**. Rexel France affiche « 75838 Paris Cedex 17 » : aucun établissement n'a
-   ce code postal → étape 3 CONTRADICTOIRE à tort. Correction : code CEDEX du registre accepté, et
-   adresse CEDEX dans le même département que le siège acceptée ; le rejeu de Rexel France donne
-   maintenant VÉRIFIÉ.
-3. **Résultats différents d'une exécution à l'autre (corrigé en partie)**. Groq renvoie parfois
-   HTTP 400 quand le modèle ne produit pas un JSON valide, même à température 0. C'était traité
-   comme une panne : Etngroup est passé d'IDENTIFIÉ à NON VÉRIFIABLE entre deux exécutions.
-   Correction : un 400 compte comme un JSON invalide (un seul nouvel essai, puis l'étape continue
-   en notant « page lue sans faits »). Le cache LLM rend les relances stables une fois qu'une page a
-   été lue ; mais la première lecture reste soumise aux aléas de Groq.
-4. **Recherche CPV trop faible (non corrigé, noté « à revoir »)**. « variateur de vitesse » reçoit
-   le code CPV « Limiteurs de vitesse » (38571000), alors que le site d'Etngroup vend des
-   « variateurs asynchrones » : le produit est déclaré **non trouvé** (INFORMATION INSUFFISANTE, donc
-   sans conclusion négative). Le petit modèle d'embeddings multilingue confond les mots. Piste prévue
-   dans le design : garder les 10 codes les plus proches et laisser le LLM choisir.
+   candidat ressemble au nom demandé ; les sites d'emploi sont dans la liste des annuaires.
+2. **Code CEDEX (corrigé le 01/12)**. « 75838 Paris Cedex 17 » (Rexel France) n'est pas le code
+   postal d'un établissement → CONTRADICTOIRE à tort. Correction : CEDEX du même département accepté.
+3. **Résultats différents d'une exécution à l'autre (corrigé en partie le 01/12)**. Groq renvoyait
+   parfois HTTP 400 (JSON non produit), traité comme une panne. Correction : un 400 compte comme un
+   JSON invalide (un seul nouvel essai). Avec DeepSeek, aucun 400 n'a été vu.
+4. **Recherche CPV trop faible (corrigé le 02/12)**. « variateur de vitesse » recevait le code
+   « Limiteurs de vitesse » (38571000). Correction : les 10 codes les plus proches, puis un seul appel
+   LLM groupé choisit ; la règle garde le code seulement s'il est dans la liste. Résultat réel : pour
+   « variateur de vitesse », DeepSeek répond **« aucun »** → INFORMATION INSUFFISANTE au lieu d'un
+   faux code ; « disjoncteurs » → « Disjoncteurs » (31212000). **Limite restante** : le bon code
+   (« Convertisseurs », « Convertisseur de fréquence ») n'est pas dans les 10 plus proches, donc le
+   produit d'Etngroup ou d'ABB n'est toujours pas trouvé.
+5. **Événement d'un groupe non rattaché à sa filiale (corrigé le 02/12)**. L'amende de l'Autorité de
+   la concurrence contre Rexel était rangée parmi les homonymes possibles, sans alerte, pour Rexel
+   France. Correction : nouveau cas « rattaché au groupe » (société mère GLEIF, ou nom sans
+   « France ») → alerte À EXAMINER « événement visant le groupe (société mère) », jamais NON
+   SATISFAIT. Résultat réel : les 2 articles sont maintenant signalés pour Rexel France.
+   **Limite** : si l'acheteur tape « Rexel » (et non « Rexel France »), « Rexel » est le nom demandé
+   lui-même : les articles restent « non rattachés (homonymes possibles) ».
+6. **Code postal étranger envoyé au registre français (nouveau, corrigé le 02/12)**. Pour ABB, un
+   site tiers (éditeur belge de pei-france.com) donnait le code postal « 1170 ». La recherche
+   « nom légal + code postal » l'envoyait au registre français, qui répondait HTTP 400 ; cette erreur
+   faisait perdre toute la recherche → ABB **NON VÉRIFIABLE à tort**. Correction : seuls les codes
+   postaux français (5 chiffres) sont envoyés, et l'échec d'une recherche secondaire n'efface plus
+   les candidats déjà trouvés. Un test reproduit le cas ; ABB a été relancé (AMBIGU, ABB France).
 
-5. **Événement d'un groupe non rattaché à sa filiale (non corrigé)**. Pour Rexel France, l'étape 6 a
-   lu un article sur une amende de l'Autorité de la concurrence contre Rexel (29/10/2024), classé
-   « condamnation ». L'article ne donne ni SIREN, ni ville, ni dirigeant : la règle le range dans
-   « articles non rattachés (homonymes possibles) », **sans alerte**. Il est affiché dans le panneau
-   de l'étape 6, mais l'acheteur peut le manquer. C'est le prix de la règle anti-homonymes ; piste :
-   rattacher aussi par la société mère (GLEIF) et signaler à part les événements du groupe.
+7. **Appel LLM coupé par le délai du client HTTP (nouveau, corrigé le 02/12)**. Le choix CPV groupé
+   de DeepSeek dépassait 25 s (ReadTimeout) : produit « choix du code CPV impossible » dans
+   l'application Docker. Délai des sources LLM passé à 120 s (voir § 6).
 
 Limites importantes :
-- **Limite gratuite de Groq** : 8 000 jetons par minute (une évaluation dure 1 à 2 minutes à cause
-  d'elle) et **200 000 jetons par jour**, soit **environ 10 évaluations complètes par jour**. Elle a
-  été atteinte pendant la journée de tests : les étapes concernées donnent alors INFORMATION
-  INSUFFISANTE (« page lue sans faits »), jamais une conclusion négative. En entreprise, il faut
-  l'offre payante (coût au § 6).
+- **Coût et dépendance au LLM payant** : sans crédits Command Code (et sans clé Groq dans `.env`),
+  les étapes qui ont besoin du LLM donnent INFORMATION INSUFFISANTE (jamais une conclusion négative).
 - **Assistant de correction** : la citation est vérifiée, mais le choix peut être discutable (pour
-  ABB, il propose la maison mère suisse). La proposition ne valide rien : l'acheteur la lance.
+  ABB, il proposait la maison mère suisse). La proposition ne valide rien : l'acheteur la lance.
 - **Les autres limites du design restent vraies** : liste UE seulement ; ISO 9001 lue sur le site ;
   presse lue avec le nom (pas de presse en chinois ou en turc) ; pas de registre pour la Chine, la
-  Turquie, l'Italie ; dirigeants polonais masqués dans le KRS ; un grand groupe est souvent AMBIGU
-  (les nombreux homonymes du registre).
+  Turquie, l'Italie ; dirigeants polonais masqués dans le KRS ; un grand groupe est souvent AMBIGU ;
+  un candidat choisi sans site prouvé (Rexel) laisse l'étape 3 sans rien à comparer.
 
 ## 5. Comparaison avec l'approche simple « un seul appel LLM »
 
-**Approche simple** : un seul appel à Groq (même modèle, température 0) avec les 6 premiers résultats
-de recherche Tavily « nom pays », qui doit désigner l'entreprise, donner un avis et lister ses
-affirmations avec leur URL. Script : [outils/comparer_llm_unique.py](outils/comparer_llm_unique.py),
-résultats : [outils/resultats/comparaison_llm_unique.json](outils/resultats/comparaison_llm_unique.json).
-La comparaison porte sur 3 fournisseurs × 2 essais (la limite par jour de Groq était atteinte).
+**Approche simple** : un seul appel au **même LLM** (DeepSeek V4.1 Flash, température 0) avec les 6
+premiers résultats de recherche Tavily « nom pays », qui doit désigner l'entreprise, donner un avis
+et lister ses affirmations avec leur URL. **6 fournisseurs × 2 essais**. Script :
+[outils/comparer_llm_unique.py](outils/comparer_llm_unique.py), résultats :
+[outils/resultats/comparaison_llm_unique.json](outils/resultats/comparaison_llm_unique.json)
+(la veille avec Groq, 3 fournisseurs : `comparaison_llm_unique_groq.json`).
 
 | Critère | Un seul appel LLM | Notre application |
 |---|---|---|
-| Entreprise désignée | Rexel France, « ETN France », INT TECHNICS Sp. z o.o. — **aucun numéro officiel** (3 sur 3). « ETN France » n'est pas un nom légal (c'est ELECTROTECHNIQUE DE NORMANDIE). | SIREN 670500412 (niveau B), KRS 0000349516 (niveau A) ; Rexel : AMBIGU, l'acheteur choisit parmi 8 entités réelles |
-| Affirmations reliées à une source | 9 sur 9 citent une URL fournie, **mais rien ne vérifie que l'URL dit bien cela** | chaque fait a une citation **vérifiée mot pour mot** (4 % rejetés) ; chaque statut a sa règle et ses sources datées |
-| Avis | « favorable » pour les 3, sans dire ce qui n'a pas été vérifié (sanctions, finances, procédures) | Favorable avec réserves, avec ce qui manque (ex. Int Technics : finances non accessibles en Pologne) ; liste UE, BODACC, VIES consultés |
-| Homonymes | pas de contrôle (le nom suffit) | niveaux de preuve A–D ; règle de rattachement des articles |
-| Même réponse si on relance | oui (3 sur 3, température 0) | oui (rejeu : mêmes statuts) ; en direct, les refus de Groq peuvent changer un résultat (§ 4, erreur 3) |
-| Temps et jetons | ≈ 1 s et ≈ 1 200 jetons par fournisseur | ≈ 90 s et 12 000 à 21 000 jetons |
+| Entreprise désignée | **aucun numéro officiel (6 sur 6)**. Etngroup : « ETN » puis « ETN France » — ce ne sont pas des noms légaux (c'est ELECTROTECHNIQUE DE NORMANDIE) | SIREN 670500412 (niveau B), KRS 0000349516 (niveau A), Y-tunnus 2719467-7 ; Rexel et ABB : AMBIGU, l'acheteur choisit parmi 8 entités réelles ; Moore : NON VÉRIFIABLE, plafond DÉCLARÉ |
+| Affirmations reliées à une source | toutes citent une URL fournie, **mais rien ne vérifie que l'URL dit bien cela** | chaque fait a une citation **vérifiée mot pour mot** (0,5 % rejetés) ; chaque statut a sa règle et ses sources datées |
+| Avis | « favorable » ou « favorable avec réserves », sans dire ce qui n'a pas été vérifié (sanctions, finances, procédures) | Favorable avec réserves, avec ce qui manque (ex. Int Technics : finances non accessibles) ; liste UE, BODACC, VIES consultés ; l'amende du groupe Rexel est signalée |
+| Même réponse si on relance | **non pour 2 sur 6** : Rexel et ABB passent de « favorable avec réserves » à « favorable » entre deux essais, à température 0 | oui : les rejeux donnent les mêmes statuts ; en direct, le cache LLM fige une page déjà lue |
+| Temps, jetons, coût | ≈ 10 s, ≈ 2 400 jetons, ≈ 0,001 $ par fournisseur | ≈ 90 s, 15 000 à 40 000 jetons, 0,0045 à 0,0155 $ |
 
-**Conclusion** : l'approche simple est 15 fois moins chère en jetons et presque instantanée, et elle
-a l'air convaincante. Mais elle ne prouve pas l'identité (aucun numéro officiel, un nom légal
-inventé), elle ne consulte aucune source officielle (sanctions, procédures, comptes) et elle donne
-un avis « favorable » sans dire ce qu'elle n'a pas vu. Pour une décision d'achat qui peut coûter une
-perte financière, notre choix principal, **l'IA extrait, la règle décide**, coûte plus de temps et de
+**Conclusion** : l'approche simple est environ 10 fois moins chère et 9 fois plus rapide, et elle a
+l'air convaincante. Mais elle ne prouve pas l'identité (aucun numéro officiel, un nom légal
+inventé), elle ne consulte aucune source officielle, elle change d'avis d'un essai à l'autre, et
+elle ne dit pas ce qu'elle n'a pas vu. Pour une décision d'achat qui peut coûter une perte
+financière, notre choix principal, **l'IA extrait, la règle décide**, coûte plus de temps et de
 jetons, mais chaque conclusion est reliée à une source vérifiable, et l'incertitude est affichée au
-lieu d'être cachée. Le coût reste faible : moins d'un demi-centime de dollar par évaluation.
+lieu d'être cachée. Le coût reste faible : environ un centime de dollar par évaluation.
 
 ## 6. Temps et jetons par évaluation
 
-Mesures réelles (`traces_llm` et durées des étapes enregistrées), évaluations complètes (étapes 0 à 6) :
+Mesures réelles du 02/12/2026 (`traces_llm`, durées des étapes enregistrées), DeepSeek V4.1 Flash,
+évaluations complètes (étapes 0 à 6), coût réel aux prix publics de Command Code (0,15 $ par million
+de jetons en entrée, 0,60 $ en sortie, 0,003 $ pour l'entrée lue en cache ; hors heures de pointe) :
 
-| Fournisseur | Durée totale | Appels LLM | Jetons (entrée + sortie) | Coût estimé (offre payante) |
+| Fournisseur | Durée totale | Appels LLM | Jetons entrée + sortie | Coût réel |
 |---|---|---|---|---|
-| Etngroup (avec produit et montant) | 101 s | 17 | 20 222 | 0,0042 $ |
-| Int Technics | 87 s | 16 | 21 084 | 0,0045 $ |
-| Convertwell | 103 s | 14 | 16 436 | 0,0031 $ |
-| ABB (après le choix de l'acheteur) | 100 s | 10 | 12 049 | 0,0027 $ |
-| Rexel France | 111 s | 12 | 17 011 | ≈ 0,0035 $ |
+| Rexel (après le choix de l'acheteur) | 81 s | 11 | 12 212 + 10 092 | 0,0079 $ |
+| ABB (avec produit et montant, après le choix) | 130 s | 15 | 16 351 + 18 676 | 0,0122 $ |
+| Etngroup (avec produit et montant) | 130 s | 16 | 16 435 + 23 582 | 0,0155 $ |
+| Int Technics (avec montant) | 98 s | 11 | 11 133 + 9 640 | 0,0064 $ |
+| Convertwell (avec montant, après le choix) | 38 s | 11 | 10 887 + 5 045 | 0,0045 $ |
+| Moore Automation Limited | 34 s | 11 | 9 462 + 5 845 | 0,0047 $ |
 
-- **Environ 1 min 30 s et 12 000 à 21 000 jetons par évaluation**, soit **0,003 à 0,005 $** au prix de
-  l'offre payante de Groq (0,15 $ / million de jetons en entrée, 0,60 $ en sortie) ; **0 €** avec
-  l'offre gratuite.
-- Le temps est surtout celui de l'étape 6 (jusqu'à 10 articles lus par le LLM, 30 à 90 s) et de
-  l'attente imposée par la limite de 8 000 jetons par minute. Les étapes sans LLM prennent moins
-  d'une seconde (étapes 1, 2, 5) ; l'étape 0 prend 7 à 55 s.
+- **Environ 1 min 30 s (34 à 130 s) et 15 000 à 40 000 jetons par évaluation, soit 0,005 à 0,016 $.**
+  Les prix doublent de 01 h à 04 h et de 06 h à 10 h UTC en semaine : ce surcoût n'est pas compté.
+- Le temps est surtout celui de l'étape 6 (jusqu'à 10 articles lus par le LLM : 21 à 112 s), de
+  l'étape 4 avec un produit demandé (choix CPV groupé : 115 s pour Etngroup) et de l'étape 3 quand
+  une source ne répond pas (RDAP polonais : 83 s).
+- **Erreur observée pendant ces mesures (corrigée)** : le délai de 25 s du client HTTP coupait le
+  choix CPV groupé de DeepSeek (ReadTimeout). Dans l'application Docker, l'étape 4 d'Etngroup a
+  donné « choix du code CPV impossible » ; dans la démo, elle a duré 166 s (essais coupés). Le délai
+  des sources LLM est maintenant de 120 s, et Etngroup a été relancé. Les étapes 1, 2 et 5 prennent moins de 3 s.
 - Le cache rend une seconde évaluation du même fournisseur beaucoup plus rapide (aucun appel LLM pour
   une page déjà lue, registres gardés 24 h).
 - Les sources publiques utilisées sont gratuites ; Tavily : 1 crédit par recherche (environ 7 par
@@ -180,16 +233,20 @@ Mesures réelles (`traces_llm` et durées des étapes enregistrées), évaluatio
 ## 7. Ce qui reste à faire
 
 Par ordre de priorité :
-1. **Recherche CPV** : 10 codes proches + choix par le LLM (erreur n° 4), ou comparaison directe du
-   produit avec les familles du site.
-2. **LLM** : offre payante ou second fournisseur de secours pour lever la limite de 10 évaluations
-   par jour ; fichier d'enregistrement complet pour Etngroup (non refait à cause de cette limite).
+1. **Recherche CPV** : le bon code manque parfois dans les 10 plus proches (« variateur de vitesse »)
+   → modèle d'embeddings plus grand, libellés anglais, ou comparaison directe du produit avec les
+   familles du site ; l'appel groupé est lent (≈ 1 min 30) : moins de candidats par famille.
+2. **Coût du LLM** : réduire les jetons de sortie de DeepSeek (raisonnement plus court si l'API le
+   permet, ou textes envoyés plus courts) ; remettre une clé Groq dans `.env` pour avoir un secours.
 3. **Grands groupes** : utiliser la société mère (GLEIF) et le site officiel pour départager les
-   homonymes au lieu d'une pause AMBIGU.
+   homonymes au lieu d'une pause AMBIGU ; rattacher au groupe même quand l'acheteur tape le nom du
+   groupe (« Rexel »).
 4. Points « à revoir » de DESIGN.md § 12 : plusieurs sites avec le même SIREN, changements récents au
    BODACC, ancienneté des événements (plus de 5 ans), Judilibre, distributeurs agréés, « je ne sais
    pas » envoyé au responsable conformité, seuils à ajuster avec les actions des acheteurs.
-5. Mesure de la qualité en entreprise : tableau des validations / refus / modifications par règle et
+5. **Tests** : tests de l'interface React (aujourd'hui seulement construite) ; réenregistrer les
+   parcours de temps en temps pour voir les changements des sources.
+6. Mesure de la qualité en entreprise : tableau des validations / refus / modifications par règle et
    par version des règles (les données sont déjà dans `actions_acheteur`).
-6. Déploiement distant (AWS EC2) et authentification des acheteurs (aujourd'hui un acheteur unique
+7. Déploiement distant et authentification des acheteurs (aujourd'hui un acheteur unique
    « acheteur-demo »).
