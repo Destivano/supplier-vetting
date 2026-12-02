@@ -90,6 +90,21 @@ python -m venv .venv
 python -m pytest -q          # tests unitaires + intégration (rejeu de réponses enregistrées, sans réseau)
 ```
 
+Les tests marqués `postgres` (vraie base) et `smoke` (application lancée) sont **ignorés** si la
+base ou l'API ne répondent pas. Ils sont lancés par le **smoke test** de bout en bout :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File outils\smoke.ps1
+```
+
+Ce script fait 4 choses, et s'arrête au premier échec (code de sortie 1) :
+1. `docker compose up -d --build` (reconstruit et lance l'application) ;
+2. attend que `GET http://localhost:8000/sante` réponde 200 : l'API répond **et** la base aussi ;
+3. `pytest -m "smoke or postgres"` : `/sante`, puis la vraie base PostgreSQL. Ces tests utilisent
+   une base à part, `supplier_test`, sur le port `127.0.0.1:5433` : la base de l'application
+   n'est jamais modifiée ;
+4. `npm run build` dans `frontend/` (fait `npm ci` avant, si `node_modules` manque).
+
 Lancer une évaluation en ligne de commande, sans base de données (lit `.env`) :
 
 ```bash

@@ -79,7 +79,10 @@ def _public(resultat) -> dict:
 
 @app.get("/sante")
 async def sante():
-    return {"ok": True, "llm_fournisseur": fournisseur().nom, "llm_configure": bool(fournisseur().cle_api),
+    base = bool(services.depot) and await services.depot.base_repond()
+    if not base:
+        raise HTTPException(503, "la base de données ne répond pas")
+    return {"ok": True, "base": base, "llm_fournisseur": fournisseur().nom, "llm_configure": bool(fournisseur().cle_api),
             "recherche_configuree": bool(reglages.search_api_key),
             "cpv_pret": bool(services.orchestrateur and services.orchestrateur.cpv
                              and services.orchestrateur.cpv.pret.is_set())}

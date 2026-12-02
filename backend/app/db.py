@@ -65,6 +65,9 @@ class Depot:
     async def cpv_plus_proches(self, vecteur: list[float], n: int = 10) -> list[tuple[str, str, float]]: ...
     async def embedding_lire(self, texte: str) -> list[float] | None: ...
     async def embedding_ecrire(self, texte: str, vecteur: list[float]) -> None: ...
+    # santé
+    async def base_repond(self) -> bool:
+        return True
 
 
 # ---------------------------------------------------------------------------
@@ -210,6 +213,12 @@ class DepotPostgres(Depot):
     @staticmethod
     def _rep(row) -> ReponseBrute | None:
         return ReponseBrute(**dict(row)) if row else None
+
+    async def base_repond(self):
+        try:
+            return await self.pool.fetchval("SELECT 1") == 1
+        except Exception:
+            return False
 
     async def cache_lire(self, source, cle):
         row = await self.pool.fetchrow(
