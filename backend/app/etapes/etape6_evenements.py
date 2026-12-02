@@ -15,7 +15,7 @@ from ..contexte import ContexteEvaluation
 from ..extraction.normaliseur import nom_present
 from ..extraction.texte import passages
 from ..modeles import NOMS_PAYS_EN, ResultatEtape, SourceUtilisee, TextePage
-from ..regles.etape6 import Identite, rattacher, regle_etape6, type_evenement
+from ..regles.etape6 import Identite, noms_groupe, rattacher, regle_etape6, type_evenement
 from ..sources import rappelconso
 from ..sources.client_http import SourceIndisponible, empreinte
 from ..sources.recherche_web import est_annuaire, rechercher
@@ -42,6 +42,9 @@ async def etape6(ctx: ContexteEvaluation) -> ResultatEtape:
     pannes: list[str] = []
     consultees: list[str] = []
     noms = [n for n in dict.fromkeys([d.nom, e.nom_legal, (e.registre or {}).get("sigle")]) if n]
+    # Noms du groupe (société mère GLEIF, nom sans « France ») : un article qui ne cite que le groupe
+    # est lu aussi, pour être affiché « rattaché au groupe ».
+    groupe_noms = noms_groupe(noms, [m.get("nom") or "" for m in e.societe_mere])
 
     # 1. Moteur de recherche : 4 requêtes (pays ajouté hors France), 10 résultats chacune.
     if e.pays == "FR" or d.pays == "FR":
@@ -80,7 +83,7 @@ async def etape6(ctx: ContexteEvaluation) -> ResultatEtape:
             ignores["annuaire"] += 1
             continue
         texte = r.get("raw_content") or r.get("content") or ""
-        if not any(nom_present(n, texte) for n in noms):
+        if not any(nom_present(n, texte) for n in noms + groupe_noms):
             ignores["sans_le_nom"] += 1
             continue
         articles.append((r, texte))
@@ -88,10 +91,11 @@ async def etape6(ctx: ContexteEvaluation) -> ResultatEtape:
 
     # 3. LLM extracteur + vérificateur, puis règle de rattachement.
     ident = Identite(numero=e.numero if e.schema_id == "siren" else None, noms=noms, ville=e.ville or None,
-                     dirigeants=[x.nom_complet for x in e.dirigeants if x.type == "physique"])
-    evenements, non_rattaches, ecartes, faits_tous, rejetes = [], [], [], [], []
+                     dirigeants=[x.nom_complet for x in e.dirigeants if x.type == "physique"],
+                     groupe=groupe_noms)
+    evenements, groupe, non_rattaches, ecartes, faits_tous, rejetes = [], [], [], [], [], []
     for r, texte in articles:
-        extrait = passages(texte, noms, reglages.llm_max_caracteres, contexte=400)
+        extrait = passages(texte, noms + groupe_noms, reglages.llm_max_caracteres, contexte=400)
         page = TextePage(url=r["url"], hash=empreinte(extrait), texte=extrait)
         gardes, rej, erreur = await extraire_et_verifier(ctx, consigne=CONSIGNE,
                                                          version_prompt=VERSION_PROMPT, page=page, etape=6)
@@ -112,7 +116,8 @@ async def etape6(ctx: ContexteEvaluation) -> ResultatEtape:
         decision, raison = rattacher(par_champ, ident)
         info = {"url": r["url"], "titre": r.get("title"), "type": types[0],
                 "date": (par_champ.get("date") or [None])[0], "raison": raison}
-        {"rattache": evenements, "ecarte": ecartes, "non_rattache": non_rattaches}[decision].append(info)
+        {"rattache": evenements, "groupe": groupe, "ecarte": ecartes,
+         "non_rattache": non_rattaches}[decision].append(info)
 
     # 4. RappelConso : marque = nom du fournisseur.
     try:
@@ -138,7 +143,7 @@ async def etape6(ctx: ContexteEvaluation) -> ResultatEtape:
     except SourceIndisponible as err:
         pannes.append(f"Safety Gate ({err.raison})")
 
-    c = regle_etape6(evenements, consultees, pannes, ctx.aujourdhui.strftime("%d/%m/%Y"))
+    c = regle_etape6(evenements, consultees, pannes, ctx.aujourdhui.strftime("%d/%m/%Y"), groupe)
     raisons = c.raisons + [f"{len(articles)} article(s) lus par le LLM ; ignorés avant le LLM : "
                            f"{ignores['annuaire']} annuaire(s), {ignores['sans_le_nom']} sans le nom"]
     if non_rattaches:
@@ -147,7 +152,7 @@ async def etape6(ctx: ContexteEvaluation) -> ResultatEtape:
     return ResultatEtape(
         etape=6, statut=c.statut, regle=c.regle, raisons=raisons, alertes=c.alertes, manque=c.manque,
         sources=sources, faits=faits_tous,
-        details={"evenements": evenements, "non_rattaches": non_rattaches, "ecartes": ecartes,
+        details={"evenements": evenements, "evenements_groupe": groupe, "non_rattaches": non_rattaches, "ecartes": ecartes,
                  "articles_ignores": ignores, "nb_citations_rejetees": len(rejetes),
                  "citations_rejetees": rejetes, "nb_faits_extraits": len(faits_tous) + len(rejetes),
                  "perimetre": "presse lue avec le nom ; pas de presse en chinois ou en turc ; "

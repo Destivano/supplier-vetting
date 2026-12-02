@@ -470,6 +470,7 @@ N("rg6", "regles", "Moteur de règles · étape 6 (sans LLM)", "e6", 7410, 1040,
   "- même SIREN → même entreprise → événement rattaché\n"
   "- SIREN différent → article écarté (raison gardée)\n"
   "- nom + même ville ou même dirigeant → événement rattaché\n"
+  "- l'article vise le GROUPE (société mère GLEIF, ou nom sans « France » : « Rexel » pour « Rexel France »), sans le SIREN de l'entité → « rattaché au groupe » : affiché avec l'alerte À EXAMINER « événement visant le groupe (société mère) », jamais NON SATISFAIT\n"
   "- nom seul → pas d'alerte : « articles non rattachés (homonymes possibles) »\n"
   "Rappels (RappelConso, Safety Gate) : marque ou entreprise = nom du fournisseur → rattaché.\n\n"
   "Statut de l'étape :\n"
@@ -483,6 +484,7 @@ c6 = [
   ("c6_ville", "« Martin SARL, Lyon » : nom + même ville (ou même dirigeant) → À EXAMINER"),
   ("c6_hom", "Nom seul → pas d'alerte : listé dans « articles non rattachés (homonymes possibles) »"),
   ("c6_autre", "SIREN différent → article écarté, la raison est gardée"),
+  ("c6_groupe", "« Le groupe Rexel condamné » pour Rexel France → rattaché au groupe : À EXAMINER « événement visant le groupe »"),
   ("c6_rappel", "Rappel de produit (RappelConso, Safety Gate) au nom du fournisseur → À EXAMINER"),
   ("c6_rien", "Rien trouvé → VÉRIFIÉ : « aucun événement dans RappelConso, Safety Gate, 40 résultats, le 01/12/2026 »"),
   ("c6_panne", "Recherche ou source en panne → INFORMATION INSUFFISANTE (pas VÉRIFIÉ)"),

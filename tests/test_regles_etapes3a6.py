@@ -8,7 +8,7 @@ from app.modeles import Statut
 from app.regles.etape3 import EntreeSignaux, regle_etape3
 from app.regles.etape4 import categorie_type, division_nace, meme_famille_cpv, regle_produit, regle_type
 from app.regles.etape5 import EntreeSolidite, montant, nombre, regle_etape5
-from app.regles.etape6 import Identite, rattacher, regle_etape6, type_evenement
+from app.regles.etape6 import Identite, noms_groupe, rattacher, regle_etape6, type_evenement
 
 AUJ = date(2026, 12, 1)
 
@@ -184,3 +184,45 @@ def test_statut_etape6():
     assert c.alertes and c.regle == "R6.5"
     assert regle_etape6([], ["RappelConso", "40 résultats de recherche"], [], "01/12/2026").statut == Statut.VERIFIE
     assert regle_etape6([], ["RappelConso"], ["moteur de recherche (HTTP 503)"], "x").statut == Statut.INFO_INSUFFISANTE
+
+
+# Rattachement au groupe. Erreur observée : une amende visant le groupe Rexel n'était pas
+# rattachée à Rexel France (affichée parmi les homonymes possibles, sans alerte).
+NOMS_REXEL_FR = ["Rexel France", "REXEL FRANCE"]
+ID_REXEL_FR = Identite(numero="309304616", noms=NOMS_REXEL_FR, ville="Paris", dirigeants=[],
+                       groupe=noms_groupe(NOMS_REXEL_FR, ["REXEL"]))
+
+
+def test_noms_du_groupe():
+    assert noms_groupe(NOMS_REXEL_FR, []) == ["rexel"]  # le nom sans « France »
+    assert noms_groupe(["ABB France"], ["ABB Ltd"]) == ["ABB Ltd", "abb"]
+    assert noms_groupe(["Etngroup", "ELECTROTECHNIQUE DE NORMANDIE"], []) == []  # pas de « France »
+
+
+def test_amende_du_groupe_rexel_rattachee_au_groupe():
+    faits = {"nom_entreprise": ["le groupe Rexel"], "type_evenement": ["le groupe Rexel condamné à une amende"]}
+    decision, raison = rattacher(faits, ID_REXEL_FR)
+    assert decision == "groupe" and "groupe" in raison
+    c = regle_etape6([], ["40 résultats de recherche"], [], "02/12/2026",
+                     [{"type": "condamnation", "date": "2024", "raison": raison, "url": "https://presse.test/rexel"}])
+    assert c.statut != Statut.NON_SATISFAIT and c.regle == "R6.7"
+    assert len(c.alertes) == 1 and "événement visant le groupe (société mère)" in c.alertes[0].message
+
+
+def test_groupe_avec_la_societe_mere_gleif():
+    ident = Identite(numero="1", noms=["ABB France"], ville=None, groupe=noms_groupe(["ABB France"], ["ABB Ltd"]))
+    assert rattacher({"nom_entreprise": ["ABB Ltd"]}, ident)[0] == "groupe"
+
+
+def test_quatre_cas_inchanges_pour_rexel_france():
+    assert rattacher({"siren": ["309 304 616"], "nom_entreprise": ["Rexel"]}, ID_REXEL_FR)[0] == "rattache"
+    assert rattacher({"siren": ["479973513"], "nom_entreprise": ["Rexel"]}, ID_REXEL_FR)[0] == "ecarte"
+    assert rattacher({"nom_entreprise": ["Rexel France"], "ville": ["Paris"]}, ID_REXEL_FR)[0] == "rattache"
+    assert rattacher({"nom_entreprise": ["Rexel France"], "ville": ["Lille"]}, ID_REXEL_FR)[0] == "non_rattache"
+
+
+def test_homonyme_etngroup_reste_non_rattache_et_autre_siren_ecarte():
+    ident = Identite(numero=ID.numero, noms=ID.noms, ville=ID.ville, dirigeants=ID.dirigeants,
+                     groupe=noms_groupe(ID.noms, []))
+    assert rattacher({"nom_entreprise": ["Etngroup"], "ville": ["Lyon"]}, ident)[0] == "non_rattache"
+    assert rattacher({"siren": ["552100554"], "nom_entreprise": ["Etngroup"]}, ident)[0] == "ecarte"

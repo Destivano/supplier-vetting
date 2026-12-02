@@ -271,9 +271,10 @@ Pour chaque étape : les sources, ce que le LLM extrait, et les règles. Les cas
   - même SIREN → rattaché ;
   - SIREN différent → écarté (raison gardée) ;
   - nom + même ville ou même dirigeant → rattaché ;
+  - l'article vise le **groupe**, sans le SIREN de l'entité : le nom cité est celui de la société mère (GLEIF) ou le nom du groupe (le nom de l'entité sans « France », ex. « Rexel » pour « Rexel France ») → **rattaché au groupe** : l'événement est affiché avec l'alerte À EXAMINER « événement visant le groupe (société mère) ». Jamais NON SATISFAIT pour ce seul cas ;
   - nom seul → « articles non rattachés (homonymes possibles) », sans alerte.
 - **Statut** :
-  - au moins un événement rattaché → À EXAMINER, avec la date et la source ;
+  - au moins un événement rattaché (à l'entité ou au groupe) → À EXAMINER, avec la date et la source ;
   - rien → VÉRIFIÉ + la liste des sources consultées ;
   - une source en panne → INFORMATION INSUFFISANTE.
 
@@ -381,7 +382,7 @@ Les règles sont des fonctions pures : on les teste sans réseau.
   - valeur absente de la citation → rejetée.
 - **Normaliseur** : accents, formes juridiques, ordre des mots, cyrillique.
 - **python-stdnum** : SIREN valide et SIREN au chiffre de contrôle faux.
-- **Règles des étapes** : âge du domaine, seuils de 20 % et 100 %, les 4 cas de rattachement des articles, la table du projet de décision.
+- **Règles des étapes** : âge du domaine, seuils de 20 % et 100 %, les 5 cas de rattachement des articles (dont « rattaché au groupe »), la table du projet de décision.
 - **Sanctions, réponse connue** : une entrée réelle de la liste UE doit donner À EXAMINER. Un homonyme avec une autre année de naissance doit être écarté.
 - **Cache** : réponse trop ancienne → nouvel appel ; panne → ancienne réponse avec sa date.
 - **Intégration** : on rejoue des réponses HTTP enregistrées pour 2 fournisseurs, et on doit obtenir les mêmes statuts à chaque fois.
@@ -522,6 +523,7 @@ docker-compose.yml, .env.example, README.md
 | **LLM : 429** | Avant un nouvel essai, on attend le temps indiqué par le fournisseur (`retry-after`, ou `x-ratelimit-reset-tokens` chez Groq), au moins 8 s. |
 | **Command Code (02/12/2026)** | API compatible OpenAI (`/provider/v1/chat/completions`), id `deepseek/deepseek-v4.1-flash` vérifié dans la liste publique `/provider/v1/models`. Le modèle renvoie son raisonnement dans un champ à part (`reasoning_content`) : seul `content` est lu (les balises `<think>` et ```` ```json ```` sont aussi retirées). L'option `reasoning_effort` n'est envoyée qu'à Groq. Même logique pour les deux fournisseurs : JSON validé par Pydantic, un seul nouvel essai, attente sur 429, cache, `traces_llm`. Coût réel calculé avec les prix publics de Command Code hors heures de pointe : 0,15 $ (entrée), 0,60 $ (sortie), 0,003 $ (entrée lue en cache) par million de jetons ; les prix doublent de 01 h à 04 h et de 06 h à 10 h UTC en semaine (non pris en compte). Débit : 5 requêtes par seconde au plus. |
 | **Étape 4 : choix du code CPV (02/12/2026)** | Erreur observée : le code le plus proche de « variateur de vitesse » était « Limiteurs de vitesse ». Correction : les 10 codes les plus proches (pgvector), puis un seul appel LLM groupé (produit + familles du site) choisit un code par texte ; la règle `choix_cpv` garde ce code seulement s'il est dans la liste. Le choix n'est pas une citation : il n'est pas un fait, seulement une étape de la recherche ; le code gardé pour chaque texte (ou « aucun ») est affiché dans les indicateurs. Pour « variateur de vitesse », DeepSeek répond « aucun » (aucun des 10 libellés ne convient) → INFORMATION INSUFFISANTE au lieu d'un faux code. |
+| **Étape 6 : rattachement au groupe (02/12/2026)** | Erreur observée : une amende visant le groupe Rexel n'était pas rattachée à Rexel France (listée parmi les homonymes possibles, sans alerte). Nouveau cas : le nom cité est celui d'une société mère (GLEIF) ou le nom de l'entité sans « France » (« Rexel »), et l'article ne donne pas le SIREN de l'entité → « rattaché au groupe », alerte À EXAMINER (règle R6.7), statut jamais NON SATISFAIT. Le filtre avant le LLM garde aussi les articles qui ne citent que le nom du groupe. Un article qui donne un autre SIREN reste écarté. |
 | **Libellés NAF** | Fichier officiel de l'INSEE (NAF rév. 2), versionné dans `app/donnees`. |
 
 ### À revoir plus tard

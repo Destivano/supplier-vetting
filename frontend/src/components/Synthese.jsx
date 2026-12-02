@@ -107,6 +107,11 @@ function DetailsEtape({ r }) {
           <ul>{d.evenements.map((x, i) => <li key={i}>{x.type} · {x.date || "date inconnue"} · {x.raison} · <a href={x.url} target="_blank" rel="noreferrer">source</a></li>)}</ul>
         </div>
       )}
+      {d.evenements_groupe && d.evenements_groupe.length > 0 && (
+        <div className="bloc"><strong>Événements visant le groupe (société mère) :</strong>
+          <ul>{d.evenements_groupe.map((x, i) => <li key={i}>{x.type} · {x.date || "date inconnue"} · {x.raison} · <a href={x.url} target="_blank" rel="noreferrer">source</a></li>)}</ul>
+        </div>
+      )}
       {d.non_rattaches && d.non_rattaches.length > 0 && (
         <details className="bloc"><summary>Articles non rattachés (homonymes possibles) : {d.non_rattaches.length}</summary>
           <ul>{d.non_rattaches.map((x, i) => <li key={i}>{x.titre || x.url} · <a href={x.url} target="_blank" rel="noreferrer">source</a></li>)}</ul>
