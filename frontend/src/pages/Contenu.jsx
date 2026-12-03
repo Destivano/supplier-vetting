@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { api } from "../api.js";
 import { dateFr } from "../components/Resultat.jsx";
+import EnTetePage from "../components/EnTetePage.jsx";
 
 // Écran « Copie enregistrée » : la source telle que l'outil l'a lue (table sources_cache), et la
 // partie qui prouve la ligne (phrase citée ou champ JSON) surlignée. Le contenu est toujours affiché
@@ -23,14 +24,16 @@ export default function Contenu() {
     if (marque.current) marque.current.scrollIntoView({ block: "center" });
   }, [s, brut]);
 
-  if (erreur) return <p className="erreur">{erreur}</p>;
-  if (!s) return <p>Chargement…</p>;
+  if (erreur) return <p className="conteneur contenu erreur">{erreur}</p>;
+  if (!s) return <p className="conteneur contenu">Chargement…</p>;
   const a = s.affichage || {};
   const surligne = !brut && a.surlignage;
   return (
     <section>
-      <h1>Copie enregistrée n° {s.id}</h1>
-      <p>Récupérée le <strong>{dateFr(s.recupere_le)}</strong> · source : {s.source} · HTTP {s.statut_http}</p>
+      <EnTetePage fil={[["Sources"]]} section={`Copie n° ${s.id}`} titre="Copie enregistrée">
+        <p className="chapeau">Récupérée le {dateFr(s.recupere_le)} · source : {s.source} · HTTP {s.statut_http}</p>
+      </EnTetePage>
+      <div className="conteneur contenu">
       <p className="petit">Adresse d'origine : <a href={s.url} target="_blank" rel="noreferrer">{s.url}</a></p>
       <p className="petit">Cette copie montre ce que l'outil a vu, et quand. La page en ligne a pu changer depuis.</p>
       {(citation || champ) && (
@@ -57,6 +60,7 @@ export default function Contenu() {
         <pre className="brut">{a.texte || s.texte_nettoye || s.contenu}</pre>
       )}
       {((brut && s.tronque) || (!brut && a.tronque)) && <p className="petit">(contenu raccourci à l'affichage)</p>}
+      </div>
     </section>
   );
 }

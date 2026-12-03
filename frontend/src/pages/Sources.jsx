@@ -3,16 +3,21 @@ import { Link, useParams } from "react-router-dom";
 import { api } from "../api.js";
 import { NOMS_ETAPES } from "../components/Frise.jsx";
 import { Preuves, dateFr } from "../components/Resultat.jsx";
+import EnTetePage from "../components/EnTetePage.jsx";
 
 // Écran « Sources » : toutes les sources de l'évaluation, avec URL, date, citations exactes.
 export default function Sources() {
   const { id } = useParams();
   const [d, setD] = useState(null);
   useEffect(() => { api.sources(id).then(setD); }, [id]);
-  if (!d) return <p>Chargement…</p>;
+  if (!d) return <p className="conteneur contenu">Chargement…</p>;
   return (
     <section>
-      <h1>Sources de l'évaluation n° {id}</h1>
+      <EnTetePage fil={[["Historique", "/historique"], [`Évaluation n° ${id}`, `/evaluations/${id}`]]} section="Sources"
+        titre="Sources consultées">
+        <p className="chapeau">Chaque source, sa date de récupération et les citations exactes lues par l'outil.</p>
+      </EnTetePage>
+      <div className="conteneur contenu">
       <p><Link to={`/evaluations/${id}`}>← Retour à l'évaluation</Link></p>
       {Object.entries(NOMS_ETAPES).map(([n, nom]) => {
         const sources = d.sources.filter((s) => String(s.etape) === n);
@@ -56,6 +61,7 @@ export default function Sources() {
           </div>
         );
       })}
+      </div>
     </section>
   );
 }

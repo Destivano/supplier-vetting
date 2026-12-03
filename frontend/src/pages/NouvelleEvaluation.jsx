@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../api.js";
+import EnTetePage from "../components/EnTetePage.jsx";
 
 export const PAYS = [
   ["FR", "France"], ["PL", "Pologne"], ["FI", "Finlande"], ["DE", "Allemagne"],
@@ -68,15 +69,15 @@ export function FormulaireDemande({ initiale = {}, parentId = null, libelle = "L
 export default function NouvelleEvaluation() {
   return (
     <section>
-      <div className="hero">
-        <p className="surtitre">Achats · Évaluation fournisseur</p>
-        <h1>Nouvelle évaluation</h1>
-        <p className="aide">
-          Saisissez le nom et le pays du fournisseur. L'outil cherche l'entreprise dans les registres
-          publics et sur le web, puis propose un projet de décision expliqué. Vous décidez.
+      <EnTetePage fil={[["Achats"], ["Fournisseurs"]]} section="Nouvelle évaluation" titre="Évaluer un fournisseur">
+        <p className="chapeau">
+          Le nom et le pays suffisent. L'outil cherche l'entreprise dans les registres publics et sur
+          le web, puis propose un projet de décision expliqué. Vous décidez.
         </p>
+      </EnTetePage>
+      <div className="conteneur contenu">
+        <FormulaireDemande />
       </div>
-      <FormulaireDemande />
     </section>
   );
 }

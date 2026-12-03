@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api.js";
 import { libelleEtat } from "../components/Frise.jsx";
+import EnTetePage from "../components/EnTetePage.jsx";
 
 // Historique : liste des évaluations (nom, date, projet, décision). Les évaluations reliées par
 // « Corriger la demande » sont montrées ensemble.
@@ -23,11 +24,10 @@ export default function Historique() {
 
   return (
     <section>
-      <div className="hero">
-        <p className="surtitre">Achats · Évaluations</p>
-        <h1>Historique</h1>
-        <p className="aide">Toutes les évaluations, regroupées par correction de la demande.</p>
-      </div>
+      <EnTetePage fil={[["Achats"], ["Fournisseurs"]]} section="Historique" titre="Historique des évaluations">
+        <p className="chapeau">Toutes les évaluations. Une demande corrigée apparaît sous l'évaluation qu'elle corrige.</p>
+      </EnTetePage>
+      <div className="conteneur contenu">
       <input className="filtre" placeholder="Filtrer par nom" value={nom} onChange={(e) => setNom(e.target.value)} />
       <table className="tableau">
         <thead><tr><th>N°</th><th>Fournisseur</th><th>Pays</th><th>Date</th><th>État</th><th>Projet</th><th>Décision</th></tr></thead>
@@ -45,6 +45,7 @@ export default function Historique() {
           )))}
         </tbody>
       </table>
+      </div>
     </section>
   );
 }
