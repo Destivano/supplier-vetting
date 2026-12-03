@@ -61,6 +61,7 @@ function Tableau({ lignes }) {
   if (!lignes || lignes.length === 0) return null;
   return (
     <table className="tableau indicateurs">
+      <colgroup><col className="c-nom" /><col /><col className="c-statut" /><col className="c-regle" /><col className="c-source" /></colgroup>
       <thead><tr><th>Indicateur</th><th>Valeur</th><th>Statut</th><th>Règle</th><th>Source</th></tr></thead>
       <tbody>
         {lignes.map((l, i) => (
@@ -145,10 +146,14 @@ export function CarteEtape({ ev, r, onFait }) {
   const points = ((ev.projet && ev.projet.points) || []).filter((p) => p.etape === r.etape);
   const enCours = (ev.progression || {})[r.etape] === "en cours";
   return (
-    <div className={enCours ? "carte en-cours" : "carte"}>
-      <TitreEtape n={r.etape} />
-      <p><Statut statut={r.statut} alertes={r.alertes} /> <span className="petit">règle {r.regle}
-        {r.duree_ms != null && ` · ${(r.duree_ms / 1000).toFixed(1)} s`}</span></p>
+    <div className={enCours ? "carte carte-etape en-cours" : "carte carte-etape"}>
+      <div className="carte-entete">
+        <TitreEtape n={r.etape} />
+        <div className="carte-statut">
+          <Statut statut={r.statut} alertes={r.alertes} />
+          <span className="petit">règle {r.regle}{r.duree_ms != null && ` · ${(r.duree_ms / 1000).toFixed(1)} s`}</span>
+        </div>
+      </div>
       {points.map((p) => <PointExamen key={p.cle} ev={ev} point={p} onFait={onFait} />)}
       {!ev.projet && r.alertes.map((a) => <div key={a.code} className="point"><span className="statut s-a-examiner">À EXAMINER</span> {a.message}
         <div className="source-point">Source : <Preuves preuves={a.preuves} /></div></div>)}
@@ -232,10 +237,11 @@ export function Mesures({ ev }) {
   const m = ev.mesures;
   if (!m || !ev.projet) return null;
   return (
-    <p className="petit mesures">
-      Mesures : {m.appels_llm} appel(s) LLM · {m.jetons_entree} jetons en entrée · {m.jetons_sortie} en sortie ·
-      coût estimé {m.cout_estime_usd.toFixed(4)} $ (offre payante ; 0 € avec l'offre gratuite) ·
-      durée {m.duree_totale_s != null ? `${Math.round(m.duree_totale_s)} s` : "—"}
-    </p>
+    <dl className="mesures">
+      <div><dt>Durée</dt><dd>{m.duree_totale_s != null ? `${Math.round(m.duree_totale_s)} s` : "—"}</dd></div>
+      <div><dt>Appels LLM</dt><dd>{m.appels_llm}</dd></div>
+      <div><dt>Jetons (entrée / sortie)</dt><dd>{m.jetons_entree.toLocaleString("fr-FR")} / {m.jetons_sortie.toLocaleString("fr-FR")}</dd></div>
+      <div><dt>Coût estimé</dt><dd>{m.cout_estime_usd.toFixed(4)} $</dd></div>
+    </dl>
   );
 }

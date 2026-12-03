@@ -107,8 +107,16 @@ tr.choisi td { background: var(--bleu-clair) !important; }
 .reliee td { background: #FAFBFC; }
 .tableau.cote td:first-child { font-weight: 600; width: 170px; }
 .tableau.indicateurs td, .tableau.indicateurs th { overflow-wrap: anywhere; vertical-align: top; }
-.indicateurs td { font-size: 14px; padding: 10px; }
+.indicateurs, .tableau-secondaire { table-layout: fixed; }
+.indicateurs td { font-size: 15px; padding: 12px 10px; }
 .indicateurs th { font-size: 13px; padding: 8px 10px; }
+.indicateurs td:first-child { color: var(--texte-2); }
+.c-nom { width: 22%; } .c-statut { width: 200px; } .c-regle { width: 64px; } .c-source { width: 240px; }
+.c-champ { width: 150px; } .c-valeur { width: 22%; } .c-domaine { width: 22%; } .c-date { width: 170px; }
+.tableau-secondaire td { font-size: 14px; padding: 10px; }
+.tableau-secondaire th { font-size: 13px; padding: 8px 10px; }
+.tableau-secondaire .citation { font-style: italic; color: var(--texte-2); }
+.tableau-secondaire .citation .petit { font-style: normal; margin-top: 2px; }
 
 /* Texte brut (copie enregistrée) */
 .brut { background: var(--barre); padding: 16px 20px; border-radius: 8px; overflow: auto; font-size: 13px; line-height: 1.55;
@@ -143,6 +151,10 @@ tr.choisi td { background: var(--bleu-clair) !important; }
 /* Blocs (étapes, décision, correction) : plats, bordure fine */
 .carte, .pause { background: #fff; border: 1px solid var(--bordure); border-radius: 12px; padding: 28px 32px; margin: 0 0 24px; }
 .pause { border-color: var(--critique-bord); background: #FFFDF2; }
+.carte-entete { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap;
+  padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--bordure-legere); }
+.carte-entete h3 { margin: 0 !important; }
+.carte-statut { display: flex; align-items: center; gap: 10px; }
 .carte h3, .pause h2 { margin: 0 0 14px; font-size: 24px; line-height: 1.25; font-weight: 700; color: var(--titre); letter-spacing: -0.01em; }
 .grille { display: grid; grid-template-columns: 1fr; gap: 24px; margin: 24px 0; }
 .grille .carte { margin: 0; min-width: 0; overflow-x: auto; }
@@ -173,10 +185,15 @@ tr.choisi td { background: var(--bleu-clair) !important; }
 /* Raisons, manques, faits, sources */
 .raisons { margin: 10px 0; padding-left: 20px; }
 .raisons li { margin: 2px 0; }
-.manque { color: var(--critique); }
-.manque ul { margin: 4px 0; padding-left: 20px; }
-.bloc { margin-top: 14px; font-size: 15px; }
+.manque { color: var(--texte); background: var(--critique-fond); border-left: 3px solid var(--critique); border-radius: 0 8px 8px 0;
+  padding: 10px 16px; margin: 12px 0; }
+.manque strong { color: var(--critique); }
+.manque ul { margin: 4px 0 0; padding-left: 20px; }
+.bloc { margin-top: 0; font-size: 15px; border-top: 1px solid var(--bordure-legere); padding: 12px 0 0; }
+.bloc + .bloc { margin-top: 12px; }
+.carte .tableau + .bloc, .carte .petit + .bloc { margin-top: 20px; }
 .bloc summary { cursor: pointer; color: var(--bleu-fonce); font-weight: 600; }
+.bloc[open] summary { margin-bottom: 4px; }
 .faits, .sources { padding-left: 18px; }
 .faits li, .sources li { margin: 8px 0; word-break: break-word; }
 .faits blockquote { margin: 4px 0 4px 6px; padding-left: 12px; border-left: 2px solid var(--bordure); color: var(--texte-2); font-style: italic; }
@@ -194,10 +211,23 @@ tr.choisi td { background: var(--bleu-clair) !important; }
 .proposition { background: var(--barre); padding: 14px 18px; border-radius: 8px; margin: 12px 0; }
 .raisonnement { border-left: 2px solid var(--bordure); padding-left: 14px; margin: 12px 0; }
 .raisonnement .reflexion { white-space: pre-wrap; }
-.mesures { margin: 0 0 24px; }
+.mesures { display: flex; flex-wrap: wrap; gap: 0; margin: 0 0 32px; padding: 0; border-top: 1px solid var(--bordure-legere);
+  border-bottom: 1px solid var(--bordure-legere); }
+.mesures div { padding: 12px 28px 12px 0; margin-right: 28px; border-right: 1px solid var(--bordure-legere); }
+.mesures div:last-child { border-right: 0; }
+.mesures dt { font-size: 13px; color: var(--texte-3); }
+.mesures dd { margin: 0; font-size: 18px; font-weight: 600; color: var(--texte); font-variant-numeric: tabular-nums; }
 .trouve { background: var(--critique-fond); border-left: 3px solid var(--critique); padding: 10px 14px; border-radius: 0 8px 8px 0; }
-.preuves { font-size: 14px; display: grid; gap: 2px; }
-.preuves a { white-space: nowrap; }
+/* Colonne Source */
+.liens-preuve { display: inline-flex; gap: 12px; white-space: nowrap; font-size: 14px; }
+.liens-preuve a, .tableau-secondaire a { text-decoration: none; }
+.liens-preuve a:hover, .tableau-secondaire a:hover { text-decoration: underline; }
+.liste-preuves { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.liste-preuves li { display: grid; gap: 0; }
+.etiquette { font-size: 13px; color: var(--texte-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 240px; }
+.preuves-repliees summary { cursor: pointer; font-size: 14px; color: var(--bleu-fonce); font-weight: 600; }
+.preuves-repliees[open] summary { margin-bottom: 8px; }
+.vide { color: var(--texte-3); }
 .col-source { min-width: 140px; }
 .source-point { font-size: 14px; margin-top: 6px; display: flex; gap: 6px; align-items: baseline; }
 
