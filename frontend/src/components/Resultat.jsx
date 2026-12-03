@@ -60,12 +60,22 @@ export function Preuves({ preuves }) {
   );
 }
 
+// « INFORMATION INSUFFISANTE » → « Information insuffisante » (affichage seulement).
+export function libelleStatut(statut) {
+  const s = (statut || "").toLowerCase();
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+export function Pastille({ statut }) {
+  const cls = (statut || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "-");
+  return <span className={`statut s-${cls}`}>{libelleStatut(statut)}</span>;
+}
+
 export function Statut({ statut, alertes }) {
-  const cls = (statut || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, "-");
   return (
     <span className="statuts">
-      <span className={`statut s-${cls}`}>{statut}</span>
-      {alertes && alertes.length > 0 && <span className="statut s-a-examiner">À EXAMINER</span>}
+      <Pastille statut={statut} />
+      {alertes && alertes.length > 0 && <Pastille statut="À EXAMINER" />}
     </span>
   );
 }

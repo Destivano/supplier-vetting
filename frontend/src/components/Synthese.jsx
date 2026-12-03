@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api.js";
-import { ListeFaits, ListeSources, Preuves, Raisons, Statut, TitreEtape, dateFr } from "./Resultat.jsx";
+import { ListeFaits, ListeSources, Pastille, Preuves, Raisons, Statut, TitreEtape, dateFr } from "./Resultat.jsx";
 
 // Bandeau : projet de décision + nombre de points à examiner.
 export function Bandeau({ ev }) {
@@ -11,8 +11,14 @@ export function Bandeau({ ev }) {
   return (
     <div className={`bandeau b-${cls}`}>
       <div className="bandeau-titre">
-        <span className="projet">Projet de décision : {p.libelle}</span>
-        <span>{p.points.length} point(s) à examiner · {ev.points_restants.length} restant(s)</span>
+        <div>
+          <div className="bandeau-libelle">Projet de décision</div>
+          <div className="projet">{p.libelle}</div>
+        </div>
+        <div className="bandeau-points">
+          <span><strong>{p.points.length}</strong> point(s) à examiner</span>
+          <span><strong>{ev.points_restants.length}</strong> restant(s)</span>
+        </div>
       </div>
       <ul>{p.phrases.map((x, i) => <li key={i}>{x}</li>)}</ul>
       <p className="petit">Le projet est calculé par des règles fixes (version {p.version_regles}). Vous décidez.
@@ -29,7 +35,7 @@ function PointExamen({ ev, point, onFait }) {
   if (action) {
     return (
       <div className="point examine">
-        <span className="statut s-a-examiner">{point.type}</span> {point.message}
+        <Pastille statut={point.type} /> {point.message}
         <div className="source-point">Source : <Preuves preuves={point.preuves} /></div>
         <div className="petit">✓ Examiné par {action.acheteur_id} le {dateFr(action.cree_le)}
           {action.commentaire && <> — « {action.commentaire} »</>}</div>
@@ -42,7 +48,7 @@ function PointExamen({ ev, point, onFait }) {
   }
   return (
     <div className="point">
-      <span className="statut s-a-examiner">{point.type}</span> {point.message}
+      <Pastille statut={point.type} /> {point.message}
       {point.regle && <span className="petit"> (règle {point.regle})</span>}
       <div className="source-point">Source : <Preuves preuves={point.preuves} /></div>
       {ev.projet && (ouvert ? (
@@ -155,7 +161,7 @@ export function CarteEtape({ ev, r, onFait }) {
         </div>
       </div>
       {points.map((p) => <PointExamen key={p.cle} ev={ev} point={p} onFait={onFait} />)}
-      {!ev.projet && r.alertes.map((a) => <div key={a.code} className="point"><span className="statut s-a-examiner">À EXAMINER</span> {a.message}
+      {!ev.projet && r.alertes.map((a) => <div key={a.code} className="point"><Pastille statut="À EXAMINER" /> {a.message}
         <div className="source-point">Source : <Preuves preuves={a.preuves} /></div></div>)}
       <Raisons r={r} />
       <DetailsEtape r={r} />

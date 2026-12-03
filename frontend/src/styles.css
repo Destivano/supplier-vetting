@@ -1,6 +1,6 @@
 /* Valeurs relevées sur la page de référence : barre haute #F5F6F7, sous-barre blanche, bandeau
    #02414C, texte #223548, liens et boutons bleus (#0070F2 / #0057D2), boutons arrondis à 8 px.
-   Police : Source Sans 3 (libre, OFL), la plus proche d'une sans-serif humaniste comme celle du site. */
+   Police : IBM Plex Sans (libre, OFL), police d'entreprise. */
 :root {
   --barre: #F5F6F7;
   --bordure: #D5DADD;
@@ -19,8 +19,8 @@
   --negatif: #AA0808; --negatif-fond: #FFEAF4; --negatif-bord: #FFAFD2;
   --info: #0040B0; --info-fond: #E1F4FF; --info-bord: #89D1FF;
   --neutre: #354A5F; --neutre-fond: #EFF1F2; --neutre-bord: #D5DADD;
-  font-family: "Source Sans 3 Variable", Arial, Helvetica, sans-serif;
-  font-size: 16px;
+  font-family: "IBM Plex Sans", Arial, Helvetica, sans-serif;
+  font-size: 15px;
   line-height: 1.5;
   color: var(--texte);
   background: #fff;
@@ -150,7 +150,7 @@ tr.choisi td { background: var(--bleu-clair) !important; }
 
 /* Blocs (étapes, décision, correction) : plats, bordure fine */
 .carte, .pause { background: #fff; border: 1px solid var(--bordure); border-radius: 12px; padding: 28px 32px; margin: 0 0 24px; }
-.pause { border-color: var(--critique-bord); background: #FFFDF2; }
+.pause { border-left: 4px solid var(--critique); }
 .carte-entete { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap;
   padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--bordure-legere); }
 .carte-entete h3 { margin: 0 !important; }
@@ -161,49 +161,58 @@ tr.choisi td { background: var(--bleu-clair) !important; }
 .decision { border-color: var(--bleu); }
 .decision-prise { background: var(--bleu-clair); padding: 10px 14px; border-radius: 8px; }
 
-/* Statuts : étiquettes sémantiques */
-.statuts { display: inline-flex; gap: 6px; flex-wrap: wrap; }
-.statut { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 13px; font-weight: 600; letter-spacing: 0.01em;
-  border: 1px solid transparent; white-space: nowrap; }
-.s-verifie, .s-identifie { background: var(--positif-fond); color: var(--positif); border-color: var(--positif-bord); }
-.s-declare { background: var(--neutre-fond); color: var(--neutre); border-color: var(--neutre-bord); }
-.s-information-insuffisante, .s-non-verifiable { background: var(--info-fond); color: var(--info); border-color: var(--info-bord); }
-.s-contradictoire, .s-ambigu { background: var(--critique-fond); color: var(--critique); border-color: var(--critique-bord); }
-.s-non-satisfait, .s-introuvable { background: var(--negatif-fond); color: var(--negatif); border-color: var(--negatif-bord); }
-.s-a-examiner { background: var(--critique-fond); color: var(--critique); border-color: var(--critique-bord); }
+/* Statuts : point de couleur + texte (pas de boîte) */
+.statuts { display: inline-flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.statut { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 500; white-space: nowrap; color: var(--neutre); }
+.statut::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
+.s-verifie, .s-identifie { color: var(--positif); }
+.s-declare { color: var(--texte-2); }
+.s-information-insuffisante, .s-non-verifiable { color: var(--info); }
+.s-contradictoire, .s-ambigu { color: var(--critique); }
+.s-non-satisfait, .s-introuvable { color: var(--negatif); }
+.s-a-examiner { color: var(--critique); }
+.s-information-insuffisante::before, .s-non-verifiable::before, .s-declare::before { background: transparent; box-shadow: inset 0 0 0 2px currentColor; }
 
-/* Projet de décision */
-.bandeau { border-radius: 12px; padding: 24px 28px; margin: 0 0 24px; border: 1px solid; }
-.bandeau ul { margin: 10px 0; padding-left: 20px; }
-.bandeau-titre { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; align-items: baseline; }
-.bandeau .projet { font-size: 24px; font-weight: 700; color: var(--titre); }
-.b-fav { background: var(--positif-fond); border-color: var(--positif-bord); }
-.b-res { background: var(--critique-fond); border-color: var(--critique-bord); }
-.b-app { background: #FFF1E5; border-color: #FFC48A; }
-.b-arr { background: var(--negatif-fond); border-color: var(--negatif-bord); }
+/* Projet de décision : bloc blanc, trait de couleur à gauche */
+.bandeau { background: #fff; border: 1px solid var(--bordure); border-left: 4px solid var(--texte-3); border-radius: 4px;
+  padding: 22px 28px; margin: 0 0 24px; }
+.bandeau ul { margin: 14px 0 10px; padding-left: 20px; color: var(--texte); }
+.bandeau-titre { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+.bandeau-libelle { font-size: 13px; color: var(--texte-3); }
+.bandeau .projet { font-size: 26px; font-weight: 600; letter-spacing: -0.01em; color: var(--titre); }
+.bandeau-points { display: flex; gap: 24px; font-size: 14px; color: var(--texte-2); }
+.bandeau-points strong { font-size: 20px; font-weight: 600; color: var(--texte); margin-right: 4px; }
+.b-fav { border-left-color: var(--positif); } .b-fav .projet { color: var(--positif); }
+.b-res { border-left-color: var(--critique); } .b-res .projet { color: var(--critique); }
+.b-app { border-left-color: #C35500; } .b-app .projet { color: #C35500; }
+.b-arr { border-left-color: var(--negatif); } .b-arr .projet { color: var(--negatif); }
 
 /* Raisons, manques, faits, sources */
 .raisons { margin: 10px 0; padding-left: 20px; }
 .raisons li { margin: 2px 0; }
-.manque { color: var(--texte); background: var(--critique-fond); border-left: 3px solid var(--critique); border-radius: 0 8px 8px 0;
-  padding: 10px 16px; margin: 12px 0; }
-.manque strong { color: var(--critique); }
+.manque { color: var(--texte); background: var(--barre); border-left: 3px solid var(--texte-3); padding: 10px 16px; margin: 12px 0; }
+.manque strong { font-weight: 600; color: var(--texte); }
 .manque ul { margin: 4px 0 0; padding-left: 20px; }
 .bloc { margin-top: 0; font-size: 15px; border-top: 1px solid var(--bordure-legere); padding: 12px 0 0; }
 .bloc + .bloc { margin-top: 12px; }
 .carte .tableau + .bloc, .carte .petit + .bloc { margin-top: 20px; }
-.bloc summary { cursor: pointer; color: var(--bleu-fonce); font-weight: 600; }
+.bloc summary, .preuves-repliees summary { list-style: none; cursor: pointer; color: var(--bleu-fonce); font-weight: 500;
+  display: inline-flex; align-items: center; gap: 8px; }
+.bloc summary::-webkit-details-marker, .preuves-repliees summary::-webkit-details-marker { display: none; }
+.bloc summary::after, .preuves-repliees summary::after { content: ""; width: 6px; height: 6px; border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform 0.15s; }
+.bloc[open] summary::after, .preuves-repliees[open] summary::after { transform: rotate(-135deg) translateY(-1px); }
 .bloc[open] summary { margin-bottom: 4px; }
 .faits, .sources { padding-left: 18px; }
 .faits li, .sources li { margin: 8px 0; word-break: break-word; }
 .faits blockquote { margin: 4px 0 4px 6px; padding-left: 12px; border-left: 2px solid var(--bordure); color: var(--texte-2); font-style: italic; }
 .en-panne { color: var(--negatif); }
-.niveau { display: inline-block; min-width: 22px; text-align: center; border-radius: 4px; font-weight: 600; font-size: 14px; }
-.nA { background: var(--positif-fond); color: var(--positif); } .nB { background: var(--info-fond); color: var(--info); }
-.nC { background: var(--critique-fond); color: var(--critique); } .nD { background: var(--neutre-fond); color: var(--neutre); }
+.niveau { font-weight: 600; font-variant-numeric: tabular-nums; }
+.nA { color: var(--positif); } .nB { color: var(--info); } .nC { color: var(--critique); } .nD { color: var(--texte-2); }
 .correspondance { border-top: 1px solid var(--critique-bord); padding-top: 14px; margin-top: 14px; }
-.point { background: var(--critique-fond); border-left: 3px solid var(--critique); border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 10px 0; }
-.point.examine { background: var(--positif-fond); border-left-color: var(--positif); }
+.point { background: #fff; border: 1px solid var(--bordure); border-left: 3px solid var(--critique); padding: 12px 16px; margin: 10px 0; }
+.point .statut { margin-right: 8px; }
+.point.examine { border-left-color: var(--positif); background: var(--barre); }
 .point button { margin-top: 10px; padding: 7px 14px; font-size: 15px; }
 .entite { display: grid; grid-template-columns: 160px 1fr; gap: 4px 12px; margin: 10px 0; }
 .entite dt { color: var(--texte-2); }
@@ -217,7 +226,7 @@ tr.choisi td { background: var(--bleu-clair) !important; }
 .mesures div:last-child { border-right: 0; }
 .mesures dt { font-size: 13px; color: var(--texte-3); }
 .mesures dd { margin: 0; font-size: 18px; font-weight: 600; color: var(--texte); font-variant-numeric: tabular-nums; }
-.trouve { background: var(--critique-fond); border-left: 3px solid var(--critique); padding: 10px 14px; border-radius: 0 8px 8px 0; }
+.trouve { background: var(--barre); border-left: 3px solid var(--bleu); padding: 10px 14px; }
 /* Colonne Source */
 .liens-preuve { display: inline-flex; gap: 12px; white-space: nowrap; font-size: 14px; }
 .liens-preuve a, .tableau-secondaire a { text-decoration: none; }
@@ -225,7 +234,7 @@ tr.choisi td { background: var(--bleu-clair) !important; }
 .liste-preuves { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .liste-preuves li { display: grid; gap: 0; }
 .etiquette { font-size: 13px; color: var(--texte-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 240px; }
-.preuves-repliees summary { cursor: pointer; font-size: 14px; color: var(--bleu-fonce); font-weight: 600; }
+.preuves-repliees summary { font-size: 14px; }
 .preuves-repliees[open] summary { margin-bottom: 8px; }
 .vide { color: var(--texte-3); }
 .col-source { min-width: 140px; }
