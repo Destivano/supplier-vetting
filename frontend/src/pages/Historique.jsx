@@ -23,7 +23,11 @@ export default function Historique() {
 
   return (
     <section>
-      <h1>Historique</h1>
+      <div className="hero">
+        <p className="surtitre">Achats · Évaluations</p>
+        <h1>Historique</h1>
+        <p className="aide">Toutes les évaluations, regroupées par correction de la demande.</p>
+      </div>
       <input className="filtre" placeholder="Filtrer par nom" value={nom} onChange={(e) => setNom(e.target.value)} />
       <table className="tableau">
         <thead><tr><th>N°</th><th>Fournisseur</th><th>Pays</th><th>Date</th><th>État</th><th>Projet</th><th>Décision</th></tr></thead>

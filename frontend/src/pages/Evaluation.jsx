@@ -27,6 +27,8 @@ export default function Evaluation() {
   const liees = ev.evaluations_reliees || {};
   return (
     <section>
+      <div className="hero">
+      <p className="surtitre">Évaluation n° {ev.id}</p>
       <h1>{d.nom} <small>({d.pays}{d.site ? ` · ${d.site}` : ""}{d.produit ? ` · produit : ${d.produit}` : ""}
         {d.montant ? ` · montant : ${Number(d.montant).toLocaleString("fr-FR")} €` : ""})</small></h1>
       <p className="petit">Évaluation n° {ev.id} · créée le {new Date(ev.cree_le).toLocaleString("fr-FR")} ·
@@ -34,6 +36,7 @@ export default function Evaluation() {
         {liees.parent && <> · corrige l'évaluation <Link to={`/evaluations/${liees.parent}`}>n° {liees.parent}</Link></>}
         {liees.enfants && liees.enfants.length > 0 && <> · corrigée par {liees.enfants.map((e) => <Link key={e} to={`/evaluations/${e}`}> n° {e}</Link>)}</>}
       </p>
+      </div>
       <Frise ev={ev} />
       {ev.etat === "erreur" && <p className="erreur">Erreur : {ev.erreur}</p>}
       {ev.etat === "pause_identification" && <PauseIdentification ev={ev} onFait={charger} />}

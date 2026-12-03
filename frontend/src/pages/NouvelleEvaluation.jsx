@@ -68,11 +68,14 @@ export function FormulaireDemande({ initiale = {}, parentId = null, libelle = "L
 export default function NouvelleEvaluation() {
   return (
     <section>
-      <h1>Nouvelle évaluation</h1>
-      <p className="aide">
-        Saisissez le nom et le pays du fournisseur. L'outil cherche l'entreprise dans les registres
-        publics et sur le web, puis propose un projet de décision expliqué. Vous décidez.
-      </p>
+      <div className="hero">
+        <p className="surtitre">Achats · Évaluation fournisseur</p>
+        <h1>Nouvelle évaluation</h1>
+        <p className="aide">
+          Saisissez le nom et le pays du fournisseur. L'outil cherche l'entreprise dans les registres
+          publics et sur le web, puis propose un projet de décision expliqué. Vous décidez.
+        </p>
+      </div>
       <FormulaireDemande />
     </section>
   );
